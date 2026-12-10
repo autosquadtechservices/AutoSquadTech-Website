@@ -6,1030 +6,1994 @@
     <title>AutoSquad Tech | Embedded Systems, Firmware &amp; IoT Engineering – Hyderabad</title>
     <meta name="description" content="AutoSquad Tech designs embedded hardware, firmware and IoT connectivity for automotive and connected products. Hyderabad-based engineering team, from concept to production." />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
+
+    <link rel="canonical" href="https://www.autosquadtech.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="AutoSquad Tech | Embedded Systems, Firmware &amp; IoT" />
+    <meta property="og:description" content="Embedded hardware, firmware and IoT engineering from Hyderabad, from concept to production." />
+    <meta property="og:image" content="https://www.autosquadtech.com/About.png" />
+    <meta property="og:url" content="https://www.autosquadtech.com/" />
+
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "Organization",
-      "name": "AutoSquad Technology Services",
-      "url": "https://www.autosquadtech.com",
-      "logo": "https://www.autosquadtech.com/Logo-New.png"
+      "name": "AutoSquad Tech",
+      "url": "https://www.autosquadtech.com/",
+      "logo": "https://www.autosquadtech.com/Logo-New.png",
+      "email": "info@autosquadtech.com",
+      "description": "Embedded hardware, firmware and IoT connectivity engineering for automotive and connected products.",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "1-8-32/4/A, Plot no. 1, Bapu Bagh Colony, Prendergast Road",
+        "addressLocality": "Secunderabad",
+        "addressRegion": "Telangana",
+        "postalCode": "500003",
+        "addressCountry": "IN"
+      },
+      "openingHoursSpecification": [
+        { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"], "opens": "09:00", "closes": "18:00" },
+        { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "10:00", "closes": "14:00" }
+      ]
     }
     </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+
     <style>
+        /* ---------- 1. Design tokens ---------- */
         :root {
-            --primary: #e74c3c;
-            --secondary: #34495e;
-            --light: #f9f9f9;
-            --dark: #2c3e50;
+            --primary: #0EA5E9;
+            --primary-dark: #0369A1;
+            --navy: #0B1220;
+            --navy-2: #111A2E;
+            --text: #1E293B;
+            --muted: #64748B;
+            --bg-soft: #F1F5F9;
+            --border: #E2E8F0;
+            --radius: 14px;
+            --shadow: 0 10px 30px rgba(2, 8, 23, 0.08);
+            --shadow-hover: 0 20px 40px rgba(2, 8, 23, 0.15);
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+        /* ---------- 2. Base ---------- */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Manrope', system-ui, sans-serif; font-size: 1.0625rem; color: var(--text); line-height: 1.75; background: #fff; -webkit-font-smoothing: antialiased; }
+        h1, h2, h3 { font-family: 'Sora', sans-serif; font-weight: 700; line-height: 1.15; letter-spacing: -0.03em; }
+        img { max-width: 100%; display: block; }
+        a { color: inherit; }
+        .container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+        section { padding: 100px 0; scroll-margin-top: 70px; }
 
-        body {
-            background-color: rgba(255, 255, 255, 0.85);
-            color: #444444;
-            line-height: 1.6;
-            scroll-padding-top: 80px; /* offset for fixed header */
-        }
-
-        .container {
-            width: 100%;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
+        /* ---------- 3. Header ---------- */
         header {
-            background-color: rgba(255, 255, 255, 0.9);
-            color: #333;
-            padding: 20px 0;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 100;
-            transition: background-color 0.3s;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(11, 18, 32, 0.92);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
-
-        header.scrolled {
-            background-color: var(--dark);
+        .nav { display: flex; align-items: center; justify-content: space-between; height: 70px; }
+        .logo { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1.45rem; letter-spacing: -0.02em; color: #fff; text-decoration: none; }
+        .logo span { color: var(--primary); }
+        .nav-links { display: flex; align-items: center; gap: 2rem; list-style: none; }
+        .nav-links a { color: #CBD5E1; text-decoration: none; font-weight: 600; font-size: .95rem; transition: color .2s; }
+        .nav-links a:hover { color: #fff; }
+        .lang-switch { display: flex; gap: 4px; background: rgba(255,255,255,.08); border-radius: 999px; padding: 4px; }
+        .lang-switch button {
+            background: none; border: none; color: #CBD5E1; font: inherit; font-size: .85rem; font-weight: 600;
+            padding: 4px 12px; border-radius: 999px; cursor: pointer;
         }
+        .lang-switch button[aria-pressed="true"] { background: var(--primary); color: #fff; }
 
-        header.scrolled .nav-links a {
-            color: #f9f9f9;
-        }
-
-        nav {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-        }
-
-        .company-name {
-            font-weight: bold;
-            font-size: 1.5rem;
-            color: #333;
-            user-select: none;
-        }
-
-        .nav-links {
-            display: flex;
-            list-style: none;
-            align-items: center;
-            transition: max-height 0.3s ease;
-        }
-
-        .nav-links li {
-            margin-left: 30px;
-        }
-
-        .nav-links a {
-            color: #222222;
-            text-decoration: none;
-            font-weight: 600;
-            transition: color 0.3s;
-        }
-
-        .nav-links a:hover,
-        .nav-links a:focus {
-            color: #e74c3c;
-            outline: none;
-        }
-
-        /* Mobile menu styles */
-        .hamburger {
-            display: none;
-            font-size: 1.8rem;
-            background: none;
-            border: none;
-            color: white;
-            cursor: pointer;
-            user-select: none;
-        }
-
-        @media screen and (max-width: 768px) {
-            .nav-links {
-                flex-direction: column;
-                background-color: var(--dark);
-                position: fixed;
-                top: 60px;
-                right: 0;
-                width: 200px;
-                max-height: 0;
-                overflow: hidden;
-                border-radius: 0 0 0 8px;
-                box-shadow: -2px 2px 8px rgba(0,0,0,0.3);
-            }
-
-            .nav-links.active {
-                max-height: 500px; /* enough to show all links */
-            }
-
-            .nav-links li {
-                margin: 15px 0;
-                margin-left: 0;
-                text-align: right;
-                padding-right: 20px;
-            }
-
-            .hamburger {
-                display: block;
-            }
-
-            #languageSelector {
-                margin: 10px 20px;
-                width: calc(100% - 40px);
-            }
-        }
-
-        /* Video Hero Section */
-        .hero {
-            height: 100vh;
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            text-align: center;
-            color: white;
-            padding-top: 80px; /* offset for fixed header */
-        }
-
-        .video-container {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            z-index: -1;
-        }
-
-        .video-background {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            min-width: 100%;
-            min-height: 100%;
-            width: auto;
-            height: auto;
-            transform: translateX(-50%) translateY(-50%);
-            background-size: cover;
-            z-index: -1;
-            filter: brightness(0.6);
-            transition: transform 0.3s ease;
-        }
-
-        .video-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.5);
-            z-index: 1;
-        }
-
-        .hero-content {
-            max-width: 800px;
-            margin: 0 auto;
-            position: relative;
-            z-index: 2;
-            padding: 0 20px;
-        }
-
-        .hero h1 {
-            font-size: 3.5rem;
-            margin-bottom: 20px;
-            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.7);
-        }
-
-        .hero p {
-            font-size: 1.3rem;
-            margin-bottom: 30px;
-            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.6);
-            white-space: normal;
-            word-break: keep-all;
-        }
-
+        /* ---------- 4. Buttons ---------- */
         .btn {
-            display: inline-block;
-            background-color: var(--primary);
-            color: white;
-            padding: 14px 36px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 1.1rem;
-            transition: background-color 0.3s, box-shadow 0.3s;
-            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.4);
+            display: inline-block; padding: 15px 32px; border-radius: 999px; border: none; font-size: 1rem; letter-spacing: .01em;
+            background: var(--primary); color: #fff; font: inherit; font-weight: 600;
+            text-decoration: none; cursor: pointer;
+            transition: transform .2s, box-shadow .2s, background .2s;
         }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(14, 165, 233, .4); background: var(--primary-dark); }
+        .btn-outline { background: transparent; border: 1.5px solid rgba(255, 255, 255, .4); }
+        .btn-outline:hover { background: rgba(255, 255, 255, .1); box-shadow: none; }
 
-        .btn:hover,
-        .btn:focus {
-            background-color: #c0392b;
-            box-shadow: 0 6px 12px rgba(192, 57, 43, 0.6);
-            outline: none;
+        /* ---------- 5. Hero ---------- */
+        /* Circuit-trace pattern, reused in several sections */
+        :root {
+            --circuit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='rgb(14,165,233)' stroke-width='1.2'%3E%3Cpath d='M0 40h40l20 20h40M100 60v40l20 20h40M40 160v-30l20-20h30M160 20h-30l-15 15v25M20 0v20l15 15'/%3E%3Ccircle cx='100' cy='60' r='3'/%3E%3Ccircle cx='90' cy='110' r='3'/%3E%3Ccircle cx='115' cy='60' r='2.5'/%3E%3Ccircle cx='35' cy='35' r='2.5'/%3E%3C/svg%3E");
         }
-
-        .services {
-            padding: 80px 0;
-            text-align: center;
-            background-color: var(--light);
+        .hero {
+            position: relative; overflow: hidden;
+            background:
+                radial-gradient(600px circle at 85% 15%, rgba(14, 165, 233, 0.28), transparent 60%),
+                radial-gradient(520px circle at 5% 95%, rgba(3, 105, 161, 0.30), transparent 60%),
+                linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 55%, #0d2547 100%);
+            color: #fff; min-height: calc(90vh - 70px); display: flex; align-items: center;
         }
-
-        .section-title {
-            margin-bottom: 50px;
+        .hero::before {                       /* circuit traces, fading out toward the edges */
+            content: ""; position: absolute; inset: 0;
+            background: var(--circuit); background-size: 160px 160px; opacity: .35;
+            -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 0%, transparent 75%);
+                    mask-image: radial-gradient(ellipse at 70% 40%, #000 0%, transparent 75%);
         }
-
-        .section-title h2 {
-            font-size: 2.8rem;
-            margin-bottom: 15px;
-            color: var(--dark);
+        .hero::after {                        /* slow-moving glow */
+            content: ""; position: absolute; width: 420px; height: 420px; border-radius: 50%;
+            right: 10%; top: 35%;
+            background: radial-gradient(circle, rgba(14, 165, 233, 0.35), transparent 70%);
+            filter: blur(40px); animation: drift 14s ease-in-out infinite alternate;
         }
-
-        .section-title p {
-            color: #7f8c8d;
-            max-width: 700px;
-            margin: 0 auto;
-            font-size: 1.1rem;
+        @keyframes drift {
+            from { transform: translate(0, 0) scale(1); }
+            to   { transform: translate(-120px, -60px) scale(1.15); }
         }
-
-        .services-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 30px;
-            justify-content: center;
-            padding: 0 10px;
+        .hero .container { position: relative; z-index: 1; }
+        .eyebrow {
+            display: inline-block; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+            color: var(--primary); background: rgba(14, 165, 233, .12); padding: 6px 14px; border-radius: 999px; margin-bottom: 1.5rem;
         }
+        .hero h1 { font-size: clamp(2.4rem, 5vw, 4rem); max-width: 820px; }
+        .hero p { font-size: 1.25rem; line-height: 1.7; color: #CBD5E1; text-shadow: 0 2px 12px rgba(11,18,32,.8); max-width: 640px; margin: 1.5rem 0 2.5rem; }
+        .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 
+        /* ---------- 6. Section titles ---------- */
+        .section-title { text-align: center; max-width: 640px; margin: 0 auto 3.5rem; }
+        .section-title h2 { font-size: clamp(2.2rem, 4vw, 3.1rem); font-weight: 800; }
+        .section-title h2::after {
+            content: ""; display: block; width: 60px; height: 4px;
+            background: var(--primary); border-radius: 2px; margin: 1rem auto;
+        }
+        .section-title p { color: var(--muted); font-size: 1.15rem; }
+
+        /* ---------- 7. Services ---------- */
+        #services {
+            background-color: var(--bg-soft);
+            background-image: radial-gradient(rgba(3, 105, 161, 0.14) 1.2px, transparent 1.2px);
+            background-size: 22px 22px;
+        }
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
         .service-card {
-            background-color: white;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            height: 100%;
+            background: #fff; border-radius: var(--radius); overflow: hidden;
+            box-shadow: var(--shadow); border: 1px solid var(--border);
+            transition: transform .3s, box-shadow .3s;
+        }
+        .service-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-hover); }
+        .service-img { height: 220px; overflow: hidden; background: linear-gradient(135deg, #13305a, var(--navy)); }
+        .service-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+        .service-card:hover .service-img img { transform: scale(1.06); }
+        .service-content { padding: 1.75rem; }
+        .service-content h3 { font-size: 1.4rem; margin-bottom: .75rem; }
+        .service-content p { color: var(--muted); font-size: 1rem; line-height: 1.75; }
+
+        /* ---------- 8. About ---------- */
+        .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+        .about-visual {
+            aspect-ratio: 4 / 3; border-radius: var(--radius); box-shadow: var(--shadow-hover);
+            background:
+                var(--circuit),
+                radial-gradient(circle at 30% 30%, rgba(14, 165, 233, 0.35), transparent 60%),
+                linear-gradient(160deg, var(--navy-2), var(--navy));
+            background-size: 120px 120px, cover, cover;
+            display: grid; place-items: center; overflow: hidden;
+        }
+        .about-visual img { width: 100%; height: 100%; object-fit: cover; }
+        .about-content h2 { font-size: clamp(2.2rem, 4vw, 3.1rem); font-weight: 800; margin-bottom: 1.5rem; }
+        .about-content p { color: var(--muted); font-size: 1.1rem; margin-bottom: 1.1rem; }
+        .about-grid { grid-template-columns: 1fr 1.05fr; gap: 5rem; }
+        .about-media { position: relative; isolation: isolate; }
+        .about-media::before {                    /* decorative dot block behind the panel */
+            content: ""; position: absolute; z-index: -1; top: -34px; right: -34px; width: 160px; height: 160px;
+            background-image: radial-gradient(var(--primary) 1.6px, transparent 1.6px); background-size: 16px 16px; opacity: .35;
+        }
+        .about-media::after {
+            content: ""; position: absolute; z-index: -1; bottom: -26px; left: -26px; width: 120px; height: 120px;
+            border-radius: 24px; border: 3px solid rgba(14, 165, 233, .35);
+        }
+        .about-visual svg { width: 88%; height: auto; }
+        .float-card {
+            position: absolute; display: flex; align-items: center; gap: .65rem;
+            background: #fff; color: var(--text); border-radius: 14px; padding: .75rem 1.1rem;
+            box-shadow: 0 18px 40px rgba(2, 8, 23, .18); font-weight: 700; font-size: .95rem;
+            animation: float 6s ease-in-out infinite;
+        }
+        .float-card .fc-icon {
+            width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: 0 0 34px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff;
+        }
+        .float-card small { display: block; font-weight: 500; font-size: .78rem; color: var(--muted); line-height: 1.3; }
+        .fc-loc  { top: -30px; left: 24px; }
+        .fc-flow { bottom: -30px; right: 24px; animation-delay: -3s; }
+
+        .about-eyebrow {
+            display: inline-block; font: 700 .78rem 'Sora', sans-serif; letter-spacing: .14em; text-transform: uppercase;
+            color: var(--primary-dark); background: rgba(14, 165, 233, .1); padding: 6px 14px; border-radius: 999px; margin-bottom: 1rem;
+        }
+        .about-content h2 { margin-bottom: 1.25rem; }
+        .about-content p.about-lead { font-size: 1.25rem; line-height: 1.65; color: var(--text); font-weight: 500; }
+        .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.75rem 0 2.25rem; }
+        .feature {
+            display: flex; gap: .85rem; align-items: flex-start; background: #fff; border: 1px solid var(--border);
+            border-radius: 12px; padding: 1rem; transition: transform .25s, border-color .25s, box-shadow .25s;
+        }
+        .feature:hover { transform: translateY(-3px); border-color: var(--primary); box-shadow: var(--shadow); }
+        .f-icon {
+            width: 40px; height: 40px; flex: 0 0 40px; border-radius: 10px; display: grid; place-items: center;
+            background: rgba(14, 165, 233, .12); color: var(--primary-dark); transition: background .25s, color .25s;
+        }
+        .feature:hover .f-icon { background: var(--primary); color: #fff; }
+        .feature strong { display: block; font-family: 'Sora', sans-serif; font-size: 1rem; margin-bottom: .15rem; }
+        .feature > div > span { color: var(--muted); font-size: .9rem; line-height: 1.5; display: block; }
+        .about-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn-ghost-dark { background: transparent; color: var(--text); border: 1.5px solid #CBD5E1; }
+        .btn-ghost-dark:hover { background: #fff; color: var(--primary-dark); border-color: var(--primary); box-shadow: none; }
+        @media (max-width: 860px) {
+            .about-grid { grid-template-columns: 1fr; gap: 3.5rem; }
+            .fc-loc { left: 12px; top: -26px; } .fc-flow { right: 12px; bottom: -26px; }
+            .about-media::before { right: -10px; } .about-media::after { left: -10px; }
+        }
+        @media (max-width: 600px) {
+            .feature-grid { grid-template-columns: 1fr; }
+            .about-media { display: flex; flex-wrap: wrap; gap: 10px; }
+            .about-visual { width: 100%; }
+            .float-card { position: static; animation: none; flex: 1 1 auto; }
+            .about-media::after { display: none; }
         }
 
-        .service-card:hover,
-        .service-card:focus-within {
-            transform: translateY(-10px);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
-            outline: none;
+        /* ---------- 9. Contact ---------- */
+        #contact {
+            background:
+                radial-gradient(700px circle at 50% 0%, rgba(14, 165, 233, 0.22), transparent 60%),
+                radial-gradient(rgba(14, 165, 233, 0.12) 1.2px, transparent 1.2px),
+                linear-gradient(180deg, var(--navy-2), var(--navy));
+            background-size: cover, 26px 26px, cover;
+        }
+        #contact .section-title h2 { color: #fff; }
+        #contact .section-title p { color: #94A3B8; }
+        .contact-wrap { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; max-width: 960px; margin: 0 auto; }
+        .contact-container, .contact-info {
+            flex: 1 1 400px; background: #fff; padding: 2.25rem;
+            border-radius: var(--radius); box-shadow: var(--shadow-hover);
+        }
+        .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+        .contact-form label { font-weight: 700; font-size: .95rem; margin-bottom: -.5rem; }
+        .contact-form input, .contact-form textarea {
+            width: 100%; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 10px;
+            font: inherit; color: var(--text); transition: border-color .2s, box-shadow .2s;
+        }
+        .contact-form textarea { resize: vertical; }
+        .contact-form input:focus, .contact-form textarea:focus {
+            outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(14, 165, 233, .15);
+        }
+        .contact-form .btn { margin-top: .5rem; border-radius: 10px; }
+        .contact-form { position: relative; }
+        .hp-field { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }   /* spam honeypot */
+        #form-status { font-weight: 500; min-height: 1.5em; }
+        #form-status.ok { color: #059669; }
+        #form-status.err { color: #DC2626; }
+
+        .contact-info h3 { font-size: 1.5rem; margin-bottom: 1.5rem; }
+        .info-item { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1.5rem; }
+        .info-icon {
+            flex: 0 0 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+            background: rgba(14, 165, 233, .12); color: var(--primary);
+        }
+        .info-item strong { display: block; }
+        .info-item a, .info-item span { color: var(--muted); text-decoration: none; }
+        .info-item a:hover { color: var(--primary); }
+
+        /* ---------- 10. Footer ---------- */
+        footer { background: #070C17; color: #94A3B8; padding: 2rem 0; text-align: center; }
+        footer p { font-size: 1rem; }
+
+        /* ---------- 10b. Extra polish ---------- */
+        header { transition: background .3s, box-shadow .3s; }
+        header.scrolled { background: rgba(11, 18, 32, 0.96); box-shadow: 0 8px 30px rgba(0, 0, 0, .25); }
+
+        .grad {
+            background: linear-gradient(90deg, #38BDF8, var(--primary) 50%, #7DD3FC);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 3rem; align-items: center; }
+        .hero h1 { font-size: clamp(2.5rem, 5vw, 4.1rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; }
+        .hero-visual { position: relative; }
+        .hero-visual svg { width: 100%; height: auto; filter: drop-shadow(0 20px 60px rgba(14, 165, 233, .25)); }
+        .trace { stroke: rgba(14, 165, 233, .28); stroke-width: 2; fill: none; }
+        .flow  { stroke: #7DD3FC; stroke-width: 2.5; fill: none; stroke-linecap: round;
+                 stroke-dasharray: 14 220; animation: flow 3.2s linear infinite; }
+        .flow:nth-of-type(2n) { animation-delay: -1.1s; }
+        .flow:nth-of-type(3n) { animation-delay: -2.2s; }
+        @keyframes flow { to { stroke-dashoffset: -234; } }
+        .node  { fill: var(--navy); stroke: var(--primary); stroke-width: 2; }
+        .pulse { fill: var(--primary); transform-box: fill-box; transform-origin: center; animation: pulse 2.4s ease-in-out infinite; }
+        @keyframes pulse { 0%, 100% { opacity: .9; transform: scale(1); } 50% { opacity: .3; transform: scale(1.8); } }
+        .pin   { stroke: #7DD3FC; stroke-width: 3; stroke-linecap: round; }
+        .chip-label { font: 700 22px 'Sora', sans-serif; fill: #fff; letter-spacing: .05em; }
+        .tag rect { fill: rgba(14, 165, 233, .14); stroke: rgba(14, 165, 233, .5); }
+        .tag text { font: 600 13px 'Manrope', sans-serif; fill: #E0F2FE; }
+        .float { animation: float 6s ease-in-out infinite; }
+        .float.d2 { animation-delay: -2s; } .float.d3 { animation-delay: -4s; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+        /* Tech marquee */
+        .tech-strip { direction: ltr; background: var(--navy-2); border-top: 1px solid rgba(255,255,255,.06); border-bottom: 1px solid rgba(255,255,255,.06);
+                      padding: 22px 0; overflow: hidden; position: relative; }
+        .tech-strip::before, .tech-strip::after {
+            content: ""; position: absolute; top: 0; bottom: 0; width: 12%; z-index: 1; pointer-events: none;
+        }
+        .tech-strip::before { left: 0;  background: linear-gradient(90deg, var(--navy-2), transparent); }
+        .tech-strip::after  { right: 0; background: linear-gradient(-90deg, var(--navy-2), transparent); }
+        .tech-track { display: flex; gap: 3rem; width: max-content; animation: marquee 30s linear infinite; }
+        .tech-track span { color: #94A3B8; font-weight: 700; font-size: 1.05rem; letter-spacing: .01em; white-space: nowrap; display: flex; align-items: center; gap: 3rem; }
+        .tech-track span::after { content: "◆"; color: var(--primary); font-size: .6rem; }
+        .tech-strip:hover .tech-track { animation-play-state: paused; }
+        @keyframes marquee { to { transform: translateX(-50%); } }
+
+        /* Service card extras */
+        .service-card { position: relative; }
+        .service-card::before {
+            content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; z-index: 2;
+            background: linear-gradient(90deg, var(--primary), #7DD3FC);
+            transform: scaleX(0); transform-origin: left; transition: transform .4s ease;
+        }
+        .service-card:hover::before { transform: scaleX(1); }
+        .service-icon {
+            width: 56px; height: 56px; border-radius: 16px; margin-top: -56px; margin-bottom: 1rem;
+            display: grid; place-items: center; position: relative; z-index: 1;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff;
+            box-shadow: 0 10px 25px rgba(14, 165, 233, .4); border: 4px solid #fff;
         }
 
-        .service-img {
-            height: 200px;
-            overflow: hidden;
-            flex-shrink: 0;
+        /* How we work */
+        .process-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+        .step {
+            position: relative; background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+            box-shadow: var(--shadow); transition: transform .3s, box-shadow .3s;
+        }
+        .step:hover { transform: translateY(-6px); box-shadow: var(--shadow-hover); }
+        .step:not(:last-child)::after {            /* arrow connector to the next card */
+            content: ""; position: absolute; top: 86px; right: -1.6rem; z-index: 2;
+            width: 1.2rem; height: 1.2rem; border-radius: 50%;
+            background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / 70% no-repeat;
+            box-shadow: 0 0 0 5px rgba(14, 165, 233, .15);
+        }
+        .step-visual {
+            position: relative; height: 172px; border-radius: var(--radius) var(--radius) 0 0; overflow: hidden;
+            display: grid; place-items: center;
+            background:
+                var(--circuit),
+                radial-gradient(circle at 50% 55%, rgba(14, 165, 233, 0.35), transparent 65%),
+                linear-gradient(160deg, var(--navy-2), var(--navy));
+            background-size: 170px 170px, cover, cover;
+        }
+        .step-visual svg { width: 108px; height: 108px; overflow: visible; transition: transform .4s; }
+        .step:hover .step-visual svg { transform: scale(1.08); }
+        .step-badge {
+            position: absolute; top: 12px; left: 12px;
+            font: 700 .72rem 'Sora', sans-serif; letter-spacing: .1em; text-transform: uppercase;
+            color: #7DD3FC; background: rgba(14, 165, 233, .15); border: 1px solid rgba(14, 165, 233, .35);
+            padding: 4px 10px; border-radius: 999px;
+        }
+        .step-body { padding: 1.5rem 1.5rem 1.75rem; }
+        .step h3 { font-size: 1.3rem; margin-bottom: .5rem; }
+        .step p { color: var(--muted); font-size: 1rem; }
+
+        /* step illustrations */
+        .ill-bob   { animation: bob 3.2s ease-in-out infinite; }
+        @keyframes bob { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-6px,-6px); } }
+        .ill-flow  { stroke: #E0F2FE; stroke-width: 2.5; fill: none; stroke-linecap: round;
+                     stroke-dasharray: 8 90; animation: iflow 2.4s linear infinite; }
+        @keyframes iflow { to { stroke-dashoffset: -98; } }
+        .ill-wave  { stroke-dasharray: 120; stroke-dashoffset: 120; animation: wave 2.6s ease-in-out infinite; }
+        @keyframes wave { 0% { stroke-dashoffset: 120; } 55%,100% { stroke-dashoffset: 0; } }
+        .ill-rise  { animation: rise 2s ease-in-out infinite; }
+        @keyframes rise { 0% { transform: translateY(6px); opacity: 0; } 30%,70% { opacity: 1; } 100% { transform: translateY(-8px); opacity: 0; } }
+        .ill-ping  { transform-box: fill-box; transform-origin: center; animation: ping 2.2s ease-out infinite; }
+        @keyframes ping { 0% { opacity: .8; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.6); } }
+
+        #process { background: #fff; }
+        #about { background: var(--bg-soft); }
+
+        /* Footer extras */
+        .footer-top { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap;
+                      padding-bottom: 1.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left; }
+        .footer-top p { max-width: 360px; font-size: .95rem; margin-top: .35rem; }
+        .footer-links { display: flex; gap: 1.75rem; list-style: none; }
+        .footer-links a { color: #CBD5E1; text-decoration: none; }
+        .footer-links a:hover { color: var(--primary); }
+        footer { padding: 3rem 0 2rem; }
+
+        @media (max-width: 960px) {
+            .hero-grid { grid-template-columns: 1fr; }
+            .hero-visual { max-width: 420px; margin: 0 auto; }
+            .process-grid { grid-template-columns: repeat(2, 1fr); row-gap: 2.5rem; }
+            .step:not(:last-child)::after { display: none; }
+        }
+        @media (max-width: 520px) {
+            .process-grid { grid-template-columns: 1fr; }
+            .footer-top { flex-direction: column; text-align: center; }
         }
 
-        .service-img img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center;
-            transition: transform 0.3s ease;
+        /* ---------- 10c. Merged from live site ---------- */
+        .logo img { height: 42px; width: auto; display: block; }
+        .nav-links .nav-cta {
+            color: #fff; border: 1.5px solid rgba(14,165,233,.6); padding: 8px 18px; border-radius: 999px;
         }
-
-        .service-card:hover .service-img img,
-        .service-card:focus-within .service-img img {
-            transform: scale(1.05);
+        .nav-links .nav-cta:hover { background: var(--primary); border-color: var(--primary); }
+        .nav-right { display: flex; align-items: center; gap: 10px; }
+        .lang-select {
+            appearance: none; -webkit-appearance: none; cursor: pointer;
+            background: rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23CBD5E1' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 14px;
+            color: #E2E8F0; border: 1px solid rgba(255,255,255,.12); border-radius: 999px;
+            font: 600 .9rem 'Manrope', sans-serif; padding: 8px 32px 8px 14px;
         }
-
-        .service-content {
-            padding: 20px;
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            margin-bottom: 20px;
+        [dir="rtl"] .lang-select { background-position: left 10px center; padding: 8px 14px 8px 32px; }
+        .lang-select option { color: #0B1220; }
+        .lang-select:focus-visible, .menu-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+        .menu-toggle {
+            display: none; width: 42px; height: 42px; border-radius: 10px; border: 1px solid rgba(255,255,255,.15);
+            background: rgba(255,255,255,.06); color: #fff; font-size: 1.3rem; cursor: pointer;
         }
-
-        .about-content p {
-            margin-bottom: 15px;
-            font-size: 1.1rem;
-            line-height: 1.5;
-        }
-
-        /* Added flexbox for about-container */
-        .about-container {
-            display: flex;
-            gap: 30px;
-            align-items: center;
-            justify-content: center;
-            flex-wrap: wrap;
-            padding: 40px 0;
-        }
-
-        .about-img {
-            flex: 1 1 400px;
-            max-width: 500px;
-            height: auto;
-        }
-
-        .about-content {
-            flex: 1 1 400px;
-            max-width: 600px;
-            text-align: left;
-        }
-
-        /* Adjust header nav spacing */
-        nav {
-            gap: 10px;
-        }
-
-        /* Adjust hero content padding */
-        .hero-content {
-            padding: 0 40px;
-        }
-
-        /* Adjust services grid padding */
-        .services-grid {
-            padding: 0 20px;
-        }
-
-        /* Adjust contact container grid gap and padding */
-        .contact-container {
-            gap: 40px;
-            padding: 0 20px;
-        }
-
-        /* Footer container padding */
-        footer .container {
-            padding: 20px 0;
-            text-align: center;
-        }
-
-        /* Responsive adjustments */
-        @media screen and (max-width: 768px) {
-            .about-container {
-                flex-direction: column;
-                padding: 20px 0;
+        @media (max-width: 960px) {
+            .menu-toggle { display: grid; place-items: center; }
+            .nav-links {
+                display: none; position: absolute; top: 70px; left: 0; right: 0; flex-direction: column; align-items: stretch;
+                gap: 0; padding: .75rem 24px 1.25rem; background: rgba(11,18,32,.98); border-bottom: 1px solid rgba(255,255,255,.08);
             }
-
-            .about-img,
-            .about-content {
-                max-width: 100%;
-                flex: 1 1 100%;
-                text-align: center;
-            }
-
-            .about-content {
-                padding: 0 20px;
-            }
-
-            .hero-content {
-                padding: 0 20px;
-            }
-
-            .services-grid {
-                padding: 0 10px;
-            }
-
-            .contact-container {
-                grid-template-columns: 1fr;
-                gap: 30px;
-                padding: 0 10px;
-            }
+            .nav-links.open { display: flex; }
+            .nav-links a { display: block; padding: .8rem 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+            .nav-links .nav-cta { margin-top: .75rem; text-align: center; border-bottom: 1.5px solid rgba(14,165,233,.6); }
         }
 
-        .about-content a.btn {
-            margin-top: 20px;
-            display: inline-block;
+        .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .22; z-index: 0; }
+        .hero::before, .hero::after { z-index: 1; }
+        .hero .container { z-index: 2; }
+
+        .about-visual { position: relative; }
+        .about-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .about-visual::after {                  /* soft navy tint so the photo matches the palette */
+            content: ""; position: absolute; inset: 0; pointer-events: none;
+            background: linear-gradient(180deg, transparent 55%, rgba(11,18,32,.45));
         }
 
-        .contact {
-            padding: 60px 0;
-            background-color: var(--dark);
-            color: white;
-            text-align: center;
+        .info-item address { font-style: normal; color: var(--muted); line-height: 1.6; }
+        .info-item .hours { color: var(--muted); line-height: 1.7; }
+        .info-item .hours span { display: block; }
+        .contact-info { justify-content: flex-start; }
+
+        [dir="rtl"] .step:not(:last-child)::after { right: auto; left: -1.6rem; transform: scaleX(-1); }
+        [dir="rtl"] .hero-content, [dir="rtl"] .about-content, [dir="rtl"] .contact-info { text-align: right; }
+
+        /* ---------- 10d. Hero effects ---------- */
+        .hero-aurora { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; filter: blur(70px); opacity: .55; }
+        .hero-aurora span { position: absolute; border-radius: 50%; mix-blend-mode: screen; }
+        .hero-aurora span:nth-child(1) { width: 46vw; height: 46vw; left: -12%; top: -25%;
+            background: radial-gradient(circle, #0EA5E9, transparent 65%); animation: aur1 18s ease-in-out infinite alternate; }
+        .hero-aurora span:nth-child(2) { width: 38vw; height: 38vw; right: -8%; top: 5%;
+            background: radial-gradient(circle, #8B5CF6, transparent 65%); animation: aur2 22s ease-in-out infinite alternate; }
+        .hero-aurora span:nth-child(3) { width: 50vw; height: 50vw; left: 28%; bottom: -40%;
+            background: radial-gradient(circle, #14B8A6, transparent 65%); animation: aur3 26s ease-in-out infinite alternate; }
+        @keyframes aur1 { to { transform: translate(18vw, 12vh) scale(1.2); } }
+        @keyframes aur2 { to { transform: translate(-16vw, 18vh) scale(.85); } }
+        @keyframes aur3 { to { transform: translate(-12vw, -14vh) scale(1.15); } }
+
+        .hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+
+        .hero .grad {
+            background-image: linear-gradient(90deg, #38BDF8, #0EA5E9, #A78BFA, #2DD4BF, #38BDF8);
+            background-size: 250% auto; animation: shimmer 8s linear infinite;
+        }
+        @keyframes shimmer { to { background-position: 250% center; } }
+
+        .scroll-cue {
+            position: absolute; z-index: 2; bottom: 26px; left: 50%; transform: translateX(-50%);
+            width: 26px; height: 42px; border: 2px solid rgba(255,255,255,.35); border-radius: 14px;
+            display: flex; justify-content: center; padding-top: 8px; transition: border-color .2s;
+        }
+        .scroll-cue:hover { border-color: var(--primary); }
+        .scroll-cue span { width: 4px; height: 8px; border-radius: 2px; background: #7DD3FC; animation: cue 1.8s ease-in-out infinite; }
+        .hero-visual .orbit {
+            position: absolute; left: 50%; top: 50%; border-radius: 50%; pointer-events: none;
+            border: 1.5px dashed rgba(56, 189, 248, .35); transform: translate(-50%, -50%);
+            animation: spin 24s linear infinite;
+        }
+        .orbit.o1 { width: 48%; aspect-ratio: 1; }
+        .orbit.o2 { width: 72%; aspect-ratio: 1; border-color: rgba(167, 139, 250, .35); animation-duration: 36s; animation-direction: reverse; }
+        .orbit.o3 { width: 96%; aspect-ratio: 1; border-style: dotted; border-color: rgba(45, 212, 191, .3); animation-duration: 60s; }
+        .orbit span {
+            position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+            background: #7DD3FC; box-shadow: 0 0 14px 4px rgba(56, 189, 248, .7);
+        }
+        .orbit.o2 span { background: #C4B5FD; box-shadow: 0 0 14px 4px rgba(167, 139, 250, .7); top: auto; bottom: -6px; }
+        .orbit.o3 span { background: #5EEAD4; box-shadow: 0 0 14px 4px rgba(45, 212, 191, .7); width: 9px; height: 9px; }
+        @keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+        .hero-visual svg { position: relative; animation: chipBreath 5s ease-in-out infinite; }
+        @keyframes chipBreath { 50% { transform: scale(1.03); filter: drop-shadow(0 20px 80px rgba(14,165,233,.45)); } }
+
+        .hero-waves { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; z-index: 1; overflow: hidden; pointer-events: none; }
+        .hero-waves .wave { position: absolute; bottom: 0; left: 0; width: 200%; height: 100%; }
+        .hero-waves .w1 path { fill: rgba(14, 165, 233, .10); }
+        .hero-waves .w2 path { fill: rgba(139, 92, 246, .10); }
+        .hero-waves .w1 { animation: waveMove 14s linear infinite; }
+        .hero-waves .w2 { animation: waveMove 22s linear infinite reverse; height: 80%; }
+        @keyframes waveMove { to { transform: translateX(-50%); } }
+
+        @keyframes cue { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(14px); opacity: 0; } 100% { opacity: 0; } }
+        @media (max-width: 600px) { .scroll-cue { display: none; } .hero-aurora { opacity: .4; } }
+
+        /* ---------- 10e. Custom cursor ---------- */
+        .cursor-dot, .cursor-ring { display: none; }
+        html.has-cursor, html.has-cursor * { cursor: none !important; }
+        html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
+        html.has-cursor .cursor-dot, html.has-cursor .cursor-ring { display: block; }
+        .cursor-dot {
+            position: fixed; top: 0; left: 0; z-index: 10000; pointer-events: none;
+            width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+            background: var(--primary); border: 2px solid #fff;
+            box-shadow: 0 0 0 1.5px rgba(2, 8, 23, .55), 0 0 14px rgba(14, 165, 233, .9);
+            transition: opacity .2s, transform .15s;
+        }
+        .cursor-ring {
+            position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none;
+            width: 64px; height: 64px; margin: -32px 0 0 -32px; transition: opacity .2s;
+        }
+        .cr-inner { position: relative; width: 100%; height: 100%; transition: transform .3s cubic-bezier(.2, .9, .3, 1.3); }
+        .cr-inner svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 2px rgba(2, 8, 23, .6)); }
+        .cr-edge  { fill: none; stroke: rgba(11, 18, 32, .55); stroke-width: 5; }
+        .cr-track { fill: rgba(14, 165, 233, .12); stroke: #fff; stroke-width: 2; transition: fill .3s; }
+        .cr-prog {
+            fill: none; stroke: var(--primary); stroke-width: 4; stroke-linecap: round;
+            stroke-dasharray: 175.9; stroke-dashoffset: 175.9;
+            transform: rotate(-90deg); transform-origin: 50% 50%;
+            filter: drop-shadow(0 0 4px rgba(14, 165, 233, .9));
+        }
+        .cr-label {
+            position: absolute; inset: 0; display: grid; place-items: center;
+            font: 800 22px 'Sora', sans-serif; color: #fff; opacity: 0; transition: opacity .2s;
+            text-shadow: 0 0 4px rgba(2, 8, 23, .9), 0 0 10px rgba(14, 165, 233, .9);
+        }
+        .cursor-ring.is-hover .cr-inner { transform: scale(1.45); }
+        .cursor-ring.is-hover .cr-track { fill: rgba(14, 165, 233, .22); }
+        .cursor-ring.is-scrolling .cr-inner { transform: scale(1.3); }
+        .cursor-ring.is-scrolling .cr-label { opacity: 1; }
+        .cursor-ring.is-scrolling .cr-track { fill: rgba(14, 165, 233, .9); }
+        .cursor-ring.is-down .cr-inner { transform: scale(.8); }
+        .cursor-dot.is-down { transform: scale(1.6); }
+        .cursor-dot.is-scroll { opacity: 0; }
+        .cursor-ring.is-hidden, .cursor-dot.is-hidden { opacity: 0; }
+
+        /* ---------- 11. Scroll reveal ---------- */
+        .reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s ease; }
+        .reveal.visible { opacity: 1; transform: none; }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .reveal { opacity: 1; transform: none; transition: none; }
+            .service-card, .service-img img, .btn { transition: none; }
+            .hero::after, .flow, .pulse, .float, .tech-track, .ill-bob, .ill-flow, .ill-rise, .ill-ping, .float-card { animation: none; }
+            .hero-video { display: none; }
+            .hero-aurora span, .hero .grad, .scroll-cue span, .hero-visual .orbit, .hero-visual svg, .hero-waves .wave { animation: none; }
+            .ill-wave { animation: none; stroke-dashoffset: 0; }
         }
 
-        /* Fix Contact Us heading color for visibility */
-        #contact .section-title h2 {
-            color: white !important;
+        /* ---------- 12. Mobile ---------- */
+        @media (max-width: 860px) {
+            .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
         }
-
-        .contact-container {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            align-items: start;
-            justify-content: center;
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 0 20px;
-            /* Added vertical alignment fix */
-            align-items: center;
-        }
-
-        .contact-info {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            min-height: 400px;
-            text-align: left;
-            font-size: 1rem;
-            padding-right: 20px;
-        }
-
-        .contact-info h3 {
-            margin-bottom: 20px;
-            font-size: 1.8rem;
-            color: var(--primary);
-        }
-
-        .contact-item {
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .contact-icon {
-            font-size: 1.5rem;
-            color: var(--primary);
-            flex-shrink: 0;
-            width: 30px;
-            text-align: center;
-        }
-
-        .contact-item p,
-        .contact-item a {
-            margin: 0;
-            color: white;
-            text-decoration: none;
-            word-break: break-word;
-        }
-
-        .contact-item a:hover,
-        .contact-item a:focus {
-            color: var(--light);
-            text-decoration: underline;
-            outline: none;
-        }
-
-        .contact-form {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            min-height: 400px;
-            text-align: left;
-            padding-left: 20px;
-        }
-
-        .contact-form form {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .contact-form input,
-        .contact-form textarea,
-        select[name="countryCode"] {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 15px;
-            border: none;
-            border-radius: 5px;
-            font-size: 1rem;
-            font-family: inherit;
-        }
-
-        select[name="countryCode"] {
-            border-right: none;
-            border-radius: 5px 0 0 5px;
-            height: 46px;
-            appearance: none;
-            -webkit-appearance: none;
-            background-color: white;
-            border: 1px solid #ccc;
-            padding-left: 12px;
-            padding-right: 12px;
-        }
-
-        input[name="phone"] {
-            border-radius: 0 5px 5px 0;
-            border: 1px solid #ccc;
-            padding: 12px;
-            flex: 1;
-        }
-
-        .phone-input-container {
-            display: flex;
-            gap: 0;
-            margin-bottom: 15px;
-        }
-
-        .contact-form textarea {
-            height: 150px;
-            resize: vertical;
-            font-family: inherit;
-        }
-
-        .contact-form button.btn {
-            width: fit-content;
-            padding: 14px 36px;
-            font-weight: 700;
-        }
-        
-        @media screen and (max-width: 480px) {
-            .hero h1 {
-                font-size: 2rem;
-            }
-            
-            .section-title h2 {
-                font-size: 2rem;
-            }
-            
-            .btn {
-                padding: 10px 20px;
-            }
-        }
-        
-        /* Contact info links styling */
-        .contact-info a {
-            color: inherit;
-            text-decoration: none;
-            transition: color 0.3s;
-        }
-        
-        .contact-info a:hover {
-            color: var(--primary);
-            text-decoration: underline;
-        }
-        
-        /* Country code select and phone input styling */
-        select[name="countryCode"] {
-            border-right: none;
-            border-radius: 5px 0 0 5px;
-            height: 46px;
-            appearance: none;
-            -webkit-appearance: none;
-            background-color: white;
-            padding: 12px;
-            border: 1px solid #ccc;
-            width: 120px; /* fixed smaller width */
-        }
-        
-        input[name="phone"] {
-            border-radius: 0 5px 5px 0;
-            border: 1px solid #ccc;
-            padding: 12px;
-            flex: 1 1 auto; /* allow to grow and fill remaining space */
-            min-width: 0; /* prevent overflow */
+        @media (max-width: 600px) {
+            section { padding: 70px 0; }
+            .hero { min-height: auto; padding: 90px 0 80px; text-align: center; }
+            .hero p { margin-left: auto; margin-right: auto; }
+            .hero-actions { justify-content: center; }
+            .contact-container, .contact-info { padding: 1.5rem; }
         }
     </style>
 </head>
 <body>
-<header>
-        <div class="container">
-<nav>
-                <div class="logo-company-container">
-                    <img src="Logo-New.png" alt="AutoSquad Logo" class="logo-img">
-                    <div class="company-name"></div>
-                </div>
-                <ul class="nav-links">
-                    <li><a href="#services">Services</a></li>
-                    <li><a href="#about">About</a></li>
-                    <li><a href="careers.html">Careers</a></li>
-                <li><a href="#contact">Contact</a></li>
-                <li><a href="signin.html">Sign In</a></li>
-                <li>
-                    <select id="languageSelector" aria-label="Select Language" style="background-color: var(--dark); color: white; border-radius: 5px; border: none; padding: 5px 10px; font-size: 1rem; cursor: pointer;">
-                        <option value="en" selected>English</option>
-                        <option value="es">Español</option>
-                        <option value="fr">Français</option>
-                        <option value="de">Deutsch</option>
-                        <option value="zh">中文</option>
-                        <option value="ja">日本語</option>
-                        <option value="ru">Русский</option>
-                        <option value="ar">العربية</option>
-                    </select>
-                </li>
-            </ul>
-                <button class="hamburger">☰</button>
-        </nav>
 
-        <style>
-        .logo-company-container {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                background-color: rgba(255, 255, 255, 0.2);
-                padding: 5px 10px;
-                border-radius: 5px;
-                box-shadow: 0 0 5px rgba(0,0,0,0.1);
-            }
-        .logo-img {
-                height: 100px;
-                width: auto;
-            }
-.company-name {
-                color: white;
-                font-weight: bold;
-                font-size: 1.5rem;
-                line-height: 1;
-                user-select: none;
-            }
-        </style>
+    <header>
+        <div class="container nav">
+            <a href="#" class="logo" aria-label="AutoSquad Tech home">
+                <img src="Logo-New.png" alt="AutoSquad Logo" width="160" height="42">
+            </a>
+            <nav aria-label="Main">
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="#services" data-i18n="navServices">Services</a></li>
+                    <li><a href="#process" data-i18n="navProcess">Process</a></li>
+                    <li><a href="#about" data-i18n="navAbout">About</a></li>
+                    <li><a href="careers.html" data-i18n="navCareers">Careers</a></li>
+                    <li><a href="#contact" data-i18n="navContact">Contact</a></li>
+                    <li><a href="signin.html" class="nav-cta" data-i18n="navSignIn">Sign In</a></li>
+                </ul>
+            </nav>
+            <div class="nav-right">
+                <select class="lang-select" id="lang-select" aria-label="Language">
+                    <option value="en">English</option>
+                    <option value="es">Español</option>
+                    <option value="fr">Français</option>
+                    <option value="de">Deutsch</option>
+                    <option value="zh">中文</option>
+                    <option value="ja">日本語</option>
+                    <option value="ru">Русский</option>
+                    <option value="ar">العربية</option>
+                </select>
+                <button type="button" class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">&#9776;</button>
+            </div>
         </div>
     </header>
 
-    <section class="hero">
-        <div class="video-container">
-            <div class="video-overlay"></div>
-            <video class="video-background" autoplay loop muted playsinline preload="metadata">
+    <main>
+        <section class="hero" id="home">
+            <video class="hero-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
                 <source src="Car_Video_.mp4" type="video/mp4">
-                Your browser does not support the video tag.
             </video>
-        </div>
-        <div class="container">
-            <div class="hero-content">
-                <h1>Embedded Engineering That Moves Your Product Forward</h1>
-                <p>From first prototype to production-ready firmware, AutoSquad Tech builds the embedded hardware, software and connectivity behind reliable automotive and connected products.</p>
-                <a href="#services" class="btn">Explore Our Services</a>
+            <div class="hero-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+            <canvas class="hero-canvas" aria-hidden="true"></canvas>
+            <div class="hero-waves" aria-hidden="true">
+                <svg class="wave w1" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 60Q180 15 360 60T720 60T1080 60T1440 60T1800 60T2160 60T2520 60T2880 60V120H0Z"/></svg>
+                <svg class="wave w2" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 70Q240 30 480 70T960 70T1440 70T1920 70T2400 70T2880 70V120H0Z"/></svg>
+            </div>
+            <a href="#services" class="scroll-cue" aria-label="Scroll to services"><span></span></a>
+            <div class="container hero-grid">
+                <div class="hero-content">
+                    <span class="eyebrow" data-i18n="heroEyebrow">Embedded · Firmware · IoT</span>
+                    <h1><span data-i18n="heroTitleA">Embedded Engineering That</span> <span class="grad" data-i18n="heroTitleB">Moves Your Product Forward</span></h1>
+                    <p data-i18n="heroDesc">From first prototype to production-ready firmware, AutoSquad Tech builds the embedded hardware, software and connectivity behind reliable automotive and connected products.</p>
+                    <div class="hero-actions">
+                        <a href="#contact" class="btn" data-i18n="heroCta">Talk to an Engineer</a>
+                        <a href="#services" class="btn btn-outline" data-i18n="heroBtn">Explore Our Services</a>
+                    </div>
+                </div>
+
+                <div class="hero-visual" aria-hidden="true">
+                    <div class="orbit o1"><span></span></div>
+                    <div class="orbit o2"><span></span></div>
+                    <div class="orbit o3"><span></span></div>
+                    <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="chipGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0" stop-color="#0EA5E9"/><stop offset="1" stop-color="#0369A1"/>
+                            </linearGradient>
+                            <radialGradient id="glow"><stop offset="0" stop-color="#0EA5E9" stop-opacity=".35"/><stop offset="1" stop-color="#0EA5E9" stop-opacity="0"/></radialGradient>
+                        </defs>
+                        <circle cx="200" cy="200" r="180" fill="url(#glow)"/>
+
+                        <!-- static traces -->
+                        <g class="trace">
+                            <path d="M200 125V60H300"/><path d="M160 125V90H80V50"/>
+                            <path d="M275 160H330V110"/><path d="M275 220H340V280"/>
+                            <path d="M125 180H50"/><path d="M125 220H60V300"/>
+                            <path d="M200 275V340H120"/><path d="M240 275V320H300V350"/>
+                        </g>
+                        <!-- data pulses travelling along the traces -->
+                        <g>
+                            <path class="flow" d="M200 125V60H300"/><path class="flow" d="M160 125V90H80V50"/>
+                            <path class="flow" d="M275 160H330V110"/><path class="flow" d="M275 220H340V280"/>
+                            <path class="flow" d="M125 180H50"/><path class="flow" d="M125 220H60V300"/>
+                            <path class="flow" d="M200 275V340H120"/><path class="flow" d="M240 275V320H300V350"/>
+                        </g>
+                        <!-- end nodes -->
+                        <g>
+                            <circle class="pulse" cx="300" cy="60" r="5"/><circle class="node" cx="300" cy="60" r="6"/>
+                            <circle class="node" cx="80" cy="50" r="6"/>
+                            <circle class="pulse" cx="330" cy="110" r="5"/><circle class="node" cx="330" cy="110" r="6"/>
+                            <circle class="node" cx="340" cy="280" r="6"/>
+                            <circle class="pulse" cx="50" cy="180" r="5"/><circle class="node" cx="50" cy="180" r="6"/>
+                            <circle class="node" cx="60" cy="300" r="6"/>
+                            <circle class="node" cx="120" cy="340" r="6"/>
+                            <circle class="pulse" cx="300" cy="350" r="5"/><circle class="node" cx="300" cy="350" r="6"/>
+                        </g>
+                        <!-- chip pins -->
+                        <g class="pin">
+                            <path d="M160 140v-15M180 140v-15M200 140v-15M220 140v-15M240 140v-15"/>
+                            <path d="M160 260v15M180 260v15M200 260v15M220 260v15M240 260v15"/>
+                            <path d="M140 160h-15M140 180h-15M140 200h-15M140 220h-15M140 240h-15"/>
+                            <path d="M260 160h15M260 180h15M260 200h15M260 220h15M260 240h15"/>
+                        </g>
+                        <!-- chip body -->
+                        <rect x="140" y="140" width="120" height="120" rx="16" fill="#111A2E" stroke="#0EA5E9" stroke-width="2"/>
+                        <rect x="162" y="162" width="76" height="76" rx="10" fill="url(#chipGrad)"/>
+                        <text class="chip-label" x="200" y="208" text-anchor="middle">MCU</text>
+
+                        <!-- protocol tags -->
+                        <g class="tag float"><rect x="250" y="20" width="64" height="26" rx="13"/><text x="282" y="38" text-anchor="middle">BLE</text></g>
+                        <g class="tag float d2"><rect x="300" y="300" width="70" height="26" rx="13"/><text x="335" y="318" text-anchor="middle">LoRa</text></g>
+                        <g class="tag float d3"><rect x="20" y="130" width="70" height="26" rx="13"/><text x="55" y="148" text-anchor="middle">Wi-Fi</text></g>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <div class="tech-strip" aria-label="Technologies we work with">
+            <div class="tech-track">
+                <span>Bluetooth</span><span>Wi-Fi</span><span>LoRa</span><span>Microcontrollers</span>
+                <span>Schematic &amp; PCB Design</span><span>Real-Time Systems</span><span>Secure Cloud</span><span>Power Optimization</span>
+                <!-- duplicate set for a seamless loop -->
+                <span aria-hidden="true">Bluetooth</span><span aria-hidden="true">Wi-Fi</span><span aria-hidden="true">LoRa</span><span aria-hidden="true">Microcontrollers</span>
+                <span aria-hidden="true">Schematic &amp; PCB Design</span><span aria-hidden="true">Real-Time Systems</span><span aria-hidden="true">Secure Cloud</span><span aria-hidden="true">Power Optimization</span>
             </div>
         </div>
-    </section>
 
-
-    <section id="services" class="services">
-        <div class="container">
-            <div class="section-title">
-                <h2>Our Services</h2>
-                <p>Hands-on embedded engineering for automotive, industrial and connected-device teams</p>
-            </div>
-            <div class="services-grid">
-                <div class="service-card">
-                    <div class="service-img">
-            <img src="Embedded.PNG" alt="Embedded circuit board development" loading="lazy">
-                    </div>
-                    <div class="service-content">
-                        <h3>Embedded System Development</h3>
-                        <p>We take your product from idea to working hardware: architecture, schematic and board design, microcontroller selection, and firmware written for your exact use case. You get one team accountable for the whole system.</p>
-                    </div>
-                </div>
-                <div class="service-card">
-                    <div class="service-img">
-            <img src="futurism-perspective-digital.jpg" alt="Firmware optimization and system integration" loading="lazy">
-                    </div>
-                    <div class="service-content">
-                        <h3>Firmware Optimization & Integration</h3>
-                        <p>Already have a product? We make it faster, leaner and more dependable by tuning real-time behaviour, cutting power and memory use, fixing hard-to-find bugs, and bringing hardware and software together cleanly.</p>
-                    </div>
-                </div>
-                <div class="service-card">
-                    <div class="service-img">
-            <img src="Iot.jpg" alt="IoT devices connected to the cloud" loading="lazy">
-                    </div>
-                    <div class="service-content">
-                        <h3>IoT & Connectivity Solutions</h3>
-                        <p>We connect your devices with Bluetooth, Wi-Fi, LoRa and secure cloud links so they can share data, receive remote updates and be monitored in the field.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="about" class="about">
-        <div class="container">
-            <div class="about-container">
-                <div class="about-img">
-                    <img src="About.png" alt="AutoSquad Team" style="width:100%; height:100%; object-fit:cover;">
-                </div>
-                <div class="about-content">
-                    <h2>About AutoSquad</h2>
-                    <p>AutoSquad Tech is an embedded engineering company based in Hyderabad. We help businesses turn product ideas into dependable, connected hardware, from concept to code to launch.</p>
-                    <p>Our engineers work across the full stack of embedded development: electronics, firmware, real-time systems and wireless connectivity. Our work runs in everything from vehicles to wearables.</p>
-                    <p>We work as an extension of your team: we communicate clearly, deliver on schedule and build systems that keep working long after launch.</p>
-                    <p></p>
-                    <a href="#contact" class="btn">Get In Touch</a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="contact" class="contact">
+        <section id="services">
             <div class="container">
                 <div class="section-title">
-                    <h2>Contact Us</h2>
-                    <p>Tell us about your project. We usually reply within one working day.</p>
+                    <h2 data-i18n="servicesTitle">Our Services</h2>
+                    <p data-i18n="servicesDesc">Hands-on embedded engineering for automotive, industrial and connected-device teams</p>
                 </div>
-                <div style="display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; max-width: 900px; margin: 0 auto;">
-                    <div class="contact-container" style="flex: 1 1 400px; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1); color: black; font-size: 1.1rem; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-                        <form id="contactForm" action="https://api.web3forms.com/submit" method="POST" style="display: flex; flex-direction: column; gap: 1.5rem; width: 100%;">
-                            <input type="hidden" name="access_key" value="fbf96684-162f-48c3-b402-2353e518044e" />
-                            <input type="checkbox" name="botcheck" class="hidden" style="display: none;" />
-                            <input type="hidden" name="redirect" value="https://autosquadtech.com/?submitted=true" />
-                            <input type="text" name="name" required placeholder="Your Name" style="padding: 0.75rem 1rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; font-weight: 500;" />
-                            <input type="email" name="email" required placeholder="Your Email" style="padding: 0.75rem 1rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; font-weight: 500;" />
-                            <textarea name="message" required placeholder="Your Message" rows="6" style="padding: 0.75rem 1rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; font-weight: 500; resize: vertical;"></textarea>
-                            <button type="submit" style="padding: 0.75rem 1.5rem; background-color: var(--primary); color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background-color 0.3s ease;">Send Message</button>
-                        </form>
+                <div class="services-grid">
+                    <article class="service-card">
+                        <div class="service-img">
+                            <!-- Tip: rename to embedded.webp and update here -->
+                            <img src="Embedded.PNG" alt="Embedded circuit board development" width="600" height="400" loading="lazy">
+                        </div>
+                        <div class="service-content">
+                            <div class="service-icon" aria-hidden="true">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+                            </div>
+                            <h3 data-i18n="service1Title">Embedded System Development</h3>
+                            <p data-i18n="service1Desc">We take your product from idea to working hardware: architecture, schematic and board design, microcontroller selection, and firmware written for your exact use case. You get one team accountable for the whole system.</p>
+                        </div>
+                    </article>
+                    <article class="service-card">
+                        <div class="service-img">
+                            <img src="futurism-perspective-digital.jpg" alt="Firmware optimization and system integration" width="600" height="400" loading="lazy">
+                        </div>
+                        <div class="service-content">
+                            <div class="service-icon" aria-hidden="true">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+                            </div>
+                            <h3 data-i18n="service2Title">Firmware Optimization &amp; Integration</h3>
+                            <p data-i18n="service2Desc">Already have a product? We make it faster, leaner and more dependable by tuning real-time behaviour, cutting power and memory use, fixing hard-to-find bugs, and bringing hardware and software together cleanly.</p>
+                        </div>
+                    </article>
+                    <article class="service-card">
+                        <div class="service-img">
+                            <img src="Iot.jpg" alt="IoT devices connected to the cloud" width="600" height="400" loading="lazy">
+                        </div>
+                        <div class="service-content">
+                            <div class="service-icon" aria-hidden="true">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg>
+                            </div>
+                            <h3 data-i18n="service3Title">IoT &amp; Connectivity Solutions</h3>
+                            <p data-i18n="service3Desc">We connect your devices with Bluetooth, Wi-Fi, LoRa and secure cloud links so they can share data, receive remote updates and be monitored in the field.</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="process">
+            <div class="container">
+                <div class="section-title">
+                    <h2 data-i18n="processTitle">How We Work</h2>
+                    <p data-i18n="processDesc">A clear, step-by-step path from first idea to a product in the field</p>
+                </div>
+                <div class="process-grid">
+                    <!-- 1. Discover -->
+                    <article class="step">
+                        <div class="step-visual">
+                            <span class="step-badge"><span data-i18n="stepWord">Step</span> 01</span>
+                            <svg viewBox="0 0 96 96" aria-hidden="true">
+                                <rect x="14" y="10" width="46" height="62" rx="7" fill="#111A2E" stroke="#0EA5E9" stroke-width="2"/>
+                                <path d="M24 24h26M24 34h26M24 44h16M24 54h20" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>
+                                <g class="ill-bob">
+                                    <circle cx="60" cy="56" r="17" fill="rgba(14,165,233,.18)" stroke="#7DD3FC" stroke-width="4.5"/>
+                                    <path d="M53 50a9 9 0 0 1 9-4" stroke="#E0F2FE" stroke-width="3" stroke-linecap="round" fill="none"/>
+                                    <path d="M73 69l12 12" stroke="#7DD3FC" stroke-width="7" stroke-linecap="round"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="step-body">
+                            <h3 data-i18n="step1Title">Discover</h3>
+                            <p data-i18n="step1Desc">We learn your product, your constraints and what success looks like.</p>
+                        </div>
+                    </article>
+
+                    <!-- 2. Design -->
+                    <article class="step">
+                        <div class="step-visual">
+                            <span class="step-badge"><span data-i18n="stepWord">Step</span> 02</span>
+                            <svg viewBox="0 0 96 96" aria-hidden="true">
+                                <rect x="8" y="8" width="80" height="80" rx="10" fill="#0F2A4A" stroke="#0EA5E9" stroke-width="2"/>
+                                <g stroke="#38BDF8" stroke-width="2.5" fill="none" opacity=".75">
+                                    <path d="M8 28h16v14h12"/><path d="M88 68H72V54H60"/>
+                                    <path d="M48 8v28"/><path d="M48 60v28"/><path d="M88 24H70v12"/>
+                                </g>
+                                <g>
+                                    <path class="ill-flow" d="M8 28h16v14h12"/><path class="ill-flow" d="M88 68H72V54H60"/>
+                                    <path class="ill-flow" d="M48 8v28"/><path class="ill-flow" d="M48 60v28"/>
+                                </g>
+                                <rect x="34" y="34" width="28" height="28" rx="5" fill="#0EA5E9"/>
+                                <rect x="41" y="41" width="14" height="14" rx="2" fill="#0369A1"/>
+                                <g fill="#7DD3FC"><circle cx="70" cy="36" r="3.5"/><circle cx="24" cy="70" r="3.5"/><circle cx="20" cy="56" r="3.5"/></g>
+                            </svg>
+                        </div>
+                        <div class="step-body">
+                            <h3 data-i18n="step2Title">Design</h3>
+                            <p data-i18n="step2Desc">System architecture, schematics, board layout and component selection.</p>
+                        </div>
+                    </article>
+
+                    <!-- 3. Build & Test -->
+                    <article class="step">
+                        <div class="step-visual">
+                            <span class="step-badge"><span data-i18n="stepWord">Step</span> 03</span>
+                            <svg viewBox="0 0 96 96" aria-hidden="true">
+                                <rect x="6" y="16" width="84" height="56" rx="8" fill="#111A2E" stroke="#0EA5E9" stroke-width="2"/>
+                                <g stroke="rgba(14,165,233,.22)" stroke-width="1">
+                                    <path d="M6 44h84M27 16v56M48 16v56M69 16v56M6 30h84M6 58h84"/>
+                                </g>
+                                <path class="ill-wave" d="M12 44c6-20 12-20 18 0s12 20 18 0 12-20 18 0 12 20 18 0" stroke="#7DD3FC" stroke-width="3" fill="none" stroke-linecap="round"/>
+                                <path d="M36 84h24M48 72v12" stroke="#0EA5E9" stroke-width="3" stroke-linecap="round"/>
+                                <circle class="ill-ping" cx="80" cy="16" r="11" fill="#0EA5E9"/>
+                                <circle cx="80" cy="16" r="11" fill="#0EA5E9"/>
+                                <path d="m75 16 3.5 3.5L85 13" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div class="step-body">
+                            <h3 data-i18n="step3Title">Build &amp; Test</h3>
+                            <p data-i18n="step3Desc">Firmware development, integration and testing on real hardware.</p>
+                        </div>
+                    </article>
+
+                    <!-- 4. Launch & Support -->
+                    <article class="step">
+                        <div class="step-visual">
+                            <span class="step-badge"><span data-i18n="stepWord">Step</span> 04</span>
+                            <svg viewBox="0 0 96 96" aria-hidden="true">
+                                <path d="M26 58a14 14 0 0 1 1-28 19 19 0 0 1 36 3 12.5 12.5 0 0 1 5 25z" fill="#111A2E" stroke="#0EA5E9" stroke-width="2.5" stroke-linejoin="round"/>
+                                <g class="ill-rise" stroke="#7DD3FC" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M48 52V36M41 43l7-7 7 7"/>
+                                </g>
+                                <rect x="36" y="72" width="24" height="16" rx="4" fill="#0EA5E9"/>
+                                <circle cx="48" cy="80" r="2.5" fill="#E0F2FE"/>
+                                <path d="M40 66a11 11 0 0 1 16 0" stroke="#38BDF8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                <path d="M34 62a19 19 0 0 1 28 0" stroke="#38BDF8" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".5"/>
+                            </svg>
+                        </div>
+                        <div class="step-body">
+                            <h3 data-i18n="step4Title">Launch &amp; Support</h3>
+                            <p data-i18n="step4Desc">Production readiness, then remote updates and support in the field.</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="about">
+            <div class="container about-grid">
+                <div class="about-media">
+                    <div class="about-visual">
+                        <!-- Your team photo; if it ever fails to load, the illustration underneath shows instead -->
+                        <img class="about-photo" src="About.png" alt="AutoSquad Team" width="800" height="600" loading="lazy">
+                        <svg viewBox="0 0 400 300" aria-hidden="true">
+                            <defs>
+                                <radialGradient id="aboutGlow"><stop offset="0" stop-color="#0EA5E9" stop-opacity=".45"/><stop offset="1" stop-color="#0EA5E9" stop-opacity="0"/></radialGradient>
+                            </defs>
+                            <circle cx="200" cy="150" r="110" fill="url(#aboutGlow)"/>
+                            <g class="trace">
+                                <path d="M165 135H130L104 106"/><path d="M235 135H270L296 106"/>
+                                <path d="M165 165H130L104 204"/><path d="M235 165H270L296 204"/>
+                            </g>
+                            <g>
+                                <path class="flow" d="M165 135H130L104 106"/><path class="flow" d="M235 135H270L296 106"/>
+                                <path class="flow" d="M165 165H130L104 204"/><path class="flow" d="M235 165H270L296 204"/>
+                            </g>
+                            <!-- chip -->
+                            <g class="pin">
+                                <path d="M182 115v-8M200 115v-8M218 115v-8M182 185v8M200 185v8M218 185v8"/>
+                            </g>
+                            <rect x="165" y="115" width="70" height="70" rx="12" fill="#111A2E" stroke="#0EA5E9" stroke-width="2"/>
+                            <rect x="180" y="130" width="40" height="40" rx="7" fill="url(#chipGrad)"/>
+
+                            <!-- nodes -->
+                            <g fill="#111A2E" stroke="#0EA5E9" stroke-width="2">
+                                <circle cx="80" cy="85" r="30"/><circle cx="320" cy="85" r="30"/>
+                                <circle cx="80" cy="225" r="30"/><circle cx="320" cy="225" r="30"/>
+                            </g>
+                            <g stroke="#7DD3FC" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <!-- car -->
+                                <path d="M63 92v-7l6-11h22l6 11v7z"/><path d="M68 84h24"/>
+                                <circle cx="70" cy="93" r="3.5" fill="#111A2E"/><circle cx="90" cy="93" r="3.5" fill="#111A2E"/>
+                                <!-- watch -->
+                                <rect x="311" y="75" width="18" height="21" rx="5"/><path d="M315 75v-7h10v7M315 96v7h10v-7M320 81v5l3 2"/>
+                                <!-- IoT sensor -->
+                                <circle cx="80" cy="225" r="3.5" fill="#7DD3FC"/>
+                                <path d="M72 217a11 11 0 0 0 0 16M88 217a11 11 0 0 1 0 16M66 211a19 19 0 0 0 0 28M94 211a19 19 0 0 1 0 28"/>
+                                <!-- cloud -->
+                                <path d="M308 233a8 8 0 0 1 1-16 11 11 0 0 1 21 2 7 7 0 0 1 2 14z"/>
+                            </g>
+                            <g style="font: 600 13px 'Manrope', sans-serif" fill="#CBD5E1" text-anchor="middle">
+                                <text x="80" y="134" data-i18n="visVehicles">Vehicles</text>
+                                <text x="320" y="134" data-i18n="visWearables">Wearables</text>
+                                <text x="80" y="274" data-i18n="visIot">IoT Devices</text>
+                                <text x="320" y="274" data-i18n="visCloud">Cloud</text>
+                            </g>
+                        </svg>
                     </div>
-                    <div class="contact-info" style="flex: 1 1 400px; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1); color: black; font-size: 1.1rem; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-                    <h3 style="margin-bottom: 1rem; color: var(--primary);">Our Information</h3>
-                    <p style="text-align: left; max-width: 300px; margin: 0 auto;">
-                        <strong>Main Branch:</strong><br />1-8-32/4/A, Plot no. 1, Bapu Bagh Colony, Prendergast Road, Secunderabad, Telangana - 500003, India
-                    </p>
-                    <p style="text-align: left; max-width: 300px; margin: 0 auto;">
-                        <strong>Development Branch:</strong><br />Plot no 3, Manjira Pipe Line Road, Bhanur, Patancheru lane beside Shivaji Statue, Hyderabad, Telangana - 502305, India
-                    </p>
-                    <p style="text-align: left; max-width: 300px; margin: 0 auto;">
-                        <strong>Email:</strong> <a href="mailto:info@autosquadtech.com" style="color: var(--primary); text-decoration: none;">info@autosquadtech.com</a>
-                    </p>
-                    <p style="text-align: left; max-width: 300px; margin: 0 auto;">
-                        <strong>Working Hours (IST) :</strong><br />Mon - Fri: 9:00 AM - 6:00 PM<br />Sat: 10:00 AM - 2:00 PM<br />Sun: Closed
-                    </p>
+
+                    <div class="float-card fc-loc">
+                        <span class="fc-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-6.5 8-13a8 8 0 0 0-16 0c0 6.5 8 13 8 13z"/><circle cx="12" cy="9" r="3"/></svg>
+                        </span>
+                        <div><small data-i18n="fcBased">Based in</small>Hyderabad, India</div>
+                    </div>
+                    <div class="float-card fc-flow">
+                        <span class="fc-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </span>
+                        <div><small data-i18n="fcEnd">End to end</small><span data-i18n="fcFlow">Concept → Code → Launch</span></div>
+                    </div>
+                </div>
+
+                <div class="about-content">
+                    <span class="about-eyebrow" data-i18n="aboutEyebrow">Who we are</span>
+                    <h2 data-i18n="aboutTitle">About AutoSquad</h2>
+                    <p class="about-lead" data-i18n="aboutDesc1">AutoSquad Tech is an embedded engineering company based in Hyderabad. We help businesses turn product ideas into dependable, connected hardware, from concept to code to launch.</p>
+                    <p data-i18n="aboutDesc2">Our engineers work across the full stack of embedded development: electronics, firmware, real-time systems and wireless connectivity. Our work runs in everything from vehicles to wearables.</p>
+
+                    <div class="feature-grid">
+                        <div class="feature">
+                            <span class="f-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span>
+                            <div><strong data-i18n="f1T">Full-stack expertise</strong><span data-i18n="f1D">Electronics, firmware, real-time and wireless</span></div>
+                        </div>
+                        <div class="feature">
+                            <span class="f-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span>
+                            <div><strong data-i18n="f2T">Clear communication</strong><span data-i18n="f2D">You always know where your project stands</span></div>
+                        </div>
+                        <div class="feature">
+                            <span class="f-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M9 15l2 2 4-4"/></svg></span>
+                            <div><strong data-i18n="f3T">On-schedule delivery</strong><span data-i18n="f3D">We plan realistically and hit our dates</span></div>
+                        </div>
+                        <div class="feature">
+                            <span class="f-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                            <div><strong data-i18n="f4T">Built to last</strong><span data-i18n="f4D">Systems that keep working long after launch</span></div>
+                        </div>
+                    </div>
+
+                    <div class="about-actions">
+                        <a href="#contact" class="btn" data-i18n="aboutBtn">Get In Touch</a>
+                        <a href="#services" class="btn btn-ghost-dark" data-i18n="aboutBtn2">See Our Services</a>
                     </div>
                 </div>
             </div>
-    </section>
+        </section>
+
+        <section id="contact">
+            <div class="container">
+                <div class="section-title">
+                    <h2 data-i18n="contactTitle">Contact Us</h2>
+                    <p data-i18n="contactDesc">Tell us about your project. We usually reply within one working day.</p>
+                </div>
+                <div class="contact-wrap">
+                    <div class="contact-container">
+                        <!-- TODO: set action to your form endpoint, e.g. https://formspree.io/f/xxxxxx -->
+                        <form class="contact-form" id="contact-form" action="#" method="POST">
+                            <label for="name" data-i18n="formName">Name</label>
+                            <input id="name" type="text" name="name" autocomplete="name" required />
+
+                            <label for="email" data-i18n="formEmail">Email</label>
+                            <input id="email" type="email" name="email" autocomplete="email" required />
+
+                            <label for="message" data-i18n="formMessage">Project details</label>
+                            <textarea id="message" name="message" rows="6" required></textarea>
+
+                            <input class="hp-field" type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+                            <button type="submit" class="btn" data-i18n="formSubmit">Send Message</button>
+                            <p id="form-status" role="status"></p>
+                        </form>
+                    </div>
+
+                    <div class="contact-info">
+                        <h3 data-i18n="infoTitle">Our Information</h3>
+                        <div class="info-item">
+                            <div class="info-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-6.5 8-13a8 8 0 0 0-16 0c0 6.5 8 13 8 13z"/><circle cx="12" cy="9" r="3"/></svg></div>
+                            <div><strong data-i18n="infoMain">Main Branch</strong>
+                                <address>1-8-32/4/A, Plot no. 1, Bapu Bagh Colony, Prendergast Road, Secunderabad, Telangana - 500003, India</address></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+                            </div>
+                            <div><strong data-i18n="infoDev">Development Branch</strong>
+                                <address>Plot no 3, Manjira Pipe Line Road, Bhanur, Patancheru lane beside Shivaji Statue, Hyderabad, Telangana - 502305, India</address></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="m4 6 8 7 8-7"/></svg>
+                            </div>
+                            <div><strong data-i18n="infoEmail">Email</strong><a href="mailto:info@autosquadtech.com">info@autosquadtech.com</a></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                            </div>
+                            <div><strong data-i18n="infoHours">Working Hours (IST)</strong>
+                                <div class="hours"><span data-i18n="hoursWk">Mon – Fri: 9:00 AM – 6:00 PM</span><span data-i18n="hoursSat">Sat: 10:00 AM – 2:00 PM</span><span data-i18n="hoursSun">Sun: Closed</span></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
 
     <footer>
         <div class="container">
-            <p style="font-size: 1.25rem;">&copy; 2026 AutoSquad Tech. All Rights Reserved.</p>
+            <div class="footer-top">
+                <div>
+                    <a href="#" class="logo">AutoSquad<span>Tech</span></a>
+                    <p data-i18n="footerTagline">Embedded hardware, firmware and IoT engineering from Hyderabad.</p>
+                </div>
+                <ul class="footer-links">
+                    <li><a href="#services" data-i18n="navServices">Services</a></li>
+                    <li><a href="#process" data-i18n="navProcess">Process</a></li>
+                    <li><a href="#about" data-i18n="navAbout">About</a></li>
+                    <li><a href="careers.html" data-i18n="navCareers">Careers</a></li>
+                    <li><a href="#contact" data-i18n="navContact">Contact</a></li>
+                </ul>
+            </div>
+            <p>&copy; <span id="year">2026</span> AutoSquad Tech. <span data-i18n="footerRights">All Rights Reserved.</span></p>
         </div>
     </footer>
-    <style>
-        footer {
-            background-color: var(--dark);
-            color: white;
-        }
-        footer .container {
-            padding: 20px 0;
-            text-align: center;
-        }
-    </style>
+
+    <!-- Custom cursor (mouse/trackpad devices only) -->
+    <div class="cursor-dot" aria-hidden="true"></div>
+    <div class="cursor-ring" aria-hidden="true">
+        <div class="cr-inner">
+            <svg viewBox="0 0 64 64"><circle class="cr-edge" cx="32" cy="32" r="28"/><circle class="cr-track" cx="32" cy="32" r="28"/><circle class="cr-prog" cx="32" cy="32" r="28"/></svg>
+            <span class="cr-label"></span>
+        </div>
+    </div>
 
     <script>
-        // Add transparency to header when at top, solid when scrolled
-        window.addEventListener('scroll', function() {
-            const header = document.querySelector('header');
-            if (window.scrollY > 50) {
-                header.classList.add('scrolled');
-            } else {
-                header.classList.remove('scrolled');
-            }
-        });
-        
-        // Mobile menu toggle
-        const hamburger = document.querySelector('.hamburger');
-        const navLinks = document.querySelector('.nav-links');
-        
-        hamburger.addEventListener('click', () => {
-            navLinks.classList.toggle('active');
-        });
-        
-        // Close mobile menu when clicking a link
-        document.querySelectorAll('.nav-links a').forEach(link => {
-            link.addEventListener('click', () => {
-                navLinks.classList.remove('active');
-            });
-        });
-
-        // Smooth scrolling for navigation
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    window.scrollTo({
-                        top: target.offsetTop - 70,
-                        behavior: 'smooth'
-                    });
-                }
-            });
-        });
-
-        // Simulate video background with placeholder
-        // In a real implementation, you'd remove this and use an actual video element
-        const videoPlaceholder = document.querySelector('.video-background');
-        if (videoPlaceholder) {
-            // Add a slight zoom animation to simulate video movement
-            setInterval(() => {
-                const scale = 1 + Math.sin(Date.now() / 10000) * 0.05;
-                videoPlaceholder.style.transform = `translateX(-50%) translateY(-50%) scale(${scale})`;
-            }, 100);
-        }
-    </script>
-
-    <script>
-        // Translation dictionary for supported languages
+        // ---------- Translations: single source of truth ----------
         const translations = {
-            en: {
-                heroTitle: "Embedded Engineering That Moves Your Product Forward",
-                heroDesc: "From first prototype to production-ready firmware, AutoSquad Tech builds the embedded hardware, software and connectivity behind reliable automotive and connected products.",
-                heroBtn: "Explore Our Services",
-                servicesTitle: "Our Services",
-                servicesDesc: "Hands-on embedded engineering for automotive, industrial and connected-device teams",
-                service1Title: "Embedded System Development",
-                service1Desc: "We take your product from idea to working hardware: architecture, schematic and board design, microcontroller selection, and firmware written for your exact use case. You get one team accountable for the whole system.",
-                service2Title: "Firmware Optimization & Integration",
-                service2Desc: "Already have a product? We make it faster, leaner and more dependable by tuning real-time behaviour, cutting power and memory use, fixing hard-to-find bugs, and bringing hardware and software together cleanly.",
-                service3Title: "IoT & Connectivity Solutions",
-                service3Desc: "We connect your devices with Bluetooth, Wi-Fi, LoRa and secure cloud links so they can share data, receive remote updates and be monitored in the field.",
-                aboutTitle: "About AutoSquad",
-                aboutDesc1: "AutoSquad Tech is an embedded engineering company based in Hyderabad. We help businesses turn product ideas into dependable, connected hardware, from concept to code to launch.",
-                aboutDesc2: "Our engineers work across the full stack of embedded development: electronics, firmware, real-time systems and wireless connectivity. Our work runs in everything from vehicles to wearables.",
-                aboutDesc3: "We work as an extension of your team: we communicate clearly, deliver on schedule and build systems that keep working long after launch.",
-                contactTitle: "Contact Us",
-                contactDesc: "Tell us about your project. We usually reply within one working day.",
-                footerText: "© 2026 AutoSquad Tech. All Rights Reserved."
+            "en": {
+                "navServices": "Services",
+                "navProcess": "Process",
+                "navAbout": "About",
+                "navCareers": "Careers",
+                "navContact": "Contact",
+                "navSignIn": "Sign In",
+                "heroEyebrow": "Embedded · Firmware · IoT",
+                "heroTitleA": "Embedded Engineering That",
+                "heroTitleB": "Moves Your Product Forward",
+                "heroDesc": "From first prototype to production-ready firmware, AutoSquad Tech builds the embedded hardware, software and connectivity behind reliable automotive and connected products.",
+                "heroCta": "Talk to an Engineer",
+                "heroBtn": "Explore Our Services",
+                "servicesTitle": "Our Services",
+                "servicesDesc": "Hands-on embedded engineering for automotive, industrial and connected-device teams",
+                "service1Title": "Embedded System Development",
+                "service1Desc": "We take your product from idea to working hardware: architecture, schematic and board design, microcontroller selection, and firmware written for your exact use case. You get one team accountable for the whole system.",
+                "service2Title": "Firmware Optimization & Integration",
+                "service2Desc": "Already have a product? We make it faster, leaner and more dependable by tuning real-time behaviour, cutting power and memory use, fixing hard-to-find bugs, and bringing hardware and software together cleanly.",
+                "service3Title": "IoT & Connectivity Solutions",
+                "service3Desc": "We connect your devices with Bluetooth, Wi-Fi, LoRa and secure cloud links so they can share data, receive remote updates and be monitored in the field.",
+                "processTitle": "How We Work",
+                "processDesc": "A clear, step-by-step path from first idea to a product in the field",
+                "stepWord": "Step",
+                "step1Title": "Discover",
+                "step1Desc": "We learn your product, your constraints and what success looks like.",
+                "step2Title": "Design",
+                "step2Desc": "System architecture, schematics, board layout and component selection.",
+                "step3Title": "Build & Test",
+                "step3Desc": "Firmware development, integration and testing on real hardware.",
+                "step4Title": "Launch & Support",
+                "step4Desc": "Production readiness, then remote updates and support in the field.",
+                "aboutEyebrow": "Who we are",
+                "aboutTitle": "About AutoSquad",
+                "aboutDesc1": "AutoSquad Tech is an embedded engineering company based in Hyderabad. We help businesses turn product ideas into dependable, connected hardware, from concept to code to launch.",
+                "aboutDesc2": "Our engineers work across the full stack of embedded development: electronics, firmware, real-time systems and wireless connectivity. Our work runs in everything from vehicles to wearables.",
+                "aboutBtn": "Get In Touch",
+                "aboutBtn2": "See Our Services",
+                "visVehicles": "Vehicles",
+                "visWearables": "Wearables",
+                "visIot": "IoT Devices",
+                "visCloud": "Cloud",
+                "fcBased": "Based in",
+                "fcEnd": "End to end",
+                "fcFlow": "Concept → Code → Launch",
+                "f1T": "Full-stack expertise",
+                "f1D": "Electronics, firmware, real-time and wireless",
+                "f2T": "Clear communication",
+                "f2D": "You always know where your project stands",
+                "f3T": "On-schedule delivery",
+                "f3D": "We plan realistically and hit our dates",
+                "f4T": "Built to last",
+                "f4D": "Systems that keep working long after launch",
+                "contactTitle": "Contact Us",
+                "contactDesc": "Tell us about your project. We usually reply within one working day.",
+                "formName": "Name",
+                "formEmail": "Email",
+                "formMessage": "Project details",
+                "formSubmit": "Send Message",
+                "formSending": "Sending…",
+                "formOk": "Thanks! Your message has been sent. We'll get back to you soon.",
+                "formErr": "Sorry, something went wrong. Please email us directly.",
+                "infoTitle": "Our Information",
+                "infoMain": "Main Branch",
+                "infoDev": "Development Branch",
+                "infoEmail": "Email",
+                "infoHours": "Working Hours (IST)",
+                "hoursWk": "Mon – Fri: 9:00 AM – 6:00 PM",
+                "hoursSat": "Sat: 10:00 AM – 2:00 PM",
+                "hoursSun": "Sun: Closed",
+                "footerTagline": "Embedded hardware, firmware and IoT engineering from Hyderabad.",
+                "footerRights": "All Rights Reserved."
             },
-            es: {
-                heroTitle: "Acelera tu Visión",
-                heroDesc: "AutoSquad ofrece servicios de automóviles de primera calidad, mantenimiento y mejoras para mantener tu vehículo en su máximo rendimiento.",
-                heroBtn: "Explora Nuestros Servicios",
-                servicesTitle: "Nuestros Servicios",
-                servicesDesc: "Ofrecemos una amplia gama de servicios automotrices para satisfacer todas tus necesidades vehiculares",
-                service1Title: "Desarrollo de Sistemas Embebidos",
-                service1Desc: "Diseño y desarrollo de hardware y firmware embebidos personalizados adaptados a tus necesidades.",
-                service2Title: "Optimización e Integración de Firmware",
-                service2Desc: "Mejora el rendimiento y la eficiencia con firmware optimizado, integración hardware-software y ajuste en tiempo real.",
-                service3Title: "Soluciones de IoT y Conectividad",
-                service3Desc: "Habilita funcionalidades inteligentes con integración robusta de IoT, incluyendo protocolos inalámbricos como Bluetooth, Wi-Fi, LoRa y conectividad segura en la nube.",
-                aboutTitle: "Acerca de AutoSquad",
-                aboutDesc1: "En AutoSquad, construimos sistemas embebidos inteligentes y potentes que impulsan la innovación. Desde el concepto hasta el código y el lanzamiento, ayudamos a las empresas a crear productos más rápidos, inteligentes y conectados.",
-                aboutDesc2: "Nuestro equipo vive al borde de la tecnología, entregando soluciones personalizadas que alimentan todo, desde autos hasta dispositivos portátiles.",
-                aboutDesc3: "Somos rápidos, enfocados y totalmente comprometidos con dar forma al futuro con tecnología embebida.",
-                contactTitle: "Contáctanos",
-                contactDesc: "Comunícate para saber más sobre cómo podemos ayudarte con tus necesidades automotrices",
-                footerText: "© 2025 AutoSquad. Todos los derechos reservados."
+            "es": {
+                "navServices": "Servicios",
+                "navProcess": "Proceso",
+                "navAbout": "Nosotros",
+                "navCareers": "Empleo",
+                "navContact": "Contacto",
+                "navSignIn": "Iniciar sesión",
+                "heroEyebrow": "Embebidos · Firmware · IoT",
+                "heroTitleA": "Ingeniería embebida que",
+                "heroTitleB": "impulsa tu producto",
+                "heroDesc": "Desde el primer prototipo hasta el firmware listo para producción, AutoSquad Tech desarrolla el hardware embebido, el software y la conectividad detrás de productos automotrices y conectados fiables.",
+                "heroCta": "Habla con un ingeniero",
+                "heroBtn": "Explora nuestros servicios",
+                "servicesTitle": "Nuestros servicios",
+                "servicesDesc": "Ingeniería embebida práctica para equipos automotrices, industriales y de dispositivos conectados",
+                "service1Title": "Desarrollo de sistemas embebidos",
+                "service1Desc": "Llevamos tu producto de la idea al hardware funcional: arquitectura, esquemáticos y diseño de placas, selección de microcontroladores y firmware escrito para tu caso de uso exacto. Un solo equipo responsable de todo el sistema.",
+                "service2Title": "Optimización e integración de firmware",
+                "service2Desc": "¿Ya tienes un producto? Lo hacemos más rápido, ligero y fiable: ajustamos el comportamiento en tiempo real, reducimos el consumo de energía y memoria, corregimos errores difíciles e integramos hardware y software de forma limpia.",
+                "service3Title": "Soluciones IoT y conectividad",
+                "service3Desc": "Conectamos tus dispositivos mediante Bluetooth, Wi-Fi, LoRa y enlaces seguros a la nube para que compartan datos, reciban actualizaciones remotas y puedan supervisarse en campo.",
+                "processTitle": "Cómo trabajamos",
+                "processDesc": "Un camino claro, paso a paso, desde la primera idea hasta un producto en campo",
+                "stepWord": "Paso",
+                "step1Title": "Descubrir",
+                "step1Desc": "Conocemos tu producto, tus limitaciones y cómo se ve el éxito.",
+                "step2Title": "Diseñar",
+                "step2Desc": "Arquitectura del sistema, esquemáticos, diseño de placa y selección de componentes.",
+                "step3Title": "Construir y probar",
+                "step3Desc": "Desarrollo de firmware, integración y pruebas en hardware real.",
+                "step4Title": "Lanzar y dar soporte",
+                "step4Desc": "Preparación para producción, y después actualizaciones remotas y soporte en campo.",
+                "aboutEyebrow": "Quiénes somos",
+                "aboutTitle": "Sobre AutoSquad",
+                "aboutDesc1": "AutoSquad Tech es una empresa de ingeniería embebida con sede en Hyderabad. Ayudamos a las empresas a convertir ideas de producto en hardware conectado y fiable, del concepto al código y al lanzamiento.",
+                "aboutDesc2": "Nuestros ingenieros trabajan en todo el ámbito del desarrollo embebido: electrónica, firmware, sistemas en tiempo real y conectividad inalámbrica. Nuestro trabajo funciona en todo, desde vehículos hasta wearables.",
+                "aboutBtn": "Contáctanos",
+                "aboutBtn2": "Ver servicios",
+                "visVehicles": "Vehículos",
+                "visWearables": "Wearables",
+                "visIot": "Dispositivos IoT",
+                "visCloud": "Nube",
+                "fcBased": "Con sede en",
+                "fcEnd": "De principio a fin",
+                "fcFlow": "Concepto → Código → Lanzamiento",
+                "f1T": "Experiencia integral",
+                "f1D": "Electrónica, firmware, tiempo real e inalámbrico",
+                "f2T": "Comunicación clara",
+                "f2D": "Siempre sabes en qué punto está tu proyecto",
+                "f3T": "Entregas a tiempo",
+                "f3D": "Planificamos con realismo y cumplimos las fechas",
+                "f4T": "Hecho para durar",
+                "f4D": "Sistemas que siguen funcionando mucho después del lanzamiento",
+                "contactTitle": "Contáctanos",
+                "contactDesc": "Cuéntanos sobre tu proyecto. Normalmente respondemos en un día laborable.",
+                "formName": "Nombre",
+                "formEmail": "Correo electrónico",
+                "formMessage": "Detalles del proyecto",
+                "formSubmit": "Enviar mensaje",
+                "formSending": "Enviando…",
+                "formOk": "¡Gracias! Tu mensaje ha sido enviado. Te responderemos pronto.",
+                "formErr": "Lo sentimos, algo salió mal. Escríbenos directamente por correo.",
+                "infoTitle": "Nuestra información",
+                "infoMain": "Sede principal",
+                "infoDev": "Centro de desarrollo",
+                "infoEmail": "Correo",
+                "infoHours": "Horario (IST)",
+                "hoursWk": "Lun – Vie: 9:00 – 18:00",
+                "hoursSat": "Sáb: 10:00 – 14:00",
+                "hoursSun": "Dom: Cerrado",
+                "footerTagline": "Ingeniería de hardware embebido, firmware e IoT desde Hyderabad.",
+                "footerRights": "Todos los derechos reservados."
             },
-            fr: {
-                heroTitle: "Accélérez votre Vision",
-                heroDesc: "AutoSquad fournit des services automobiles de premier ordre, maintenance et améliorations pour garder votre véhicule à son meilleur niveau.",
-                heroBtn: "Découvrez Nos Services",
-                servicesTitle: "Nos Services",
-                servicesDesc: "Nous offrons une gamme complète de services automobiles pour répondre à tous vos besoins",
-                service1Title: "Développement de Systèmes Embarqués",
-                service1Desc: "Conception et développement de matériel et firmware embarqués personnalisés adaptés à vos besoins.",
-                service2Title: "Optimisation et Intégration du Firmware",
-                service2Desc: "Améliorez les performances et l'efficacité avec un firmware optimisé, une intégration matériel-logiciel et un réglage en temps réel.",
-                service3Title: "Solutions IoT et Connectivité",
-                service3Desc: "Activez des fonctionnalités intelligentes avec une intégration IoT robuste, y compris des protocoles sans fil comme Bluetooth, Wi-Fi, LoRa et une connectivité cloud sécurisée.",
-                aboutTitle: "À propos d'AutoSquad",
-                aboutDesc1: "Chez AutoSquad, nous construisons des systèmes embarqués intelligents et puissants qui stimulent l'innovation. Du concept au code en passant par le lancement, nous aidons les entreprises à créer des produits plus rapides, plus intelligents et plus connectés.",
-                aboutDesc2: "Notre équipe vit à la pointe de la technologie, fournissant des solutions personnalisées qui alimentent tout, des voitures aux appareils portables.",
-                aboutDesc3: "Nous sommes rapides, concentrés et entièrement engagés à façonner l'avenir avec la technologie embarquée.",
-                contactTitle: "Contactez-nous",
-                contactDesc: "Contactez-nous pour en savoir plus sur la façon dont nous pouvons vous aider avec vos besoins automobiles",
-                footerText: "© 2025 AutoSquad. Tous droits réservés."
+            "fr": {
+                "navServices": "Services",
+                "navProcess": "Méthode",
+                "navAbout": "À propos",
+                "navCareers": "Carrières",
+                "navContact": "Contact",
+                "navSignIn": "Connexion",
+                "heroEyebrow": "Embarqué · Firmware · IoT",
+                "heroTitleA": "L’ingénierie embarquée qui",
+                "heroTitleB": "fait avancer votre produit",
+                "heroDesc": "Du premier prototype au firmware prêt pour la production, AutoSquad Tech conçoit le matériel embarqué, le logiciel et la connectivité de produits automobiles et connectés fiables.",
+                "heroCta": "Parler à un ingénieur",
+                "heroBtn": "Découvrir nos services",
+                "servicesTitle": "Nos services",
+                "servicesDesc": "Une ingénierie embarquée concrète pour les équipes automobiles, industrielles et objets connectés",
+                "service1Title": "Développement de systèmes embarqués",
+                "service1Desc": "Nous menons votre produit de l’idée au matériel fonctionnel : architecture, schémas et conception de cartes, choix du microcontrôleur et firmware adapté à votre cas d’usage. Une seule équipe responsable de tout le système.",
+                "service2Title": "Optimisation et intégration de firmware",
+                "service2Desc": "Vous avez déjà un produit ? Nous le rendons plus rapide, plus léger et plus fiable : réglage du temps réel, réduction de la consommation et de la mémoire, correction des bugs difficiles et intégration propre du matériel et du logiciel.",
+                "service3Title": "Solutions IoT et connectivité",
+                "service3Desc": "Nous connectons vos appareils via Bluetooth, Wi-Fi, LoRa et des liaisons cloud sécurisées pour qu’ils partagent des données, reçoivent des mises à jour à distance et soient supervisés sur le terrain.",
+                "processTitle": "Notre méthode",
+                "processDesc": "Un parcours clair, étape par étape, de la première idée au produit sur le terrain",
+                "stepWord": "Étape",
+                "step1Title": "Découvrir",
+                "step1Desc": "Nous étudions votre produit, vos contraintes et vos critères de réussite.",
+                "step2Title": "Concevoir",
+                "step2Desc": "Architecture système, schémas, routage de carte et choix des composants.",
+                "step3Title": "Développer et tester",
+                "step3Desc": "Développement du firmware, intégration et tests sur du matériel réel.",
+                "step4Title": "Lancer et accompagner",
+                "step4Desc": "Préparation à la production, puis mises à jour à distance et support sur le terrain.",
+                "aboutEyebrow": "Qui sommes-nous",
+                "aboutTitle": "À propos d’AutoSquad",
+                "aboutDesc1": "AutoSquad Tech est une société d’ingénierie embarquée basée à Hyderabad. Nous aidons les entreprises à transformer leurs idées en matériel connecté et fiable, du concept au code jusqu’au lancement.",
+                "aboutDesc2": "Nos ingénieurs couvrent tout le développement embarqué : électronique, firmware, systèmes temps réel et connectivité sans fil. Notre travail équipe aussi bien des véhicules que des objets portables.",
+                "aboutBtn": "Nous contacter",
+                "aboutBtn2": "Voir nos services",
+                "visVehicles": "Véhicules",
+                "visWearables": "Objets portables",
+                "visIot": "Objets connectés",
+                "visCloud": "Cloud",
+                "fcBased": "Basés à",
+                "fcEnd": "De bout en bout",
+                "fcFlow": "Concept → Code → Lancement",
+                "f1T": "Expertise complète",
+                "f1D": "Électronique, firmware, temps réel et sans fil",
+                "f2T": "Communication claire",
+                "f2D": "Vous savez toujours où en est votre projet",
+                "f3T": "Livraison dans les délais",
+                "f3D": "Nous planifions avec réalisme et tenons nos dates",
+                "f4T": "Conçu pour durer",
+                "f4D": "Des systèmes qui fonctionnent longtemps après le lancement",
+                "contactTitle": "Contactez-nous",
+                "contactDesc": "Parlez-nous de votre projet. Nous répondons généralement sous un jour ouvré.",
+                "formName": "Nom",
+                "formEmail": "E-mail",
+                "formMessage": "Détails du projet",
+                "formSubmit": "Envoyer le message",
+                "formSending": "Envoi…",
+                "formOk": "Merci ! Votre message a bien été envoyé. Nous vous répondrons rapidement.",
+                "formErr": "Désolé, une erreur s’est produite. Écrivez-nous directement par e-mail.",
+                "infoTitle": "Nos coordonnées",
+                "infoMain": "Siège principal",
+                "infoDev": "Centre de développement",
+                "infoEmail": "E-mail",
+                "infoHours": "Horaires (IST)",
+                "hoursWk": "Lun – Ven : 9h00 – 18h00",
+                "hoursSat": "Sam : 10h00 – 14h00",
+                "hoursSun": "Dim : Fermé",
+                "footerTagline": "Ingénierie matériel embarqué, firmware et IoT depuis Hyderabad.",
+                "footerRights": "Tous droits réservés."
             },
-            de: {
-                heroTitle: "Beschleunige deine Vision",
-                heroDesc: "AutoSquad bietet erstklassige Autodienste, Wartung und Upgrades, um dein Fahrzeug auf Höchstleistung zu halten.",
-                heroBtn: "Entdecke Unsere Dienstleistungen",
-                servicesTitle: "Unsere Dienstleistungen",
-                servicesDesc: "Wir bieten ein umfassendes Angebot an Autodiensten, um alle deine Fahrzeugbedürfnisse zu erfüllen",
-                service1Title: "Entwicklung eingebetteter Systeme",
-                service1Desc: "End-to-End-Design und Entwicklung von kundenspezifischer eingebetteter Hardware und Firmware, die auf deine Anwendung zugeschnitten ist.",
-                service2Title: "Firmware-Optimierung & Integration",
-                service2Desc: "Steigere Leistung und Effizienz mit fachmännisch optimierter Firmware, nahtloser Hardware-Software-Integration und Echtzeit-Systemabstimmung.",
-                service3Title: "IoT- & Konnektivitätslösungen",
-                service3Desc: "Ermögliche intelligente Funktionen mit robuster IoT-Integration, einschließlich drahtloser Protokolle wie Bluetooth, Wi-Fi, LoRa und sicherer Cloud-Konnektivität.",
-                aboutTitle: "Über AutoSquad",
-                aboutDesc1: "Bei AutoSquad bauen wir intelligente, leistungsstarke eingebettete Systeme, die Innovation vorantreiben. Vom Konzept bis zum Code bis zum Start helfen wir Unternehmen, schnellere, intelligentere und vernetztere Produkte zu schaffen.",
-                aboutDesc2: "Unser Team lebt am Puls der Technologie und liefert maßgeschneiderte Lösungen, die alles von Autos bis zu Wearables antreiben.",
-                aboutDesc3: "Wir sind schnell, fokussiert und voll und ganz darauf ausgerichtet, die Zukunft mit eingebetteter Technik zu gestalten.",
-                contactTitle: "Kontaktieren Sie uns",
-                contactDesc: "Kontaktieren Sie uns, um mehr darüber zu erfahren, wie wir Ihnen bei Ihren Automobilbedürfnissen helfen können",
-                footerText: "© 2025 AutoSquad. Alle Rechte vorbehalten."
+            "de": {
+                "navServices": "Leistungen",
+                "navProcess": "Ablauf",
+                "navAbout": "Über uns",
+                "navCareers": "Karriere",
+                "navContact": "Kontakt",
+                "navSignIn": "Anmelden",
+                "heroEyebrow": "Embedded · Firmware · IoT",
+                "heroTitleA": "Embedded Engineering, das",
+                "heroTitleB": "Ihr Produkt voranbringt",
+                "heroDesc": "Vom ersten Prototyp bis zur serienreifen Firmware entwickelt AutoSquad Tech die Embedded-Hardware, Software und Konnektivität für zuverlässige Automotive- und vernetzte Produkte.",
+                "heroCta": "Mit einem Ingenieur sprechen",
+                "heroBtn": "Unsere Leistungen entdecken",
+                "servicesTitle": "Unsere Leistungen",
+                "servicesDesc": "Praxisnahes Embedded Engineering für Automotive-, Industrie- und IoT-Teams",
+                "service1Title": "Entwicklung eingebetteter Systeme",
+                "service1Desc": "Wir bringen Ihr Produkt von der Idee zur funktionierenden Hardware: Architektur, Schaltplan- und Platinendesign, Auswahl des Mikrocontrollers und Firmware für Ihren konkreten Anwendungsfall. Ein Team, das für das gesamte System verantwortlich ist.",
+                "service2Title": "Firmware-Optimierung und Integration",
+                "service2Desc": "Sie haben bereits ein Produkt? Wir machen es schneller, schlanker und zuverlässiger: Echtzeitverhalten optimieren, Strom- und Speicherbedarf senken, schwer auffindbare Fehler beheben und Hardware und Software sauber zusammenführen.",
+                "service3Title": "IoT- und Konnektivitätslösungen",
+                "service3Desc": "Wir verbinden Ihre Geräte über Bluetooth, WLAN, LoRa und sichere Cloud-Anbindungen, damit sie Daten austauschen, Updates aus der Ferne erhalten und im Feld überwacht werden können.",
+                "processTitle": "So arbeiten wir",
+                "processDesc": "Ein klarer Weg in Schritten – von der ersten Idee bis zum Produkt im Feld",
+                "stepWord": "Schritt",
+                "step1Title": "Verstehen",
+                "step1Desc": "Wir lernen Ihr Produkt, Ihre Rahmenbedingungen und Ihre Ziele kennen.",
+                "step2Title": "Entwerfen",
+                "step2Desc": "Systemarchitektur, Schaltpläne, Platinenlayout und Bauteilauswahl.",
+                "step3Title": "Entwickeln und testen",
+                "step3Desc": "Firmware-Entwicklung, Integration und Tests auf echter Hardware.",
+                "step4Title": "Start und Support",
+                "step4Desc": "Serienreife, danach Remote-Updates und Support im Feld.",
+                "aboutEyebrow": "Wer wir sind",
+                "aboutTitle": "Über AutoSquad",
+                "aboutDesc1": "AutoSquad Tech ist ein Embedded-Engineering-Unternehmen mit Sitz in Hyderabad. Wir helfen Unternehmen, Produktideen in zuverlässige, vernetzte Hardware zu verwandeln – vom Konzept über den Code bis zur Markteinführung.",
+                "aboutDesc2": "Unsere Ingenieure decken die gesamte Embedded-Entwicklung ab: Elektronik, Firmware, Echtzeitsysteme und Funkkonnektivität. Unsere Arbeit steckt in Fahrzeugen ebenso wie in Wearables.",
+                "aboutBtn": "Kontakt aufnehmen",
+                "aboutBtn2": "Unsere Leistungen",
+                "visVehicles": "Fahrzeuge",
+                "visWearables": "Wearables",
+                "visIot": "IoT-Geräte",
+                "visCloud": "Cloud",
+                "fcBased": "Sitz in",
+                "fcEnd": "Alles aus einer Hand",
+                "fcFlow": "Konzept → Code → Start",
+                "f1T": "Full-Stack-Expertise",
+                "f1D": "Elektronik, Firmware, Echtzeit und Funk",
+                "f2T": "Klare Kommunikation",
+                "f2D": "Sie wissen immer, wo Ihr Projekt steht",
+                "f3T": "Termingerechte Lieferung",
+                "f3D": "Wir planen realistisch und halten unsere Termine",
+                "f4T": "Für die Dauer gebaut",
+                "f4D": "Systeme, die auch lange nach dem Start zuverlässig laufen",
+                "contactTitle": "Kontakt",
+                "contactDesc": "Erzählen Sie uns von Ihrem Projekt. Wir antworten in der Regel innerhalb eines Werktags.",
+                "formName": "Name",
+                "formEmail": "E-Mail",
+                "formMessage": "Projektdetails",
+                "formSubmit": "Nachricht senden",
+                "formSending": "Wird gesendet…",
+                "formOk": "Danke! Ihre Nachricht wurde gesendet. Wir melden uns bald.",
+                "formErr": "Leider ist ein Fehler aufgetreten. Bitte schreiben Sie uns direkt eine E-Mail.",
+                "infoTitle": "Unsere Informationen",
+                "infoMain": "Hauptniederlassung",
+                "infoDev": "Entwicklungsstandort",
+                "infoEmail": "E-Mail",
+                "infoHours": "Arbeitszeiten (IST)",
+                "hoursWk": "Mo – Fr: 9:00 – 18:00 Uhr",
+                "hoursSat": "Sa: 10:00 – 14:00 Uhr",
+                "hoursSun": "So: Geschlossen",
+                "footerTagline": "Embedded-Hardware, Firmware und IoT-Engineering aus Hyderabad.",
+                "footerRights": "Alle Rechte vorbehalten."
             },
-            zh: {
-                heroTitle: "加速您的愿景",
-                heroDesc: "AutoSquad 提供一流的汽车服务、维护和升级，保持您的车辆处于最佳性能状态。",
-                heroBtn: "探索我们的服务",
-                servicesTitle: "我们的服务",
-                servicesDesc: "我们提供全面的汽车服务，满足您的所有车辆需求",
-                service1Title: "嵌入式系统开发",
-                service1Desc: "为您的应用需求量身定制的端到端嵌入式硬件和固件设计与开发。",
-                service2Title: "固件优化与集成",
-                service2Desc: "通过专业优化的固件、无缝的硬件软件集成和实时系统调优提升性能和效率。",
-                service3Title: "物联网与连接解决方案",
-                service3Desc: "通过强大的物联网集成实现智能功能，包括蓝牙、Wi-Fi、LoRa等无线协议和安全的云连接。",
-                aboutTitle: "关于 AutoSquad",
-                aboutDesc1: "在 AutoSquad，我们构建智能强大的嵌入式系统，推动创新。从概念到代码再到发布，我们帮助公司创造更快、更智能、更互联的产品。",
-                aboutDesc2: "我们的团队处于技术前沿，提供定制解决方案，涵盖从汽车到可穿戴设备的所有领域。",
-                aboutDesc3: "我们快速、专注，全力以赴塑造嵌入式技术的未来。",
-                contactTitle: "联系我们",
-                contactDesc: "联系我们，了解更多关于我们如何帮助您的汽车需求的信息",
-                footerText: "© 2025 AutoSquad。版权所有。"
+            "zh": {
+                "navServices": "服务",
+                "navProcess": "流程",
+                "navAbout": "关于我们",
+                "navCareers": "加入我们",
+                "navContact": "联系我们",
+                "navSignIn": "登录",
+                "heroEyebrow": "嵌入式 · 固件 · 物联网",
+                "heroTitleA": "嵌入式工程，",
+                "heroTitleB": "推动您的产品向前",
+                "heroDesc": "从首个原型到可量产固件，AutoSquad Tech 为可靠的汽车与互联产品打造嵌入式硬件、软件和连接能力。",
+                "heroCta": "与工程师交流",
+                "heroBtn": "了解我们的服务",
+                "servicesTitle": "我们的服务",
+                "servicesDesc": "为汽车、工业和互联设备团队提供务实的嵌入式工程服务",
+                "service1Title": "嵌入式系统开发",
+                "service1Desc": "我们将您的产品从想法变为可用的硬件：架构设计、原理图与电路板设计、微控制器选型，以及为您的具体场景编写的固件。由一个团队对整个系统负责。",
+                "service2Title": "固件优化与集成",
+                "service2Desc": "已有产品？我们通过优化实时性能、降低功耗与内存占用、修复疑难问题、整合软硬件，让它更快、更精简、更可靠。",
+                "service3Title": "物联网与连接方案",
+                "service3Desc": "我们通过蓝牙、Wi-Fi、LoRa 和安全的云连接让您的设备互联，实现数据共享、远程更新和现场监控。",
+                "processTitle": "工作流程",
+                "processDesc": "从最初的想法到投入使用的产品，每一步都清晰明确",
+                "stepWord": "步骤",
+                "step1Title": "需求探索",
+                "step1Desc": "了解您的产品、限制条件以及成功标准。",
+                "step2Title": "方案设计",
+                "step2Desc": "系统架构、原理图、PCB 布局与元器件选型。",
+                "step3Title": "开发与测试",
+                "step3Desc": "固件开发、系统集成以及在真实硬件上的测试。",
+                "step4Title": "发布与支持",
+                "step4Desc": "量产准备，之后提供远程更新与现场支持。",
+                "aboutEyebrow": "我们是谁",
+                "aboutTitle": "关于 AutoSquad",
+                "aboutDesc1": "AutoSquad Tech 是一家总部位于海得拉巴的嵌入式工程公司。我们帮助企业将产品创意转化为可靠的互联硬件，从概念到代码再到发布。",
+                "aboutDesc2": "我们的工程师覆盖嵌入式开发的完整技术栈：电子、固件、实时系统和无线连接。我们的成果应用于从汽车到可穿戴设备的各类产品。",
+                "aboutBtn": "联系我们",
+                "aboutBtn2": "查看服务",
+                "visVehicles": "汽车",
+                "visWearables": "可穿戴设备",
+                "visIot": "物联网设备",
+                "visCloud": "云端",
+                "fcBased": "总部位于",
+                "fcEnd": "端到端",
+                "fcFlow": "概念 → 代码 → 发布",
+                "f1T": "全栈能力",
+                "f1D": "电子、固件、实时与无线",
+                "f2T": "沟通清晰",
+                "f2D": "随时掌握项目进展",
+                "f3T": "按时交付",
+                "f3D": "计划务实，准时交付",
+                "f4T": "经久耐用",
+                "f4D": "系统在发布后长期稳定运行",
+                "contactTitle": "联系我们",
+                "contactDesc": "告诉我们您的项目。我们通常会在一个工作日内回复。",
+                "formName": "姓名",
+                "formEmail": "邮箱",
+                "formMessage": "项目详情",
+                "formSubmit": "发送消息",
+                "formSending": "发送中…",
+                "formOk": "感谢！您的消息已发送，我们会尽快回复。",
+                "formErr": "抱歉，出现了问题。请直接发送邮件给我们。",
+                "infoTitle": "我们的信息",
+                "infoMain": "总部",
+                "infoDev": "研发中心",
+                "infoEmail": "邮箱",
+                "infoHours": "工作时间（IST）",
+                "hoursWk": "周一至周五：9:00 – 18:00",
+                "hoursSat": "周六：10:00 – 14:00",
+                "hoursSun": "周日：休息",
+                "footerTagline": "来自海得拉巴的嵌入式硬件、固件与物联网工程。",
+                "footerRights": "保留所有权利。"
             },
-            ja: {
-                heroTitle: "ビジョンを加速する",
-                heroDesc: "AutoSquadは、車両の最高のパフォーマンスを維持するための最高のカーサービス、メンテナンス、アップグレードを提供します。",
-                heroBtn: "サービスを探る",
-                servicesTitle: "私たちのサービス",
-                servicesDesc: "あらゆる車両のニーズに対応する包括的な自動車サービスを提供しています",
-                service1Title: "組み込みシステム開発",
-                service1Desc: "アプリケーションのニーズに合わせたカスタム組み込みハードウェアとファームウェアのエンドツーエンド設計と開発。",
-                service2Title: "ファームウェアの最適化と統合",
-                service2Desc: "専門的に最適化されたファームウェア、シームレスなハードウェアとソフトウェアの統合、リアルタイムシステムチューニングでパフォーマンスと効率を向上させます。",
-                service3Title: "IoTおよび接続ソリューション",
-                service3Desc: "Bluetooth、Wi-Fi、LoRaなどのワイヤレスプロトコルや安全なクラウド接続を含む堅牢なIoT統合でスマート機能を実現します。",
-                aboutTitle: "AutoSquadについて",
-                aboutDesc1: "AutoSquadでは、革新を推進するスマートで強力な組み込みシステムを構築しています。コンセプトからコード、ローンチまで、より速く、よりスマートで、より接続された製品の作成を支援します。",
-                aboutDesc2: "私たちのチームは技術の最先端に立ち、車からウェアラブルまであらゆるものに電力を供給するカスタムソリューションを提供しています。",
-                aboutDesc3: "私たちは迅速で集中しており、組み込み技術で未来を形作ることに全力を尽くしています。",
-                contactTitle: "お問い合わせ",
-                contactDesc: "自動車のニーズにどのように対応できるかについて詳しく知るには、お問い合わせください",
-                footerText: "© 2025 AutoSquad。無断転載を禁じます。"
+            "ja": {
+                "navServices": "サービス",
+                "navProcess": "進め方",
+                "navAbout": "会社概要",
+                "navCareers": "採用情報",
+                "navContact": "お問い合わせ",
+                "navSignIn": "ログイン",
+                "heroEyebrow": "組込み · ファームウェア · IoT",
+                "heroTitleA": "製品を前進させる",
+                "heroTitleB": "組込みエンジニアリング",
+                "heroDesc": "最初の試作から量産対応のファームウェアまで、AutoSquad Tech は信頼性の高い車載・コネクテッド製品を支える組込みハードウェア、ソフトウェア、通信機能を開発します。",
+                "heroCta": "エンジニアに相談する",
+                "heroBtn": "サービスを見る",
+                "servicesTitle": "サービス",
+                "servicesDesc": "車載・産業・コネクテッドデバイスのチームのための実践的な組込みエンジニアリング",
+                "service1Title": "組込みシステム開発",
+                "service1Desc": "アイデアを動くハードウェアへ。アーキテクチャ、回路図・基板設計、マイコン選定、用途に合わせたファームウェアまで対応します。システム全体を一つのチームが責任を持って担当します。",
+                "service2Title": "ファームウェア最適化・統合",
+                "service2Desc": "既存の製品をより速く、軽く、確実に。リアルタイム動作の調整、消費電力とメモリの削減、見つけにくい不具合の修正、ハードとソフトのスムーズな統合を行います。",
+                "service3Title": "IoT・通信ソリューション",
+                "service3Desc": "Bluetooth、Wi-Fi、LoRa、安全なクラウド接続でデバイスをつなぎ、データ共有、リモートアップデート、現場での監視を可能にします。",
+                "processTitle": "私たちの進め方",
+                "processDesc": "最初のアイデアから現場で動く製品まで、明確なステップで進めます",
+                "stepWord": "ステップ",
+                "step1Title": "ヒアリング",
+                "step1Desc": "製品、制約条件、成功の基準を理解します。",
+                "step2Title": "設計",
+                "step2Desc": "システム構成、回路図、基板レイアウト、部品選定。",
+                "step3Title": "開発・テスト",
+                "step3Desc": "ファームウェア開発、統合、実機でのテスト。",
+                "step4Title": "リリース・サポート",
+                "step4Desc": "量産準備、その後のリモートアップデートと現場サポート。",
+                "aboutEyebrow": "私たちについて",
+                "aboutTitle": "AutoSquad について",
+                "aboutDesc1": "AutoSquad Tech はハイデラバードを拠点とする組込みエンジニアリング企業です。構想からコード、リリースまで、製品アイデアを信頼性の高いコネクテッドハードウェアに変えるお手伝いをします。",
+                "aboutDesc2": "当社のエンジニアは、電子回路、ファームウェア、リアルタイムシステム、無線通信まで組込み開発の全領域に対応します。私たちの成果は車両からウェアラブルまで幅広く使われています。",
+                "aboutBtn": "お問い合わせ",
+                "aboutBtn2": "サービスを見る",
+                "visVehicles": "車両",
+                "visWearables": "ウェアラブル",
+                "visIot": "IoTデバイス",
+                "visCloud": "クラウド",
+                "fcBased": "拠点",
+                "fcEnd": "一貫対応",
+                "fcFlow": "構想 → コード → リリース",
+                "f1T": "フルスタックの専門性",
+                "f1D": "電子回路、ファームウェア、リアルタイム、無線",
+                "f2T": "明確なコミュニケーション",
+                "f2D": "プロジェクトの状況を常に把握できます",
+                "f3T": "納期どおりの提供",
+                "f3D": "現実的に計画し、期日を守ります",
+                "f4T": "長く使える設計",
+                "f4D": "リリース後も安定して動き続けるシステム",
+                "contactTitle": "お問い合わせ",
+                "contactDesc": "プロジェクトについてお聞かせください。通常1営業日以内にご返信します。",
+                "formName": "お名前",
+                "formEmail": "メールアドレス",
+                "formMessage": "プロジェクトの詳細",
+                "formSubmit": "送信する",
+                "formSending": "送信中…",
+                "formOk": "ありがとうございます。メッセージを送信しました。近日中にご連絡します。",
+                "formErr": "申し訳ありません。エラーが発生しました。メールで直接ご連絡ください。",
+                "infoTitle": "会社情報",
+                "infoMain": "本社",
+                "infoDev": "開発拠点",
+                "infoEmail": "メール",
+                "infoHours": "営業時間（IST）",
+                "hoursWk": "月〜金：9:00 – 18:00",
+                "hoursSat": "土：10:00 – 14:00",
+                "hoursSun": "日：休業",
+                "footerTagline": "ハイデラバード発の組込みハードウェア、ファームウェア、IoTエンジニアリング。",
+                "footerRights": "無断転載を禁じます。"
             },
-            ru: {
-                heroTitle: "Ускорьте свое видение",
-                heroDesc: "AutoSquad предоставляет первоклассные автомобильные услуги, техническое обслуживание и обновления, чтобы поддерживать ваш автомобиль в отличном состоянии.",
-                heroBtn: "Изучите наши услуги",
-                servicesTitle: "Наши услуги",
-                servicesDesc: "Мы предлагаем широкий спектр автомобильных услуг, чтобы удовлетворить все ваши потребности",
-                service1Title: "Разработка встроенных систем",
-                service1Desc: "Полный цикл проектирования и разработки пользовательского встроенного оборудования и прошивки, адаптированных к вашим потребностям.",
-                service2Title: "Оптимизация и интеграция прошивки",
-                service2Desc: "Повышайте производительность и эффективность с помощью профессионально оптимизированной прошивки, бесшовной интеграции аппаратного и программного обеспечения и настройки системы в реальном времени.",
-                service3Title: "IoT и решения для подключения",
-                service3Desc: "Обеспечьте умные функции с помощью надежной интеграции IoT, включая беспроводные протоколы, такие как Bluetooth, Wi-Fi, LoRa, и безопасное облачное подключение.",
-                aboutTitle: "О AutoSquad",
-                aboutDesc1: "В AutoSquad мы создаем умные и мощные встроенные системы, которые стимулируют инновации. От концепции до кода и запуска мы помогаем компаниям создавать более быстрые, умные и подключенные продукты.",
-                aboutDesc2: "Наша команда находится на переднем крае технологий, предоставляя индивидуальные решения, которые питают все, от автомобилей до носимых устройств.",
-                aboutDesc3: "Мы быстрые, сосредоточенные и полностью вовлечены в формирование будущего с помощью встроенных технологий.",
-                contactTitle: "Свяжитесь с нами",
-                contactDesc: "Свяжитесь с нами, чтобы узнать больше о том, как мы можем помочь с вашими автомобильными потребностями",
-                footerText: "© 2025 AutoSquad. Все права защищены."
+            "ru": {
+                "navServices": "Услуги",
+                "navProcess": "Процесс",
+                "navAbout": "О нас",
+                "navCareers": "Карьера",
+                "navContact": "Контакты",
+                "navSignIn": "Войти",
+                "heroEyebrow": "Встраиваемые системы · Прошивки · IoT",
+                "heroTitleA": "Встраиваемая инженерия,",
+                "heroTitleB": "которая двигает ваш продукт вперёд",
+                "heroDesc": "От первого прототипа до прошивки, готовой к производству, AutoSquad Tech создаёт встраиваемое оборудование, программное обеспечение и связь для надёжных автомобильных и подключённых продуктов.",
+                "heroCta": "Поговорить с инженером",
+                "heroBtn": "Наши услуги",
+                "servicesTitle": "Наши услуги",
+                "servicesDesc": "Практическая разработка встраиваемых систем для автомобильных, промышленных и IoT-команд",
+                "service1Title": "Разработка встраиваемых систем",
+                "service1Desc": "Доводим продукт от идеи до работающего оборудования: архитектура, схемотехника и проектирование плат, выбор микроконтроллера и прошивка под вашу задачу. Одна команда отвечает за всю систему.",
+                "service2Title": "Оптимизация и интеграция прошивок",
+                "service2Desc": "Продукт уже есть? Сделаем его быстрее, экономичнее и надёжнее: настроим работу в реальном времени, снизим энергопотребление и расход памяти, найдём сложные ошибки и аккуратно объединим железо и софт.",
+                "service3Title": "IoT и решения для связи",
+                "service3Desc": "Подключаем ваши устройства через Bluetooth, Wi-Fi, LoRa и защищённые облачные каналы, чтобы они обменивались данными, получали удалённые обновления и контролировались в эксплуатации.",
+                "processTitle": "Как мы работаем",
+                "processDesc": "Понятный пошаговый путь от первой идеи до продукта в эксплуатации",
+                "stepWord": "Шаг",
+                "step1Title": "Изучение",
+                "step1Desc": "Разбираемся в вашем продукте, ограничениях и критериях успеха.",
+                "step2Title": "Проектирование",
+                "step2Desc": "Архитектура системы, схемы, разводка платы и выбор компонентов.",
+                "step3Title": "Разработка и тесты",
+                "step3Desc": "Разработка прошивки, интеграция и тестирование на реальном оборудовании.",
+                "step4Title": "Запуск и поддержка",
+                "step4Desc": "Подготовка к производству, затем удалённые обновления и поддержка в эксплуатации.",
+                "aboutEyebrow": "Кто мы",
+                "aboutTitle": "Об AutoSquad",
+                "aboutDesc1": "AutoSquad Tech — инженерная компания в области встраиваемых систем из Хайдарабада. Мы помогаем бизнесу превращать идеи продуктов в надёжное подключённое оборудование — от концепции и кода до запуска.",
+                "aboutDesc2": "Наши инженеры охватывают весь стек встраиваемой разработки: электронику, прошивки, системы реального времени и беспроводную связь. Наши решения работают повсюду — от автомобилей до носимых устройств.",
+                "aboutBtn": "Связаться с нами",
+                "aboutBtn2": "Наши услуги",
+                "visVehicles": "Автомобили",
+                "visWearables": "Носимые устройства",
+                "visIot": "IoT-устройства",
+                "visCloud": "Облако",
+                "fcBased": "Находимся в",
+                "fcEnd": "Полный цикл",
+                "fcFlow": "Идея → Код → Запуск",
+                "f1T": "Полный стек",
+                "f1D": "Электроника, прошивки, реальное время и беспроводная связь",
+                "f2T": "Понятная коммуникация",
+                "f2D": "Вы всегда знаете, на каком этапе проект",
+                "f3T": "Соблюдение сроков",
+                "f3D": "Планируем реалистично и укладываемся в сроки",
+                "f4T": "Надёжность на годы",
+                "f4D": "Системы, которые работают долго после запуска",
+                "contactTitle": "Свяжитесь с нами",
+                "contactDesc": "Расскажите о своём проекте. Обычно мы отвечаем в течение одного рабочего дня.",
+                "formName": "Имя",
+                "formEmail": "Эл. почта",
+                "formMessage": "Детали проекта",
+                "formSubmit": "Отправить сообщение",
+                "formSending": "Отправка…",
+                "formOk": "Спасибо! Ваше сообщение отправлено. Мы скоро свяжемся с вами.",
+                "formErr": "Извините, что-то пошло не так. Напишите нам на почту напрямую.",
+                "infoTitle": "Наша информация",
+                "infoMain": "Главный офис",
+                "infoDev": "Центр разработки",
+                "infoEmail": "Эл. почта",
+                "infoHours": "Часы работы (IST)",
+                "hoursWk": "Пн – Пт: 9:00 – 18:00",
+                "hoursSat": "Сб: 10:00 – 14:00",
+                "hoursSun": "Вс: выходной",
+                "footerTagline": "Встраиваемое оборудование, прошивки и IoT-инжиниринг из Хайдарабада.",
+                "footerRights": "Все права защищены."
             },
-            ar: {
-                heroTitle: "سرّع رؤيتك",
-                heroDesc: "تقدم AutoSquad خدمات سيارات وصيانة وترقيات من الدرجة الأولى للحفاظ على أداء سيارتك في أفضل حال.",
-                heroBtn: "استكشف خدماتنا",
-                servicesTitle: "خدماتنا",
-                servicesDesc: "نقدم مجموعة شاملة من خدمات السيارات لتلبية جميع احتياجات سيارتك",
-                service1Title: "تطوير الأنظمة المدمجة",
-                service1Desc: "تصميم وتطوير الأجهزة والبرامج المدمجة المخصصة لتلبية احتياجات تطبيقك.",
-                service2Title: "تحسين ودمج البرامج الثابتة",
-                service2Desc: "عزز الأداء والكفاءة باستخدام البرامج الثابتة المحسنة بشكل احترافي، والتكامل السلس بين الأجهزة والبرامج، وضبط النظام في الوقت الحقيقي.",
-                service3Title: "حلول إنترنت الأشياء والاتصال",
-                service3Desc: "تمكين الوظائف الذكية من خلال تكامل إنترنت الأشياء القوي، بما في ذلك بروتوكولات لاسلكية مثل Bluetooth وWi-Fi وLoRa والاتصال السحابي الآمن.",
-                aboutTitle: "حول AutoSquad",
-                aboutDesc1: "في AutoSquad، نبني أنظمة مدمجة ذكية وقوية تدفع الابتكار. من المفهوم إلى الكود إلى الإطلاق، نساعد الشركات على إنشاء منتجات أسرع وأكثر ذكاءً وأكثر اتصالاً.",
-                aboutDesc2: "يعيش فريقنا على حافة التكنولوجيا، ويقدم حلولاً مخصصة تغذي كل شيء من السيارات إلى الأجهزة القابلة للارتداء.",
-                aboutDesc3: "نحن سريعون ومركزون ومكرسون تمامًا لتشكيل المستقبل باستخدام التكنولوجيا المدمجة.",
-                contactTitle: "اتصل بنا",
-                contactDesc: "تواصل معنا لمعرفة المزيد حول كيفية مساعدتنا في تلبية احتياجات سيارتك",
-                footerText: "© 2025 AutoSquad. جميع الحقوق محفوظة."
+            "ar": {
+                "navServices": "الخدمات",
+                "navProcess": "آلية العمل",
+                "navAbout": "من نحن",
+                "navCareers": "الوظائف",
+                "navContact": "تواصل معنا",
+                "navSignIn": "تسجيل الدخول",
+                "heroEyebrow": "الأنظمة المدمجة · البرامج الثابتة · إنترنت الأشياء",
+                "heroTitleA": "هندسة الأنظمة المدمجة التي",
+                "heroTitleB": "تدفع منتجك إلى الأمام",
+                "heroDesc": "من النموذج الأولي الأول إلى البرامج الثابتة الجاهزة للإنتاج، تبني AutoSquad Tech العتاد المدمج والبرمجيات والاتصال لمنتجات السيارات والمنتجات المتصلة الموثوقة.",
+                "heroCta": "تحدث إلى مهندس",
+                "heroBtn": "استكشف خدماتنا",
+                "servicesTitle": "خدماتنا",
+                "servicesDesc": "هندسة أنظمة مدمجة عملية لفرق السيارات والصناعة والأجهزة المتصلة",
+                "service1Title": "تطوير الأنظمة المدمجة",
+                "service1Desc": "ننقل منتجك من الفكرة إلى عتاد يعمل: البنية، والمخططات وتصميم اللوحات، واختيار المتحكم الدقيق، وبرامج ثابتة مكتوبة لحالتك تحديدًا. فريق واحد مسؤول عن النظام بأكمله.",
+                "service2Title": "تحسين البرامج الثابتة وتكاملها",
+                "service2Desc": "لديك منتج بالفعل؟ نجعله أسرع وأخف وأكثر اعتمادية من خلال ضبط الأداء الآني، وخفض استهلاك الطاقة والذاكرة، وإصلاح الأخطاء الصعبة، ودمج العتاد والبرمجيات بسلاسة.",
+                "service3Title": "حلول إنترنت الأشياء والاتصال",
+                "service3Desc": "نربط أجهزتك عبر البلوتوث والواي فاي وLoRa واتصالات سحابية آمنة لتتبادل البيانات وتتلقى التحديثات عن بُعد وتُراقَب في الميدان.",
+                "processTitle": "كيف نعمل",
+                "processDesc": "مسار واضح خطوة بخطوة من الفكرة الأولى إلى منتج يعمل في الميدان",
+                "stepWord": "الخطوة",
+                "step1Title": "الاستكشاف",
+                "step1Desc": "نتعرّف على منتجك وقيوده وما يعنيه النجاح بالنسبة لك.",
+                "step2Title": "التصميم",
+                "step2Desc": "بنية النظام والمخططات وتصميم اللوحة واختيار المكونات.",
+                "step3Title": "البناء والاختبار",
+                "step3Desc": "تطوير البرامج الثابتة والتكامل والاختبار على عتاد حقيقي.",
+                "step4Title": "الإطلاق والدعم",
+                "step4Desc": "الجاهزية للإنتاج، ثم التحديثات عن بُعد والدعم في الميدان.",
+                "aboutEyebrow": "من نحن",
+                "aboutTitle": "عن AutoSquad",
+                "aboutDesc1": "AutoSquad Tech شركة هندسة أنظمة مدمجة مقرها حيدر آباد. نساعد الشركات على تحويل أفكار منتجاتها إلى عتاد متصل وموثوق، من الفكرة إلى الكود وحتى الإطلاق.",
+                "aboutDesc2": "يعمل مهندسونا عبر كامل مجالات تطوير الأنظمة المدمجة: الإلكترونيات، والبرامج الثابتة، والأنظمة الآنية، والاتصال اللاسلكي. وتعمل حلولنا في كل شيء من المركبات إلى الأجهزة القابلة للارتداء.",
+                "aboutBtn": "تواصل معنا",
+                "aboutBtn2": "استعرض خدماتنا",
+                "visVehicles": "المركبات",
+                "visWearables": "الأجهزة القابلة للارتداء",
+                "visIot": "أجهزة إنترنت الأشياء",
+                "visCloud": "السحابة",
+                "fcBased": "مقرّنا في",
+                "fcEnd": "من البداية إلى النهاية",
+                "fcFlow": "الفكرة ← الكود ← الإطلاق",
+                "f1T": "خبرة شاملة",
+                "f1D": "الإلكترونيات والبرامج الثابتة والأنظمة الآنية والاتصال اللاسلكي",
+                "f2T": "تواصل واضح",
+                "f2D": "تعرف دائمًا أين وصل مشروعك",
+                "f3T": "تسليم في الموعد",
+                "f3D": "نخطط بواقعية ونلتزم بالمواعيد",
+                "f4T": "مصمم ليدوم",
+                "f4D": "أنظمة تواصل العمل بعد الإطلاق بوقت طويل",
+                "contactTitle": "تواصل معنا",
+                "contactDesc": "أخبرنا عن مشروعك. نرد عادةً خلال يوم عمل واحد.",
+                "formName": "الاسم",
+                "formEmail": "البريد الإلكتروني",
+                "formMessage": "تفاصيل المشروع",
+                "formSubmit": "إرسال الرسالة",
+                "formSending": "جارٍ الإرسال…",
+                "formOk": "شكرًا! تم إرسال رسالتك وسنعود إليك قريبًا.",
+                "formErr": "عذرًا، حدث خطأ ما. يرجى مراسلتنا مباشرة عبر البريد الإلكتروني.",
+                "infoTitle": "معلوماتنا",
+                "infoMain": "الفرع الرئيسي",
+                "infoDev": "فرع التطوير",
+                "infoEmail": "البريد الإلكتروني",
+                "infoHours": "ساعات العمل (IST)",
+                "hoursWk": "الاثنين – الجمعة: 9:00 ص – 6:00 م",
+                "hoursSat": "السبت: 10:00 ص – 2:00 م",
+                "hoursSun": "الأحد: مغلق",
+                "footerTagline": "هندسة العتاد المدمج والبرامج الثابتة وإنترنت الأشياء من حيدر آباد.",
+                "footerRights": "جميع الحقوق محفوظة."
             }
         };
 
-        // Function to update text content based on selected language
-        function updateLanguage(lang) {
-            const t = translations[lang] || translations['en'];
-            document.querySelector('.hero h1').textContent = t.heroTitle;
-            document.querySelector('.hero p').textContent = t.heroDesc;
-            document.querySelector('.hero .btn').textContent = t.heroBtn;
-            document.querySelector('.section-title h2').textContent = t.servicesTitle;
-            document.querySelector('.section-title p').textContent = t.servicesDesc;
-            const serviceCards = document.querySelectorAll('.service-card');
-            if (serviceCards.length >= 3) {
-                serviceCards[0].querySelector('h3').textContent = t.service1Title;
-                serviceCards[0].querySelector('p').textContent = t.service1Desc;
-                serviceCards[1].querySelector('h3').textContent = t.service2Title;
-                serviceCards[1].querySelector('p').textContent = t.service2Desc;
-                serviceCards[2].querySelector('h3').textContent = t.service3Title;
-                serviceCards[2].querySelector('p').textContent = t.service3Desc;
-            }
-            document.querySelector('.about-content h2').textContent = t.aboutTitle;
-            const aboutParagraphs = document.querySelectorAll('.about-content p');
-            if (aboutParagraphs.length >= 3) {
-                aboutParagraphs[0].textContent = t.aboutDesc1;
-                aboutParagraphs[1].textContent = t.aboutDesc2;
-                aboutParagraphs[2].textContent = t.aboutDesc3;
-            }
-            document.querySelector('#contact .section-title h2').textContent = t.contactTitle;
-            document.querySelector('#contact .section-title p').textContent = t.contactDesc;
-            document.querySelector('footer p').textContent = t.footerText;
+        const RTL = ['ar'];
+        const langSelect = document.getElementById('lang-select');
+        let currentLang = 'en';
+
+        function applyLang(lang) {
+            if (!translations[lang]) lang = 'en';
+            currentLang = lang;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = RTL.includes(lang) ? 'rtl' : 'ltr';
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const text = translations[lang][el.dataset.i18n];
+                if (text) el.textContent = text;
+            });
+            langSelect.value = lang;
+            try { localStorage.setItem('lang', lang); } catch (e) {}
+        }
+        langSelect.addEventListener('change', () => applyLang(langSelect.value));
+
+        let saved = null;
+        try { saved = localStorage.getItem('lang'); } catch (e) {}
+        if (saved && saved !== 'en') applyLang(saved);
+
+        // ---------- Mobile menu ----------
+        const menuBtn = document.querySelector('.menu-toggle');
+        const navLinks = document.getElementById('nav-links');
+        menuBtn.addEventListener('click', () => {
+            const open = navLinks.classList.toggle('open');
+            menuBtn.setAttribute('aria-expanded', String(open));
+        });
+        navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+            navLinks.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false');
+        }));
+
+        // ---------- Logo fallback (shows text if the image can't load) ----------
+        const logoLink = document.querySelector('header .logo');
+        const logoImg = logoLink ? logoLink.querySelector('img') : null;
+        let logoReplaced = false;
+        function logoFallback() {
+            if (logoReplaced || !logoLink) return;   // run only once, and only if the link exists
+            logoReplaced = true;
+            logoLink.innerHTML = 'AutoSquad<span>Tech</span>';
+        }
+        if (logoImg) {
+            logoImg.addEventListener('error', logoFallback, { once: true });
+            if (logoImg.complete && logoImg.naturalWidth === 0) logoFallback();
         }
 
-        // Event listener for language selector change
-        const languageSelector = document.getElementById('languageSelector');
-        languageSelector.addEventListener('change', (e) => {
-            updateLanguage(e.target.value);
+        // ---------- Header gets solid on scroll ----------
+        const header = document.querySelector('header');
+        const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 20);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+
+        // ---------- Hero motion: floating icons, code, orbs, ripples, click sparks ----------
+        (function () {
+            const hero = document.querySelector('.hero');
+            const canvas = document.querySelector('.hero-canvas');
+            if (!hero || !canvas || !canvas.getContext) return;
+            const ctx = canvas.getContext('2d');
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const COLORS = ['56,189,248', '167,139,250', '45,212,191', '244,114,182', '251,191,36'];
+            const CODE = ['0x3F', '01', '10', '0xA5', '{ }', '&&', '<<', '>>', '++', 'ISR', '0b1011', '//', 'MHz', 'I²C', 'SPI', 'UART'];
+            const ICONS = ['chip', 'wifi', 'bt', 'gear', 'battery', 'signal', 'hex', 'code'];
+            let W = 0, H = 0, icons = [], bits = [], orbs = [], ripples = [], sparks = [];
+            let raf = 0, visible = true, t = 0, lastRipple = 0, textBox = null, small = false;
+            const content = hero.querySelector('.hero-content');
+            // 0..1 multiplier: items fade almost out while behind the headline and paragraph
+            function textFade(x, y) {
+                if (!textBox) return 1;
+                const pad = 30;
+                const dx = Math.max(textBox.l - pad - x, 0, x - textBox.r - pad);
+                const dy = Math.max(textBox.t - pad - y, 0, y - textBox.b - pad);
+                const d = Math.hypot(dx, dy);
+                return d >= 60 ? 1 : .08 + .92 * (d / 60);
+            }
+            const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+            const rnd = (a, b) => a + Math.random() * (b - a);
+            const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+            function newIcon(anywhere) {
+                const z = rnd(.35, 1);
+                return { type: pick(ICONS), c: pick(COLORS), z, s: 14 + 30 * z,
+                         x: rnd(0, W), y: anywhere ? rnd(0, H) : H + 40,
+                         vy: -(.15 + .45 * z), sway: rnd(0, Math.PI * 2), rot: rnd(0, Math.PI * 2), vr: rnd(-.012, .012) };
+            }
+            function newBit(anywhere) {
+                return { txt: pick(CODE), c: pick(COLORS), x: rnd(0, W), y: anywhere ? rnd(0, H) : H + 20,
+                         vy: -rnd(.3, .9), a: rnd(.25, .6), size: rnd(11, 15) };
+            }
+            function newOrb() {
+                return { c: pick(COLORS), x: rnd(0, W), y: rnd(0, H), r: rnd(30, 110),
+                         ax: rnd(20, 80), ay: rnd(20, 60), sp: rnd(.0015, .004), ph: rnd(0, Math.PI * 2) };
+            }
+
+            function resize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                W = hero.clientWidth; H = hero.clientHeight;
+                canvas.width = W * dpr; canvas.height = H * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                small = W < 760;
+                if (content) {
+                    const hr = hero.getBoundingClientRect(), cr = content.getBoundingClientRect();
+                    textBox = { l: cr.left - hr.left, t: cr.top - hr.top, r: cr.right - hr.left, b: cr.bottom - hr.top };
+                }
+                const area = W * H;
+                icons = Array.from({ length: Math.round(Math.min(34, Math.max(12, area / 32000))) }, () => newIcon(true));
+                bits  = Array.from({ length: Math.round(Math.min(30, Math.max(10, area / 38000))) }, () => newBit(true));
+                orbs  = Array.from({ length: 9 }, newOrb);
+                ripples = []; sparks = [];
+                if (reduce) draw();
+            }
+
+            function drawIcon(ic) {
+                const s = ic.s, h = s / 2;
+                ctx.lineWidth = Math.max(1.4, s / 14); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                ctx.beginPath();
+                switch (ic.type) {
+                    case 'chip':
+                        ctx.rect(-h * .6, -h * .6, s * .6, s * .6);
+                        for (let i = -1; i <= 1; i++) {
+                            const o = i * h * .3;
+                            ctx.moveTo(o, -h * .6); ctx.lineTo(o, -h); ctx.moveTo(o, h * .6); ctx.lineTo(o, h);
+                            ctx.moveTo(-h * .6, o); ctx.lineTo(-h, o); ctx.moveTo(h * .6, o); ctx.lineTo(h, o);
+                        }
+                        break;
+                    case 'wifi':
+                        for (let i = 1; i <= 3; i++) { ctx.moveTo(0, h * .6); ctx.arc(0, h * .6, h * .4 * i, -Math.PI * .78, -Math.PI * .22); }
+                        ctx.moveTo(h * .08, h * .6); ctx.arc(0, h * .6, h * .08, 0, Math.PI * 2);
+                        break;
+                    case 'bt':
+                        ctx.moveTo(-h * .45, -h * .4); ctx.lineTo(h * .45, h * .35); ctx.lineTo(0, h * .8); ctx.lineTo(0, -h * .8);
+                        ctx.lineTo(h * .45, -h * .35); ctx.lineTo(-h * .45, h * .4);
+                        break;
+                    case 'gear':
+                        for (let i = 0; i < 8; i++) {
+                            const a = i * Math.PI / 4;
+                            ctx.moveTo(Math.cos(a) * h * .55, Math.sin(a) * h * .55); ctx.lineTo(Math.cos(a) * h * .9, Math.sin(a) * h * .9);
+                        }
+                        ctx.moveTo(h * .55, 0); ctx.arc(0, 0, h * .55, 0, Math.PI * 2);
+                        ctx.moveTo(h * .2, 0); ctx.arc(0, 0, h * .2, 0, Math.PI * 2);
+                        break;
+                    case 'battery':
+                        ctx.rect(-h * .8, -h * .4, s * .75, s * .4); ctx.rect(h * .7, -h * .15, h * .15, h * .3);
+                        ctx.stroke(); ctx.beginPath();
+                        ctx.fillStyle = `rgba(${ic.c},.5)`;
+                        ctx.fillRect(-h * .65, -h * .25, s * .6 * (.4 + .6 * Math.abs(Math.sin(t * .02 + ic.sway))), h * .5);
+                        return;
+                    case 'signal':
+                        for (let i = 0; i < 4; i++) { const bh = h * .35 * (i + 1); ctx.rect(-h * .8 + i * h * .45, h * .7 - bh, h * .25, bh); }
+                        break;
+                    case 'hex':
+                        for (let i = 0; i <= 6; i++) { const a = Math.PI / 3 * i + Math.PI / 6; ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * h * .85, Math.sin(a) * h * .85); }
+                        break;
+                    case 'code':
+                        ctx.moveTo(-h * .3, -h * .5); ctx.lineTo(-h * .8, 0); ctx.lineTo(-h * .3, h * .5);
+                        ctx.moveTo(h * .3, -h * .5); ctx.lineTo(h * .8, 0); ctx.lineTo(h * .3, h * .5);
+                        ctx.moveTo(h * .15, -h * .65); ctx.lineTo(-h * .15, h * .65);
+                        break;
+                }
+                ctx.stroke();
+            }
+
+            function draw() {
+                t++;
+                ctx.clearRect(0, 0, W, H);
+                mouse.x += (mouse.tx - mouse.x) * .06; mouse.y += (mouse.ty - mouse.y) * .06;   // smooth parallax
+                const px = mouse.x - W / 2, py = mouse.y - H / 2;
+
+                // glowing orbs
+                ctx.globalCompositeOperation = 'lighter';
+                for (const o of orbs) {
+                    const x = o.x + Math.cos(t * o.sp * 6 + o.ph) * o.ax - px * .02;
+                    const y = o.y + Math.sin(t * o.sp * 5 + o.ph) * o.ay - py * .02;
+                    const g = ctx.createRadialGradient(x, y, 0, x, y, o.r);
+                    g.addColorStop(0, `rgba(${o.c},.22)`); g.addColorStop(1, `rgba(${o.c},0)`);
+                    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, o.r, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.globalCompositeOperation = 'source-over';
+
+                // ripple rings
+                if (!reduce && t - lastRipple > 70) { ripples.push({ x: rnd(0, W), y: rnd(0, H), r: 0, c: pick(COLORS) }); lastRipple = t; }
+                ripples = ripples.filter(r => {
+                    r.r += 1.1; const a = 1 - r.r / 130; if (a <= 0) return false;
+                    ctx.strokeStyle = `rgba(${r.c},${a * .45})`; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2); ctx.stroke();
+                    ctx.strokeStyle = `rgba(${r.c},${a * .25})`;
+                    ctx.beginPath(); ctx.arc(r.x, r.y, r.r * .6, 0, Math.PI * 2); ctx.stroke();
+                    return true;
+                });
+
+                // rising code
+                ctx.textAlign = 'center';
+                for (let i = 0; i < bits.length; i++) {
+                    const b = bits[i];
+                    if (!reduce) b.y += b.vy;
+                    if (b.y < -20) bits[i] = newBit(false);
+                    const fade = Math.min(1, b.y / 120, (H - b.y) / 120 + .3);
+                    ctx.font = `600 ${b.size}px ui-monospace, Menlo, Consolas, monospace`;
+                    const bx = b.x - px * .015, by = b.y - py * .015;
+                    ctx.fillStyle = `rgba(${b.c},${Math.max(0, b.a * fade * textFade(bx, by))})`;
+                    ctx.fillText(b.txt, bx, by);
+                }
+
+                // floating icons (with depth parallax)
+                for (let i = 0; i < icons.length; i++) {
+                    const ic = icons[i];
+                    if (!reduce) { ic.y += ic.vy; ic.rot += ic.vr; ic.sway += .01; }
+                    if (ic.y < -50) icons[i] = newIcon(false);
+                    const x = ic.x + Math.sin(ic.sway) * 18 - px * .05 * ic.z;
+                    const y = ic.y - py * .05 * ic.z;
+                    const fade = Math.max(0, Math.min(1, ic.y / 100, (H + 40 - ic.y) / 100));
+                    ctx.save();
+                    ctx.translate(x, y); ctx.rotate(ic.rot);
+                    ctx.globalAlpha = (.25 + .55 * ic.z) * fade * textFade(x, y) * (small ? .7 : 1);
+                    ctx.shadowColor = `rgba(${ic.c},.8)`; ctx.shadowBlur = 10 * ic.z;
+                    ctx.strokeStyle = `rgba(${ic.c},1)`;
+                    drawIcon(ic);
+                    ctx.restore();
+                }
+
+                // click sparks
+                sparks = sparks.filter(p => {
+                    p.x += p.vx; p.y += p.vy; p.vy += .06; p.vx *= .985; p.life -= .018;
+                    if (p.life <= 0) return false;
+                    ctx.fillStyle = `rgba(${p.c},${p.life})`;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, 2.4 * p.life + .6, 0, Math.PI * 2); ctx.fill();
+                    return true;
+                });
+            }
+
+            function loop() { draw(); raf = requestAnimationFrame(loop); }
+            function start() { if (reduce || raf) return; raf = requestAnimationFrame(loop); }
+            function stop() { cancelAnimationFrame(raf); raf = 0; }
+
+            hero.addEventListener('pointermove', e => {
+                const r = hero.getBoundingClientRect();
+                mouse.tx = e.clientX - r.left; mouse.ty = e.clientY - r.top;
+            });
+            hero.addEventListener('pointerleave', () => { mouse.tx = W / 2; mouse.ty = H / 2; });
+            hero.addEventListener('pointerdown', e => {                    // burst of sparks + ripple where you click
+                if (reduce || e.target.closest('a, button, select')) return;
+                const r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+                for (let i = 0; i < 36; i++) {
+                    const a = Math.random() * Math.PI * 2, v = rnd(1.5, 5.5);
+                    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.5, life: 1, c: pick(COLORS) });
+                }
+                ripples.push({ x, y, r: 0, c: pick(COLORS) });
+            });
+
+            let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 150); });
+            if ('IntersectionObserver' in window) {
+                new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }).observe(hero);
+            }
+            document.addEventListener('visibilitychange', () => { document.hidden ? stop() : (visible && start()); });
+
+            resize();
+            mouse.x = mouse.tx = W / 2; mouse.y = mouse.ty = H / 2;
+            start();
+        })();
+
+        // ---------- Custom cursor ----------
+        (function () {
+            if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;   // skip touch devices
+            const dot = document.querySelector('.cursor-dot');
+            const ring = document.querySelector('.cursor-ring');
+            const prog = ring.querySelector('.cr-prog');
+            const label = ring.querySelector('.cr-label');
+            const C = 2 * Math.PI * 28;
+            const ease = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : .2;
+            document.documentElement.classList.add('has-cursor');
+
+            let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, lastY = scrollY, scrollTimer;
+            const HOVER = 'a, button, select, label, .service-card, .step, .feature, .scroll-cue';
+
+            document.addEventListener('pointermove', e => {
+                mx = e.clientX; my = e.clientY;
+                dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
+                dot.classList.remove('is-hidden'); ring.classList.remove('is-hidden');
+            });
+            document.addEventListener('pointerdown', () => { ring.classList.add('is-down'); dot.classList.add('is-down'); });
+            document.addEventListener('pointerup',   () => { ring.classList.remove('is-down'); dot.classList.remove('is-down'); });
+            document.documentElement.addEventListener('pointerleave', () => { dot.classList.add('is-hidden'); ring.classList.add('is-hidden'); });
+
+            document.addEventListener('pointerover', e => {
+                const t = e.target;
+                const typing = t.closest('input, textarea');
+                ring.classList.toggle('is-hidden', !!typing);       // show the normal text caret in form fields
+                dot.classList.toggle('is-hidden', !!typing);
+                ring.classList.toggle('is-hover', !typing && !!t.closest(HOVER));
+            });
+
+            function updateProgress() {
+                const max = document.documentElement.scrollHeight - innerHeight;
+                const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+                prog.style.strokeDashoffset = C * (1 - p);
+            }
+            window.addEventListener('scroll', () => {
+                label.textContent = scrollY > lastY ? '↓' : '↑';
+                lastY = scrollY;
+                ring.classList.add('is-scrolling'); dot.classList.add('is-scroll');
+                clearTimeout(scrollTimer);
+                scrollTimer = setTimeout(() => { ring.classList.remove('is-scrolling'); dot.classList.remove('is-scroll'); }, 400);
+                updateProgress();
+            }, { passive: true });
+            window.addEventListener('resize', updateProgress);
+            updateProgress();
+
+            (function follow() {                                  // ring trails the dot smoothly
+                rx += (mx - rx) * ease; ry += (my - ry) * ease;
+                ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+                requestAnimationFrame(follow);
+            })();
+        })();
+
+        // ---------- Footer year ----------
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // ---------- Hide broken images (shows the gradient instead) ----------
+        document.querySelectorAll('.service-img img, .about-visual img').forEach(img => {
+            img.addEventListener('error', () => { img.style.visibility = 'hidden'; });
+            if (img.complete && img.naturalWidth === 0) img.style.visibility = 'hidden';
         });
 
-        // Initialize page with default language
-        updateLanguage(languageSelector.value);
+        // ---------- Contact form ----------
+        const form = document.getElementById('contact-form');
+        const status = document.getElementById('form-status');
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const t = translations[currentLang];
+            if (form.company_website.value) return;            // bot filled the honeypot
+            const action = form.getAttribute('action');
+            if (!action || action === '#') {                     // no endpoint configured yet
+                status.className = 'err';
+                status.textContent = 'Form endpoint not set yet: add your Formspree (or backend) URL to the form action.';
+                return;
+            }
+            const btn = form.querySelector('button[type="submit"]');
+            btn.disabled = true; btn.textContent = t.formSending;
+            try {
+                const res = await fetch(action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } });
+                if (!res.ok) throw new Error();
+                form.reset();
+                status.className = 'ok'; status.textContent = t.formOk;
+            } catch {
+                status.className = 'err'; status.textContent = t.formErr;
+            } finally {
+                btn.disabled = false; btn.textContent = t.formSubmit;
+            }
+        });
+
+        // ---------- Scroll reveal ----------
+        if ('IntersectionObserver' in window) {
+            const io = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) { entry.target.classList.add('visible'); io.unobserve(entry.target); }
+                });
+            }, { threshold: 0.15 });
+            document.querySelectorAll('.section-title, .service-card, .step, .about-content, .about-media, .contact-container, .contact-info')
+                .forEach(el => { el.classList.add('reveal'); io.observe(el); });
+        }
     </script>
 </body>
 </html>
