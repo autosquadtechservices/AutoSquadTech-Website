@@ -7,7 +7,7 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <style>
         /* Same design tokens as the homepage */
         :root {
@@ -94,6 +94,19 @@
         .back-home { color: #475569 !important; }
         .back-home:hover { color: var(--primary-dark) !important; }
 
+
+        /* ===== Plain style (matches the new homepage) ===== */
+        :root { --primary: #0B72C4; --primary-dark: #085A9C; --text: #1F2A30; --muted: #6B7A82; --border: #E3E8EB; }
+        body { font-family: 'Inter', system-ui, sans-serif !important; background: #F5F7F8 !important; }
+        body::before { display: none; }
+        .signin-container { border-radius: 6px; border: 1px solid var(--border); box-shadow: 0 14px 34px rgba(20,28,32,.08) !important; }
+        .signin-title { font-family: 'Inter', sans-serif; letter-spacing: -0.02em; }
+        .form-input { border: 1px solid #CED6DA; border-radius: 4px; }
+        .form-input:focus { box-shadow: 0 0 0 3px rgba(11,114,196,.15); }
+        .signin-btn { border-radius: 4px; }
+        .signin-btn:hover { transform: none; box-shadow: none; }
+        .back-home { color: #44525A !important; }
+        .back-home:hover { color: var(--primary) !important; }
     </style>
 </head>
 <body>
