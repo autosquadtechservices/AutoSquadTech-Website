@@ -1,561 +1,459 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Careers - AutoSquad Technology Services</title>
-    <link rel="icon" type="image/x-icon" href="Assets/favicon.ico">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Careers | AutoSquad Tech</title>
+    <meta name="description" content="Join AutoSquad Tech in Hyderabad. Work on embedded hardware, firmware and IoT engineering for automotive and connected products." />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="canonical" href="https://www.autosquadtech.com/careers.html" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+
     <style>
+        /* Same design tokens as the homepage */
         :root {
-            --primary: #e74c3c;
-            --secondary: #34495e;
-            --light: #f9f9f9;
-            --dark: #2c3e50;
-            --success: #27ae60;
-            --warning: #f39c12;
+            --primary: #0EA5E9;
+            --primary-dark: #0369A1;
+            --navy: #0B1220;
+            --navy-2: #111A2E;
+            --text: #1E293B;
+            --muted: #64748B;
+            --bg-soft: #F1F5F9;
+            --border: #E2E8F0;
+            --radius: 14px;
+            --shadow: 0 10px 30px rgba(2, 8, 23, 0.08);
+            --shadow-hover: 0 20px 40px rgba(2, 8, 23, 0.15);
+            --circuit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='rgb(14,165,233)' stroke-width='1.2'%3E%3Cpath d='M0 40h40l20 20h40M100 60v40l20 20h40M40 160v-30l20-20h30M160 20h-30l-15 15v25M20 0v20l15 15'/%3E%3Ccircle cx='100' cy='60' r='3'/%3E%3Ccircle cx='90' cy='110' r='3'/%3E%3Ccircle cx='115' cy='60' r='2.5'/%3E%3Ccircle cx='35' cy='35' r='2.5'/%3E%3C/svg%3E");
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Manrope', system-ui, sans-serif; font-size: 1.0625rem; color: var(--text); line-height: 1.75; background: #fff; -webkit-font-smoothing: antialiased; }
+        h1, h2, h3 { font-family: 'Sora', sans-serif; font-weight: 700; line-height: 1.15; letter-spacing: -0.03em; }
+        img { max-width: 100%; display: block; }
+        a { color: inherit; }
+        .container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+        section { padding: 100px 0; scroll-margin-top: 70px; }
 
-        body {
-            background-color: var(--light);
-            color: #444;
-            line-height: 1.6;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
+        /* Header */
         header {
-            background-color: var(--dark);
-            color: white;
-            padding: 20px 0;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 100;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(11, 18, 32, 0.92);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            transition: background .3s, box-shadow .3s;
         }
-
-        nav {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
+        header.scrolled { background: rgba(11, 18, 32, 0.96); box-shadow: 0 8px 30px rgba(0, 0, 0, .25); }
+        .nav { display: flex; align-items: center; justify-content: space-between; height: 70px; position: relative; }
+        .logo { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1.45rem; letter-spacing: -0.02em; color: #fff; text-decoration: none; }
+        .logo span { color: var(--primary); }
+        .logo img { height: 42px; width: auto; display: block; }
+        .nav-links { display: flex; align-items: center; gap: 2rem; list-style: none; }
+        .nav-links a { color: #CBD5E1; text-decoration: none; font-weight: 600; font-size: .95rem; transition: color .2s; }
+        .nav-links a:hover, .nav-links a[aria-current="page"] { color: #fff; }
+        .nav-links .nav-cta { color: #fff; border: 1.5px solid rgba(14,165,233,.6); padding: 8px 18px; border-radius: 999px; }
+        .nav-links .nav-cta:hover { background: var(--primary); border-color: var(--primary); }
+        .menu-toggle {
+            display: none; width: 42px; height: 42px; border-radius: 10px; border: 1px solid rgba(255,255,255,.15);
+            background: rgba(255,255,255,.06); color: #fff; font-size: 1.3rem; cursor: pointer;
         }
-
-        .logo-company-container {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .logo-img {
-            height: 50px;
-            width: auto;
-        }
-
-        .company-name {
-            color: white;
-            font-weight: bold;
-            font-size: 1.5rem;
-        }
-
-        .nav-links {
-            display: flex;
-            list-style: none;
-            gap: 30px;
-        }
-
-        .nav-links a {
-            color: white;
-            text-decoration: none;
-            font-weight: 600;
-            transition: color 0.3s;
-        }
-
-        .nav-links a:hover {
-            color: var(--primary);
-        }
-
-        .hero {
-            background: linear-gradient(135deg, var(--dark), var(--secondary));
-            color: white;
-            padding: 120px 0 80px;
-            text-align: center;
-        }
-
-        .hero h1 {
-            font-size: 3rem;
-            margin-bottom: 20px;
-        }
-
-        .hero p {
-            font-size: 1.3rem;
-            max-width: 600px;
-            margin: 0 auto 30px;
-        }
-
-        .section {
-            padding: 80px 0;
-        }
-
-        .section-title {
-            text-align: center;
-            margin-bottom: 50px;
-        }
-
-        .section-title h2 {
-            font-size: 2.8rem;
-            color: var(--dark);
-            margin-bottom: 15px;
-        }
-
-        .section-title p {
-            color: #7f8c8d;
-            font-size: 1.2rem;
-        }
-
-        .benefits-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 30px;
-            margin-bottom: 50px;
-        }
-
-        .benefit-card {
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            text-align: center;
-            transition: transform 0.3s;
-        }
-
-        .benefit-card:hover {
-            transform: translateY(-5px);
-        }
-
-        .benefit-icon {
-            font-size: 3rem;
-            color: var(--primary);
-            margin-bottom: 20px;
-        }
-
-        .job-listings {
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            overflow: hidden;
-        }
-
-        .job-item {
-            padding: 30px;
-            border-bottom: 1px solid #eee;
-            transition: background-color 0.3s;
-        }
-
-        .job-item:hover {
-            background-color: #f8f9fa;
-        }
-
-        .job-item:last-child {
-            border-bottom: none;
-        }
-
-        .job-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 15px;
-        }
-
-        .job-title {
-            font-size: 1.5rem;
-            color: var(--dark);
-            margin-bottom: 5px;
-        }
-
-        .job-meta {
-            color: #7f8c8d;
-            font-size: 0.9rem;
-        }
-
-        .job-description {
-            margin-bottom: 15px;
-            color: #555;
-        }
-
-        .job-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        .tag {
-            background: var(--light);
-            color: var(--dark);
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-        }
-
-        .apply-btn {
-            background: var(--primary);
-            color: white;
-            padding: 10px 25px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
-            transition: background-color 0.3s;
-        }
-
-        .apply-btn:hover {
-            background: #c0392b;
-        }
-
-        .culture-section {
-            background: var(--light);
-        }
-
-        .culture-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 30px;
-        }
-
-        .culture-item {
-            text-align: center;
-            padding: 20px;
-        }
-
-        .culture-icon {
-            font-size: 2.5rem;
-            color: var(--primary);
-            margin-bottom: 15px;
-        }
-
-        .application-form {
-            background: white;
-            padding: 40px;
-            border-radius: 10px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 600;
-            color: var(--dark);
-        }
-
-        .form-group input,
-        .form-group textarea,
-        .form-group select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            font-size: 1rem;
-        }
-
-        .form-group textarea {
-            resize: vertical;
-            min-height: 100px;
-        }
-
-        .submit-btn {
-            background: var(--success);
-            color: white;
-            padding: 12px 30px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 1.1rem;
-            width: 100%;
-        }
-
-        .submit-btn:hover {
-            background: #219a52;
-        }
-
-        footer {
-            background: var(--dark);
-            color: white;
-            text-align: center;
-            padding: 30px 0;
-        }
-
-        @media (max-width: 768px) {
-            .hero h1 {
-                font-size: 2rem;
-            }
-            
+        .menu-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+        @media (max-width: 960px) {
+            .menu-toggle { display: grid; place-items: center; }
             .nav-links {
-                flex-direction: column;
-                gap: 15px;
+                display: none; position: absolute; top: 70px; left: 0; right: 0; flex-direction: column; align-items: stretch;
+                gap: 0; padding: .75rem 24px 1.25rem; background: rgba(11,18,32,.98); border-bottom: 1px solid rgba(255,255,255,.08);
             }
-            
-            .job-header {
-                flex-direction: column;
-                align-items: flex-start;
-            }
+            .nav-links.open { display: flex; }
+            .nav-links a { display: block; padding: .8rem 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+            .nav-links .nav-cta { margin-top: .75rem; text-align: center; border-bottom: 1.5px solid rgba(14,165,233,.6); }
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block; padding: 15px 32px; border-radius: 999px; border: none;
+            background: var(--primary); color: #fff; font: inherit; font-weight: 600;
+            text-decoration: none; cursor: pointer; transition: transform .2s, box-shadow .2s, background .2s;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(14, 165, 233, .4); background: var(--primary-dark); }
+        .btn-outline { background: transparent; border: 1.5px solid rgba(255, 255, 255, .4); }
+        .btn-outline:hover { background: rgba(255, 255, 255, .1); box-shadow: none; }
+
+        /* Hero */
+        .hero {
+            position: relative; overflow: hidden; color: #fff; padding: 120px 0 110px;
+            background:
+                radial-gradient(600px circle at 85% 15%, rgba(14, 165, 233, 0.28), transparent 60%),
+                radial-gradient(520px circle at 5% 95%, rgba(3, 105, 161, 0.30), transparent 60%),
+                linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 55%, #0d2547 100%);
+        }
+        .hero::before {
+            content: ""; position: absolute; inset: 0;
+            background: var(--circuit); background-size: 160px 160px; opacity: .35;
+            -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 0%, transparent 75%);
+                    mask-image: radial-gradient(ellipse at 70% 40%, #000 0%, transparent 75%);
+        }
+        .hero .container { position: relative; z-index: 1; }
+        .eyebrow {
+            display: inline-block; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+            color: var(--primary); background: rgba(14, 165, 233, .12); padding: 6px 14px; border-radius: 999px; margin-bottom: 1.5rem;
+        }
+        .hero h1 { font-size: clamp(2.5rem, 5vw, 4.1rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; max-width: 820px; }
+        .grad {
+            background: linear-gradient(90deg, #38BDF8, var(--primary) 50%, #7DD3FC);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .hero p { font-size: 1.25rem; line-height: 1.7; color: #CBD5E1; max-width: 640px; margin: 1.5rem 0 2.5rem; }
+        .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+        /* Section titles */
+        .section-title { text-align: center; max-width: 640px; margin: 0 auto 3.5rem; }
+        .section-title h2 { font-size: clamp(2.2rem, 4vw, 3.1rem); font-weight: 800; }
+        .section-title h2::after {
+            content: ""; display: block; width: 60px; height: 4px;
+            background: var(--primary); border-radius: 2px; margin: 1rem auto;
+        }
+        .section-title p { color: var(--muted); font-size: 1.15rem; }
+
+        /* Cards */
+        #benefits {
+            background-color: var(--bg-soft);
+            background-image: radial-gradient(rgba(3, 105, 161, 0.14) 1.2px, transparent 1.2px);
+            background-size: 22px 22px;
+        }
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.75rem; }
+        .card {
+            background: #fff; border-radius: var(--radius); padding: 2rem;
+            box-shadow: var(--shadow); border: 1px solid var(--border);
+            transition: transform .3s, box-shadow .3s, border-color .3s;
+        }
+        .card:hover { transform: translateY(-6px); box-shadow: var(--shadow-hover); border-color: var(--primary); }
+        .card-icon {
+            width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 1.1rem;
+            background: rgba(14, 165, 233, .12); color: var(--primary-dark); transition: background .25s, color .25s;
+        }
+        .card:hover .card-icon { background: var(--primary); color: #fff; }
+        .card-icon svg { width: 24px; height: 24px; }
+        .card h3 { font-size: 1.25rem; margin-bottom: .5rem; }
+        .card p { color: var(--muted); font-size: 1rem; line-height: 1.7; }
+
+        /* Openings */
+        .empty-state {
+            max-width: 720px; margin: 0 auto; text-align: center; padding: 3rem 2rem;
+            border: 1.5px dashed #CBD5E1; border-radius: var(--radius); background: #fff;
+        }
+        .empty-state h3 { font-size: 1.5rem; margin-bottom: .75rem; }
+        .empty-state p { color: var(--muted); margin-bottom: .5rem; }
+        .empty-state .btn { margin-top: 1.25rem; }
+
+        /* Culture */
+        #culture { background: var(--bg-soft); }
+        .culture-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+        .culture-item {
+            display: flex; gap: .9rem; align-items: flex-start; background: #fff; border: 1px solid var(--border);
+            border-radius: 12px; padding: 1.1rem; transition: transform .25s, border-color .25s, box-shadow .25s;
+        }
+        .culture-item:hover { transform: translateY(-3px); border-color: var(--primary); box-shadow: var(--shadow); }
+        .culture-item .card-icon { width: 40px; height: 40px; flex: 0 0 40px; margin: 0; border-radius: 10px; }
+        .culture-item .card-icon svg { width: 20px; height: 20px; }
+        .culture-item:hover .card-icon { background: var(--primary); color: #fff; }
+        .culture-item strong { display: block; font-family: 'Sora', sans-serif; font-size: 1rem; margin-bottom: .15rem; }
+        .culture-item span { color: var(--muted); font-size: .92rem; line-height: 1.5; display: block; }
+
+        /* Apply */
+        #apply {
+            background:
+                radial-gradient(700px circle at 50% 0%, rgba(14, 165, 233, 0.22), transparent 60%),
+                radial-gradient(rgba(14, 165, 233, 0.12) 1.2px, transparent 1.2px),
+                linear-gradient(180deg, var(--navy-2), var(--navy));
+            background-size: cover, 26px 26px, cover;
+        }
+        #apply .section-title h2 { color: #fff; }
+        #apply .section-title p { color: #94A3B8; }
+        .application-form {
+            max-width: 760px; margin: 0 auto; background: #fff; padding: 2.25rem;
+            border-radius: var(--radius); box-shadow: var(--shadow-hover);
+            display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1.25rem;
+        }
+        .form-group { display: flex; flex-direction: column; gap: .4rem; }
+        .form-group.full { grid-column: 1 / -1; }
+        .form-group label { font-weight: 700; font-size: .95rem; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 13px 16px; border: 1.5px solid var(--border); border-radius: 10px;
+            font: inherit; color: var(--text); background: #fff; transition: border-color .2s, box-shadow .2s;
+        }
+        .form-group input[type="file"] { padding: 10px 12px; }
+        .form-group textarea { resize: vertical; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(14, 165, 233, .15);
+        }
+        .application-form .btn { grid-column: 1 / -1; border-radius: 10px; margin-top: .25rem; }
+        #form-status { grid-column: 1 / -1; font-weight: 600; min-height: 1.5em; color: #059669; }
+        @media (max-width: 640px) { .application-form { grid-template-columns: 1fr; padding: 1.5rem; } }
+
+        /* Footer */
+        footer { background: #070C17; color: #94A3B8; padding: 3rem 0 2rem; text-align: center; }
+        footer p { font-size: 1rem; }
+        .footer-top { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap;
+                      padding-bottom: 1.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left; }
+        .footer-top p { max-width: 360px; font-size: .95rem; margin-top: .35rem; }
+        .footer-links { display: flex; gap: 1.75rem; list-style: none; flex-wrap: wrap; }
+        .footer-links a { color: #CBD5E1; text-decoration: none; }
+        .footer-links a:hover { color: var(--primary); }
+        @media (max-width: 520px) { .footer-top { flex-direction: column; text-align: center; } }
+
+        /* Scroll reveal */
+        .reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s ease; }
+        .reveal.visible { opacity: 1; transform: none; }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .reveal { opacity: 1; transform: none; transition: none; }
         }
     </style>
 </head>
 <body>
+
     <header>
-        <div class="container">
-            <nav>
-                <div class="logo-company-container">
-                    <img src="Assets/Logo-New.png" alt="AutoSquad Logo" class="logo-img">
-                    <div class="company-name">AutoSquad Tech</div>
-                </div>
-                <ul class="nav-links">
-                    <li><a href="index.html">Home</a></li>
-                    <li><a href="#benefits" class="scroll-link">Benefits</a></li>
-                    <li><a href="#openings" class="scroll-link">Open Positions</a></li>
-                    <li><a href="#culture" class="scroll-link">Culture</a></li>
-                    <li><a href="#apply" class="scroll-link">Apply Now</a></li>
+        <div class="container nav">
+            <a href="index.html" class="logo" aria-label="AutoSquad Tech home">
+                <img src="Logo-New.png" alt="AutoSquad Logo" width="160" height="42">
+            </a>
+            <nav aria-label="Main">
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="index.html#services">Services</a></li>
+                    <li><a href="index.html#process">Process</a></li>
+                    <li><a href="index.html#about">About</a></li>
+                    <li><a href="careers.html" aria-current="page">Careers</a></li>
+                    <li><a href="index.html#contact">Contact</a></li>
+                    <li><a href="signin.html" class="nav-cta">Sign In</a></li>
                 </ul>
             </nav>
+            <button type="button" class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">&#9776;</button>
         </div>
     </header>
 
-    <section class="hero">
-        <div class="container">
-            <h1>Join Our Team at AutoSquad</h1>
-            <p>Shape the future of automotive technology with innovative minds and cutting-edge solutions</p>
-            <a href="#openings" class="apply-btn">View Open Positions</a>
-        </div>
-    </section>
+    <main>
+        <section class="hero">
+            <div class="container">
+                <span class="eyebrow">Careers at AutoSquad</span>
+                <h1>Build the future of <span class="grad">automotive technology</span> with us</h1>
+                <p>Join an embedded, firmware and IoT engineering team in Hyderabad and work on products that ship worldwide.</p>
+                <div class="hero-actions">
+                    <a href="#openings" class="btn">View open positions</a>
+                    <a href="#apply" class="btn btn-outline">Apply now</a>
+                </div>
+            </div>
+        </section>
 
-    <section id="benefits" class="section">
-        <div class="container">
-            <div class="section-title">
-                <h2>Why Work With Us</h2>
-                <p>We offer more than just a job - we offer a career with purpose and growth</p>
+        <section id="benefits">
+            <div class="container">
+                <div class="section-title reveal">
+                    <h2>Why work with us</h2>
+                    <p>More than a job: a career with purpose and growth.</p>
+                </div>
+                <div class="card-grid">
+                    <div class="card reveal">
+                        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div>
+                        <h3>Innovation first</h3>
+                        <p>Work on cutting-edge automotive and embedded systems projects that shape the future of mobility.</p>
+                    </div>
+                    <div class="card reveal">
+                        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M14 7h7v7"/></svg></div>
+                        <h3>Career growth</h3>
+                        <p>Continuous learning, mentorship programs and clear career progression paths.</p>
+                    </div>
+                    <div class="card reveal">
+                        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg></div>
+                        <h3>Flexible work</h3>
+                        <p>Hybrid work model, flexible hours and work-from-home options for a healthy work-life balance.</p>
+                    </div>
+                    <div class="card reveal">
+                        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/></svg></div>
+                        <h3>Competitive package</h3>
+                        <p>Attractive salary, performance bonuses, health insurance and stock options.</p>
+                    </div>
+                    <div class="card reveal">
+                        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+                        <h3>Global impact</h3>
+                        <p>Contribute to solutions that are deployed worldwide and make a real difference.</p>
+                    </div>
+                    <div class="card reveal">
+                        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.3-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5c2.6.2 4.4 2 5 4.5"/></svg></div>
+                        <h3>Great team</h3>
+                        <p>Collaborate with passionate, talented engineers in a supportive environment.</p>
+                    </div>
+                </div>
             </div>
-            <div class="benefits-grid">
-                <div class="benefit-card">
-                    <div class="benefit-icon">💡</div>
-                    <h3>Innovation First</h3>
-                    <p>Work on cutting-edge automotive and embedded systems projects that shape the future of mobility</p>
-                </div>
-                <div class="benefit-card">
-                    <div class="benefit-icon">📈</div>
-                    <h3>Career Growth</h3>
-                    <p>Continuous learning opportunities, mentorship programs, and clear career progression paths</p>
-                </div>
-                <div class="benefit-card">
-                    <div class="benefit-icon">🏠</div>
-                    <h3>Flexible Work</h3>
-                    <p>Hybrid work model, flexible hours, and work-from-home options to maintain work-life balance</p>
-                </div>
-                <div class="benefit-card">
-                    <div class="benefit-icon">💰</div>
-                    <h3>Competitive Package</h3>
-                    <p>Attractive salary, performance bonuses, health insurance, and stock options</p>
-                </div>
-                <div class="benefit-card">
-                    <div class="benefit-icon">🌍</div>
-                    <h3>Global Impact</h3>
-                    <p>Contribute to solutions that are deployed worldwide and make a real difference</p>
-                </div>
-                <div class="benefit-card">
-                    <div class="benefit-icon">👥</div>
-                    <h3>Great Team</h3>
-                    <p>Collaborate with passionate, talented professionals in a supportive environment</p>
-                </div>
-            </div>
-        </div>
-    </section>
+        </section>
 
-    <section id="openings" class="section">
-        <div class="container">
-            <div class="section-title">
-                <h2>Current Openings</h2>
-                <p>Find your perfect role and join our mission to revolutionize automotive technology</p>
-            </div>
-            
-            <div class="job-listings">
-                <div style="text-align: center; padding: 40px; color: #7f8c8d; margin: 0 auto;">
-                    <h3 style="color: var(--dark); margin-bottom: 15px;">No Current Openings</h3>
-                    <p>We don't have any open positions at the moment, but we're always looking for talented individuals to join our team.</p>
-                    <p>Please check back later or submit a general application below.</p>
+        <section id="openings">
+            <div class="container">
+                <div class="section-title reveal">
+                    <h2>Current openings</h2>
+                    <p>Find your role and help us move automotive technology forward.</p>
+                </div>
+                <div class="empty-state reveal">
+                    <h3>No open positions right now</h3>
+                    <p>We don't have any open roles at the moment, but we're always glad to hear from talented people.</p>
+                    <p>Check back later, or send us a general application.</p>
+                    <a href="#apply" class="btn">Send a general application</a>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <section id="culture" class="section culture-section">
-        <div class="container">
-            <div class="section-title">
-                <h2>Our Culture</h2>
-                <p>What makes AutoSquad a great place to work</p>
-            </div>
-            <div class="culture-grid">
-                <div class="culture-item">
-                    <div class="culture-icon">🚀</div>
-                    <h3>Innovation-Driven</h3>
-                    <p>We encourage experimentation and creative problem-solving</p>
+        <section id="culture">
+            <div class="container">
+                <div class="section-title reveal">
+                    <h2>Our culture</h2>
+                    <p>What makes AutoSquad a great place to work.</p>
                 </div>
-                <div class="culture-item">
-                    <div class="culture-icon">🤝</div>
-                    <h3>Collaborative</h3>
-                    <p>Teamwork makes the dream work - we succeed together</p>
-                </div>
-                <div class="culture-item">
-                    <div class="culture-icon">📚</div>
-                    <h3>Learning-Focused</h3>
-                    <p>Continuous improvement through knowledge sharing</p>
-                </div>
-                <div class="culture-item">
-                    <div class="culture-icon">⚖️</div>
-                    <h3>Inclusive</h3>
-                    <p>Diversity drives innovation - everyone's voice matters</p>
-                </div>
-                <div class="culture-item">
-                    <div class="culture-icon">🎯</div>
-                    <h3>Results-Oriented</h3>
-                    <p>We celebrate achievements and learn from challenges</p>
-                </div>
-                <div class="culture-item">
-                    <div class="culture-icon">🌱</div>
-                    <h3>Sustainable</h3>
-                    <p>Building technology for a better tomorrow</p>
+                <div class="culture-grid">
+                    <div class="culture-item reveal">
+                        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2M9 15l-3-3c1-4 4.5-8 12-9 0 0 0 7.5-9 12z"/><circle cx="15" cy="9" r="1.5"/></svg></div>
+                        <div><strong>Innovation-driven</strong><span>We encourage experimentation and creative problem-solving.</span></div>
+                    </div>
+                    <div class="culture-item reveal">
+                        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.3-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5c2.6.2 4.4 2 5 4.5"/></svg></div>
+                        <div><strong>Collaborative</strong><span>We succeed together as one team.</span></div>
+                    </div>
+                    <div class="culture-item reveal">
+                        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg></div>
+                        <div><strong>Learning-focused</strong><span>Continuous improvement through knowledge sharing.</span></div>
+                    </div>
+                    <div class="culture-item reveal">
+                        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></div>
+                        <div><strong>Inclusive</strong><span>Diversity drives innovation, and everyone's voice matters.</span></div>
+                    </div>
+                    <div class="culture-item reveal">
+                        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div>
+                        <div><strong>Results-oriented</strong><span>We celebrate achievements and learn from challenges.</span></div>
+                    </div>
+                    <div class="culture-item reveal">
+                        <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8M12 13c0-4 3-7 8-7 0 5-3 7-8 7zM12 15c0-3-2.5-5.5-7-5.5 0 3.5 2.5 5.5 7 5.5z"/></svg></div>
+                        <div><strong>Sustainable</strong><span>Building technology for a better tomorrow.</span></div>
+                    </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <section id="apply" class="section">
-        <div class="container">
-            <div class="section-title">
-                <h2>Apply Now</h2>
-                <p>Ready to join our team? Submit your application below</p>
+        <section id="apply">
+            <div class="container">
+                <div class="section-title reveal">
+                    <h2>Apply now</h2>
+                    <p>Ready to join the team? Send us your application below.</p>
+                </div>
+
+                <form class="application-form reveal" id="applicationForm">
+                    <div class="form-group">
+                        <label for="fullName">Full name *</label>
+                        <input type="text" id="fullName" name="fullName" autocomplete="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email address *</label>
+                        <input type="email" id="email" name="email" autocomplete="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone number</label>
+                        <input type="tel" id="phone" name="phone" autocomplete="tel">
+                    </div>
+                    <div class="form-group">
+                        <label for="position">Position *</label>
+                        <select id="position" name="position" required>
+                            <option value="">Select a position</option>
+                            <option value="general">General application</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="experience">Years of experience *</label>
+                        <select id="experience" name="experience" required>
+                            <option value="">Select experience level</option>
+                            <option value="0-1">0-1 years</option>
+                            <option value="2-3">2-3 years</option>
+                            <option value="4-5">4-5 years</option>
+                            <option value="5-7">5-7 years</option>
+                            <option value="7-10">7-10 years</option>
+                            <option value="10+">10+ years</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="resume">Resume / CV (PDF, DOC, DOCX)</label>
+                        <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx">
+                    </div>
+                    <div class="form-group full">
+                        <label for="portfolio">Portfolio / LinkedIn URL</label>
+                        <input type="url" id="portfolio" name="portfolio" placeholder="https://linkedin.com/in/yourprofile">
+                    </div>
+                    <div class="form-group full">
+                        <label for="coverLetter">Cover letter *</label>
+                        <textarea id="coverLetter" name="coverLetter" rows="6" required
+                            placeholder="Tell us why you're interested in joining AutoSquad and what you can bring to the team..."></textarea>
+                    </div>
+                    <button type="submit" class="btn">Submit application</button>
+                    <p id="form-status" role="status" aria-live="polite"></p>
+                </form>
             </div>
-            
-            <form class="application-form" id="applicationForm">
-                <div class="form-group">
-                    <label for="fullName">Full Name *</label>
-                    <input type="text" id="fullName" name="fullName" required>
-                </div>
-                
-                <div class="form-group">
-                    <label for="email">Email Address *</label>
-                    <input type="email" id="email" name="email" required>
-                </div>
-                
-                <div class="form-group">
-                    <label for="phone">Phone Number</label>
-                    <input type="tel" id="phone" name="phone">
-                </div>
-                
-                <div class="form-group">
-                    <label for="position">Position Applying For *</label>
-                    <select id="position" name="position" required>
-                        <option value="">Select a position</option>
-                        <option value="general">General Application</option>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label for="experience">Years of Experience *</label>
-                    <select id="experience" name="experience" required>
-                        <option value="">Select experience level</option>
-                        <option value="0-1">0-1 years</option>
-                        <option value="2-3">2-3 years</option>
-                        <option value="4-5">4-5 years</option>
-                        <option value="5-7">5-7 years</option>
-                        <option value="7-10">7-10 years</option>
-                        <option value="10+">10+ years</option>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label for="resume">Resume/CV (PDF, DOC, DOCX)</label>
-                    <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx">
-                </div>
-                
-                <div class="form-group">
-                    <label for="portfolio">Portfolio/LinkedIn URL</label>
-                    <input type="url" id="portfolio" name="portfolio" placeholder="https://linkedin.com/in/yourprofile">
-                </div>
-                
-                <div class="form-group">
-                    <label for="coverLetter">Cover Letter *</label>
-                    <textarea id="coverLetter" name="coverLetter" rows="6" required 
-                        placeholder="Tell us why you're interested in joining AutoSquad and what you can bring to our team..."></textarea>
-                </div>
-                
-                <button type="submit" class="submit-btn">Submit Application</button>
-            </form>
-        </div>
-    </section>
+        </section>
+    </main>
 
     <footer>
         <div class="container">
-            <p>&copy; 2025 AutoSquad Technology Services. All rights reserved.</p>
-            <p>Join us in shaping the future of automotive technology</p>
+            <div class="footer-top">
+                <div>
+                    <a href="index.html" class="logo">AutoSquad<span>Tech</span></a>
+                    <p>Embedded hardware, firmware and IoT engineering from Hyderabad.</p>
+                </div>
+                <ul class="footer-links">
+                    <li><a href="index.html#services">Services</a></li>
+                    <li><a href="index.html#process">Process</a></li>
+                    <li><a href="index.html#about">About</a></li>
+                    <li><a href="careers.html">Careers</a></li>
+                    <li><a href="index.html#contact">Contact</a></li>
+                </ul>
+            </div>
+            <p>&copy; <span id="year">2026</span> AutoSquad Tech. All Rights Reserved.</p>
         </div>
     </footer>
 
     <script>
-        // Form submission handling
-        document.getElementById('applicationForm').addEventListener('submit', function(e) {
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Header shadow on scroll
+        const header = document.querySelector('header');
+        const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 10);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+
+        // Mobile menu
+        const toggle = document.querySelector('.menu-toggle');
+        const links = document.getElementById('nav-links');
+        toggle.addEventListener('click', () => {
+            const open = links.classList.toggle('open');
+            toggle.setAttribute('aria-expanded', open);
+        });
+        links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+            links.classList.remove('open');
+            toggle.setAttribute('aria-expanded', 'false');
+        }));
+
+        // Scroll reveal
+        const revealEls = document.querySelectorAll('.reveal');
+        if ('IntersectionObserver' in window) {
+            const io = new IntersectionObserver(entries => {
+                entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+            }, { threshold: 0.12 });
+            revealEls.forEach(el => io.observe(el));
+        } else {
+            revealEls.forEach(el => el.classList.add('visible'));
+        }
+
+        // Application form (same behaviour as before: no backend yet, so just confirm and reset)
+        document.getElementById('applicationForm').addEventListener('submit', function (e) {
             e.preventDefault();
-            
-            // Here you would typically send the form data to your backend
-            alert('Thank you for your application! We will review it and get back to you soon.');
-            
-            // Reset form
+            document.getElementById('form-status').textContent = 'Thank you for your application! We will review it and get back to you soon.';
             this.reset();
-        });
-
-        // Smooth scrolling for navigation links and buttons with class 'scroll-link'
-        document.querySelectorAll('.scroll-link').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }
-            });
-        });
-
-        // Smooth scroll for "View Open Positions" button
-        document.querySelector('.apply-btn').addEventListener('click', function(e) {
-            e.preventDefault();
-            const target = document.querySelector('#openings');
-            if (target) {
-                target.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
-            }
         });
     </script>
 </body>
