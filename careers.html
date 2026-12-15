@@ -56,6 +56,17 @@
         .nav-links a:hover, .nav-links a[aria-current="page"] { color: #fff; }
         .nav-links .nav-cta { color: #fff; border: 1.5px solid rgba(14,165,233,.6); padding: 8px 18px; border-radius: 999px; }
         .nav-links .nav-cta:hover { background: var(--primary); border-color: var(--primary); }
+        /* Same three-part layout as the homepage (logo | links | right side), so the links don't move between pages */
+        .nav-right { display: flex; align-items: center; gap: 10px; }
+        .lang-select {
+            appearance: none; -webkit-appearance: none; cursor: pointer;
+            background: rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23CBD5E1' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 14px;
+            color: #E2E8F0; border: 1px solid rgba(255,255,255,.12); border-radius: 999px;
+            font: 600 .9rem 'Manrope', sans-serif; padding: 8px 32px 8px 14px;
+        }
+        [dir="rtl"] .lang-select { background-position: left 10px center; padding: 8px 14px 8px 32px; }
+        .lang-select option { color: #0B1220; }
+        .lang-select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
         .menu-toggle {
             display: none; width: 42px; height: 42px; border-radius: 10px; border: 1px solid rgba(255,255,255,.15);
             background: rgba(255,255,255,.06); color: #fff; font-size: 1.3rem; cursor: pointer;
@@ -212,6 +223,31 @@
             html { scroll-behavior: auto; }
             .reveal { opacity: 1; transform: none; transition: none; }
         }
+
+        /* ===== Light theme (option C) ===== */
+        /* ===== Light header (all options) ===== */
+        header { background: rgba(255,255,255,.92) !important; border-bottom: 1px solid var(--border) !important; }
+        header.scrolled { background: rgba(255,255,255,.97) !important; box-shadow: 0 8px 30px rgba(2,8,23,.08) !important; }
+        .nav-links a { color: #334155; }
+        .nav-links a:hover { color: var(--primary-dark); }
+        .nav-links .nav-cta { color: #fff; background: var(--primary); border-color: var(--primary); }
+        .nav-links .nav-cta:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+        .lang-select { color: #334155; background-color: var(--bg-soft); border-color: var(--border);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+        .menu-toggle { color: var(--text); background: var(--bg-soft); border-color: var(--border); }
+        @media (max-width: 960px) { .nav-links { background: #fff !important; border-bottom: 1px solid var(--border) !important; } .nav-links a { border-bottom-color: var(--border) !important; } }
+
+        
+        .nav-links a[aria-current="page"] { color: var(--primary-dark); }
+        .hero { color: var(--text); background: radial-gradient(700px circle at 85% 20%, rgba(14,165,233,.12), transparent 60%), linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%) !important; }
+        .hero::before { opacity: .12 !important; }
+        .hero p { color: #475569; }
+        .hero .eyebrow { color: var(--primary-dark); }
+        .grad { background-image: linear-gradient(90deg, #0369A1, #0EA5E9, #7C3AED); }
+        .btn-outline { color: var(--text); border-color: #CBD5E1; }
+        .btn-outline:hover { background: #fff; color: var(--primary-dark); border-color: var(--primary); }
+        @media (max-width: 960px) { .hero { background: #fff !important; } }
+
     </style>
 </head>
 <body>
@@ -223,15 +259,27 @@
             </a>
             <nav aria-label="Main">
                 <ul class="nav-links" id="nav-links">
-                    <li><a href="index.html#services">Services</a></li>
-                    <li><a href="index.html#process">Process</a></li>
-                    <li><a href="index.html#about">About</a></li>
-                    <li><a href="careers.html" aria-current="page">Careers</a></li>
-                    <li><a href="index.html#contact">Contact</a></li>
-                    <li><a href="signin.html" class="nav-cta">Sign In</a></li>
+                    <li><a href="index.html#services" data-i18n="navServices">Services</a></li>
+                    <li><a href="index.html#process" data-i18n="navProcess">Process</a></li>
+                    <li><a href="index.html#about" data-i18n="navAbout">About</a></li>
+                    <li><a href="careers.html" aria-current="page" data-i18n="navCareers">Careers</a></li>
+                    <li><a href="index.html#contact" data-i18n="navContact">Contact</a></li>
+                    <li><a href="signin.html" class="nav-cta" data-i18n="navSignIn">Sign In</a></li>
                 </ul>
             </nav>
-            <button type="button" class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">&#9776;</button>
+            <div class="nav-right">
+                <select class="lang-select" id="lang-select" aria-label="Language">
+                    <option value="en">English</option>
+                    <option value="es">Español</option>
+                    <option value="fr">Français</option>
+                    <option value="de">Deutsch</option>
+                    <option value="zh">中文</option>
+                    <option value="ja">日本語</option>
+                    <option value="ru">Русский</option>
+                    <option value="ar">العربية</option>
+                </select>
+                <button type="button" class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">&#9776;</button>
+            </div>
         </div>
     </header>
 
@@ -403,21 +451,41 @@
             <div class="footer-top">
                 <div>
                     <a href="index.html" class="logo">AutoSquad<span>Tech</span></a>
-                    <p>Embedded hardware, firmware and IoT engineering from Hyderabad.</p>
+                    <p data-i18n="footerTagline">Embedded hardware, firmware and IoT engineering from Hyderabad.</p>
                 </div>
                 <ul class="footer-links">
-                    <li><a href="index.html#services">Services</a></li>
-                    <li><a href="index.html#process">Process</a></li>
-                    <li><a href="index.html#about">About</a></li>
-                    <li><a href="careers.html">Careers</a></li>
-                    <li><a href="index.html#contact">Contact</a></li>
+                    <li><a href="index.html#services" data-i18n="navServices">Services</a></li>
+                    <li><a href="index.html#process" data-i18n="navProcess">Process</a></li>
+                    <li><a href="index.html#about" data-i18n="navAbout">About</a></li>
+                    <li><a href="careers.html" data-i18n="navCareers">Careers</a></li>
+                    <li><a href="index.html#contact" data-i18n="navContact">Contact</a></li>
                 </ul>
             </div>
-            <p>&copy; <span id="year">2026</span> AutoSquad Tech. All Rights Reserved.</p>
+            <p>&copy; <span id="year">2026</span> AutoSquad Tech. <span data-i18n="footerRights">All Rights Reserved.</span></p>
         </div>
     </footer>
 
     <script>
+        // Language: same selector and saved choice as the homepage (header and footer are translated)
+        const translations = {"en": {"navServices": "Services", "navProcess": "Process", "navAbout": "About", "navCareers": "Careers", "navContact": "Contact", "navSignIn": "Sign In", "footerTagline": "Embedded hardware, firmware and IoT engineering from Hyderabad.", "footerRights": "All Rights Reserved."}, "es": {"navServices": "Servicios", "navProcess": "Proceso", "navAbout": "Nosotros", "navCareers": "Empleo", "navContact": "Contacto", "navSignIn": "Iniciar sesión", "footerTagline": "Ingeniería de hardware embebido, firmware e IoT desde Hyderabad.", "footerRights": "Todos los derechos reservados."}, "fr": {"navServices": "Services", "navProcess": "Méthode", "navAbout": "À propos", "navCareers": "Carrières", "navContact": "Contact", "navSignIn": "Connexion", "footerTagline": "Ingénierie matériel embarqué, firmware et IoT depuis Hyderabad.", "footerRights": "Tous droits réservés."}, "de": {"navServices": "Leistungen", "navProcess": "Ablauf", "navAbout": "Über uns", "navCareers": "Karriere", "navContact": "Kontakt", "navSignIn": "Anmelden", "footerTagline": "Embedded-Hardware, Firmware und IoT-Engineering aus Hyderabad.", "footerRights": "Alle Rechte vorbehalten."}, "zh": {"navServices": "服务", "navProcess": "流程", "navAbout": "关于我们", "navCareers": "加入我们", "navContact": "联系我们", "navSignIn": "登录", "footerTagline": "来自海得拉巴的嵌入式硬件、固件与物联网工程。", "footerRights": "保留所有权利。"}, "ja": {"navServices": "サービス", "navProcess": "進め方", "navAbout": "会社概要", "navCareers": "採用情報", "navContact": "お問い合わせ", "navSignIn": "ログイン", "footerTagline": "ハイデラバード発の組込みハードウェア、ファームウェア、IoTエンジニアリング。", "footerRights": "無断転載を禁じます。"}, "ru": {"navServices": "Услуги", "navProcess": "Процесс", "navAbout": "О нас", "navCareers": "Карьера", "navContact": "Контакты", "navSignIn": "Войти", "footerTagline": "Встраиваемое оборудование, прошивки и IoT-инжиниринг из Хайдарабада.", "footerRights": "Все права защищены."}, "ar": {"navServices": "الخدمات", "navProcess": "آلية العمل", "navAbout": "من نحن", "navCareers": "الوظائف", "navContact": "تواصل معنا", "navSignIn": "تسجيل الدخول", "footerTagline": "هندسة العتاد المدمج والبرامج الثابتة وإنترنت الأشياء من حيدر آباد.", "footerRights": "جميع الحقوق محفوظة."}};
+        const RTL = ['ar'];
+        const langSelect = document.getElementById('lang-select');
+        function applyLang(lang) {
+            if (!translations[lang]) lang = 'en';
+            document.documentElement.lang = lang;
+            document.documentElement.dir = RTL.includes(lang) ? 'rtl' : 'ltr';
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const text = translations[lang][el.dataset.i18n];
+                if (text) el.textContent = text;
+            });
+            langSelect.value = lang;
+            try { localStorage.setItem('lang', lang); } catch (e) {}
+        }
+        langSelect.addEventListener('change', () => applyLang(langSelect.value));
+        let savedLang = null;
+        try { savedLang = localStorage.getItem('lang'); } catch (e) {}
+        if (savedLang && savedLang !== 'en') applyLang(savedLang);
+
         document.getElementById('year').textContent = new Date().getFullYear();
 
         // Header shadow on scroll
