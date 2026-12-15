@@ -199,6 +199,10 @@
         .service:hover { box-shadow: 0 14px 34px rgba(20,28,32,.10); transform: translateY(-3px); }
         .service-img img { transition: transform .5s; }
         .service:hover .service-img img { transform: scale(1.05); }
+        .service { scroll-margin-top: 88px; }
+        .service-body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
+        .service .more { margin-top: auto; padding-top: 1.1rem; }
+        .svc-num { display: block; font-size: .8rem; font-weight: 700; letter-spacing: .12em; color: var(--accent); margin-bottom: .4rem; }
         .cta-band { position: relative; color: #fff; padding: 110px 0; overflow: hidden; background: var(--slate); }
         .cta-band img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
         .cta-band::after { content: ""; position: absolute; inset: 0; background: rgba(20,28,32,.72); }
@@ -322,26 +326,19 @@
                 <div class="section-head">
                     <span class="label" data-i18n="navWhat">What we do</span>
                     <h2 data-i18n="servicesTitle">Our Services</h2>
-                    <p data-i18n="servicesDesc">Hands-on embedded engineering for automotive, industrial and connected-device teams</p>
+                    <p data-i18n="servicesDesc">Three ways we support automotive and embedded engineering teams</p>
                 </div>
                 <div class="services-grid">
-                    <article class="service">
-                        <div class="service-img"><img src="Embedded.PNG" alt="Embedded circuit board development" loading="lazy"></div>
+                    <article class="service" id="svc-embedded">
+                        <div class="service-img"><img src="Embedded.PNG" alt="Embedded software and system development" loading="lazy"></div>
                         <div class="service-body">
-                            <h3 data-i18n="service1Title">Embedded System Development</h3>
-                            <p data-i18n="s1Short">From idea to working hardware: architecture, schematic and board design, microcontroller selection and firmware.</p>
+                            <span class="svc-num">01</span>
+                            <h3 data-i18n="svc1T">Embedded Software &amp; System Support</h3>
+                            <p data-i18n="svc1D">Embedded software and system support from idea to production: architecture, microcontroller firmware, real-time tuning, lower power and memory use, and clean hardware-software integration.</p>
                             <a href="#contact" class="more" data-i18n="learnMore">Learn more</a>
                         </div>
                     </article>
-                    <article class="service">
-                        <div class="service-img"><img src="futurism-perspective-digital.jpg" alt="Firmware optimization and system integration" loading="lazy"></div>
-                        <div class="service-body">
-                            <h3 data-i18n="service2Title">Firmware Optimization &amp; Integration</h3>
-                            <p data-i18n="s2Short">Faster, leaner and more dependable products: real-time tuning, lower power and memory use, and clean integration.</p>
-                            <a href="#contact" class="more" data-i18n="learnMore">Learn more</a>
-                        </div>
-                    </article>
-                    <article class="service">
+                    <article class="service" id="svc-genai">
                         <div class="service-img service-art" aria-hidden="true">
                             <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
                                 <defs><linearGradient id="gaiBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#18252C"/><stop offset="1" stop-color="#0B3A5E"/></linearGradient></defs>
@@ -360,8 +357,18 @@
                             </svg>
                         </div>
                         <div class="service-body">
+                            <span class="svc-num">02</span>
                             <h3 data-i18n="s3Title">GenAI for Automotive SPICE</h3>
                             <p data-i18n="s3Desc">Generative AI that speeds up Automotive SPICE work: requirements analysis, traceability, test case generation and work product reviews, with engineers checking every output.</p>
+                            <a href="#contact" class="more" data-i18n="learnMore">Learn more</a>
+                        </div>
+                    </article>
+                    <article class="service" id="svc-resources">
+                        <div class="service-img"><img src="futurism-perspective-digital.jpg" alt="Engineers working on customer projects" loading="lazy"></div>
+                        <div class="service-body">
+                            <span class="svc-num">03</span>
+                            <h3 data-i18n="svc3T">Direct Resources for Your Projects</h3>
+                            <p data-i18n="svc3D">Experienced embedded, firmware and test engineers who join your project team directly, work within your tools and processes, and scale up or down as your programs need.</p>
                             <a href="#contact" class="more" data-i18n="learnMore">Learn more</a>
                         </div>
                     </article>
@@ -390,7 +397,7 @@
                     <div class="about-img"><img src="About.png" alt="AutoSquad team" loading="lazy"></div>
                 </div>
                 <div class="tiles">
-                    <a href="#services" class="tile"><strong data-i18n="navWhat">What we do</strong><span data-i18n="tileWhatD">Embedded, firmware and GenAI engineering services</span></a>
+                    <a href="#services" class="tile"><strong data-i18n="navWhat">What we do</strong><span data-i18n="tileWhatD">Embedded support, GenAI for Automotive SPICE and engineering resources</span></a>
                     <a href="careers.html" class="tile"><strong data-i18n="navCareers">Careers</strong><span data-i18n="tileCareersD">Join our engineering team in Hyderabad</span></a>
                     <a href="#contact" class="tile"><strong data-i18n="tileLocT">Locations</strong><span data-i18n="tileLocD">Our offices in Secunderabad and Hyderabad</span></a>
                 </div>
@@ -448,7 +455,7 @@
                     <p data-i18n="footerTagline">Embedded hardware, firmware and IoT engineering from Hyderabad.</p>
                 </div>
                 <div><h4 data-i18n="navWho">Who we are</h4><ul><li><a href="#who" data-i18n="footAbout">About us</a></li><li><a href="careers.html" data-i18n="navCareers">Careers</a></li><li><a href="#contact" data-i18n="tileLocT">Locations</a></li></ul></div>
-                <div><h4 data-i18n="navWhat">What we do</h4><ul><li><a href="#services" data-i18n="footEmb">Embedded systems</a></li><li><a href="#services" data-i18n="footFw">Firmware</a></li><li><a href="#services" data-i18n="s3Title">GenAI for Automotive SPICE</a></li></ul></div>
+                <div><h4 data-i18n="navWhat">What we do</h4><ul><li><a href="#svc-embedded" data-i18n="svc1T">Embedded Software &amp; System Support</a></li><li><a href="#svc-genai" data-i18n="s3Title">GenAI for Automotive SPICE</a></li><li><a href="#svc-resources" data-i18n="svc3T">Direct Resources for Your Projects</a></li></ul></div>
                 <div><h4 data-i18n="navContact">Contact</h4><ul><li><a href="mailto:info@autosquadtech.com">info@autosquadtech.com</a></li><li><a href="#contact" data-i18n="footMsg">Send a message</a></li><li><a href="signin.html" data-i18n="footSignIn">Employee sign in</a></li></ul></div>
             </div>
             <div class="footer-bottom"><small>&copy; <span id="year">2026</span> AutoSquad Tech. <span data-i18n="footerRights">All Rights Reserved.</span></small></div>
@@ -471,7 +478,7 @@
   "heroCta": "Talk to an Engineer",
   "heroBtn": "Explore Our Services",
   "servicesTitle": "Our Services",
-  "servicesDesc": "Hands-on embedded engineering for automotive, industrial and connected-device teams",
+  "servicesDesc": "Three ways we support automotive and embedded engineering teams",
   "service1Title": "Embedded System Development",
   "service1Desc": "We take your product from idea to working hardware: architecture, schematic and board design, microcontroller selection, and firmware written for your exact use case. You get one team accountable for the whole system.",
   "service2Title": "Firmware Optimization & Integration",
@@ -545,7 +552,7 @@
   "ctaDesc": "Tell us what you're building. We usually reply within one working day.",
   "ctaBtn": "Request a consultation",
   "aboutTier1": "Since 2023 we have been working with automotive Tier 1 suppliers, delivering embedded and firmware engineering for their vehicle programs. Our engineers work across the full stack of embedded development, and our work runs in everything from vehicles to wearables.",
-  "tileWhatD": "Embedded, firmware and GenAI engineering services",
+  "tileWhatD": "Embedded support, GenAI for Automotive SPICE and engineering resources",
   "tileCareersD": "Join our engineering team in Hyderabad",
   "tileLocT": "Locations",
   "tileLocD": "Our offices in Secunderabad and Hyderabad",
@@ -554,7 +561,11 @@
   "footEmb": "Embedded systems",
   "footFw": "Firmware",
   "footMsg": "Send a message",
-  "footSignIn": "Employee sign in"
+  "footSignIn": "Employee sign in",
+  "svc1T": "Embedded Software & System Support",
+  "svc1D": "Embedded software and system support from idea to production: architecture, microcontroller firmware, real-time tuning, lower power and memory use, and clean hardware-software integration.",
+  "svc3T": "Direct Resources for Your Projects",
+  "svc3D": "Experienced embedded, firmware and test engineers who join your project team directly, work within your tools and processes, and scale up or down as your programs need."
  },
  "es": {
   "navServices": "Servicios",
@@ -570,7 +581,7 @@
   "heroCta": "Habla con un ingeniero",
   "heroBtn": "Explora nuestros servicios",
   "servicesTitle": "Nuestros servicios",
-  "servicesDesc": "Ingeniería embebida práctica para equipos automotrices, industriales y de dispositivos conectados",
+  "servicesDesc": "Tres formas en que apoyamos a los equipos de ingeniería automotriz y embebida",
   "service1Title": "Desarrollo de sistemas embebidos",
   "service1Desc": "Llevamos tu producto de la idea al hardware funcional: arquitectura, esquemáticos y diseño de placas, selección de microcontroladores y firmware escrito para tu caso de uso exacto. Un solo equipo responsable de todo el sistema.",
   "service2Title": "Optimización e integración de firmware",
@@ -644,7 +655,7 @@
   "ctaDesc": "Cuéntanos qué estás construyendo. Normalmente respondemos en un día laborable.",
   "ctaBtn": "Solicitar una consulta",
   "aboutTier1": "Desde 2023 trabajamos con proveedores automotrices Tier 1, aportando ingeniería embebida y de firmware a sus programas de vehículos. Nuestros ingenieros cubren todo el desarrollo embebido, y nuestro trabajo funciona en todo, desde vehículos hasta wearables.",
-  "tileWhatD": "Servicios de ingeniería embebida, firmware e IA generativa",
+  "tileWhatD": "Soporte embebido, IA generativa para Automotive SPICE y recursos de ingeniería",
   "tileCareersD": "Únete a nuestro equipo de ingeniería en Hyderabad",
   "tileLocT": "Ubicaciones",
   "tileLocD": "Nuestras oficinas en Secunderabad y Hyderabad",
@@ -653,7 +664,11 @@
   "footEmb": "Sistemas embebidos",
   "footFw": "Firmware",
   "footMsg": "Enviar un mensaje",
-  "footSignIn": "Acceso de empleados"
+  "footSignIn": "Acceso de empleados",
+  "svc1T": "Software embebido y soporte de sistemas",
+  "svc1D": "Software embebido y soporte de sistemas desde la idea hasta la producción: arquitectura, firmware para microcontroladores, ajuste en tiempo real, menor consumo de energía y memoria, e integración limpia de hardware y software.",
+  "svc3T": "Recursos directos para tus proyectos",
+  "svc3D": "Ingenieros con experiencia en sistemas embebidos, firmware y pruebas que se integran directamente en tu equipo de proyecto, trabajan con tus herramientas y procesos, y se ajustan a lo que necesiten tus programas."
  },
  "fr": {
   "navServices": "Services",
@@ -669,7 +684,7 @@
   "heroCta": "Parler à un ingénieur",
   "heroBtn": "Découvrir nos services",
   "servicesTitle": "Nos services",
-  "servicesDesc": "Une ingénierie embarquée concrète pour les équipes automobiles, industrielles et objets connectés",
+  "servicesDesc": "Trois façons d’accompagner les équipes d’ingénierie automobile et embarquée",
   "service1Title": "Développement de systèmes embarqués",
   "service1Desc": "Nous menons votre produit de l’idée au matériel fonctionnel : architecture, schémas et conception de cartes, choix du microcontrôleur et firmware adapté à votre cas d’usage. Une seule équipe responsable de tout le système.",
   "service2Title": "Optimisation et intégration de firmware",
@@ -743,7 +758,7 @@
   "ctaDesc": "Parlez-nous de votre projet. Nous répondons généralement sous un jour ouvré.",
   "ctaBtn": "Demander une consultation",
   "aboutTier1": "Depuis 2023, nous travaillons avec des équipementiers automobiles de rang 1, en fournissant l'ingénierie embarquée et firmware de leurs programmes véhicules. Nos ingénieurs couvrent toute la chaîne du développement embarqué, et nos réalisations équipent aussi bien des véhicules que des objets portables.",
-  "tileWhatD": "Services d'ingénierie embarquée, firmware et IA générative",
+  "tileWhatD": "Support embarqué, IA générative pour Automotive SPICE et ressources d’ingénierie",
   "tileCareersD": "Rejoignez notre équipe d'ingénieurs à Hyderabad",
   "tileLocT": "Nos sites",
   "tileLocD": "Nos bureaux à Secunderabad et Hyderabad",
@@ -752,7 +767,11 @@
   "footEmb": "Systèmes embarqués",
   "footFw": "Firmware",
   "footMsg": "Envoyer un message",
-  "footSignIn": "Espace collaborateurs"
+  "footSignIn": "Espace collaborateurs",
+  "svc1T": "Logiciel embarqué et support système",
+  "svc1D": "Logiciel embarqué et support système de l’idée à la production : architecture, firmware pour microcontrôleurs, réglage temps réel, réduction de la consommation et de la mémoire, et intégration propre du matériel et du logiciel.",
+  "svc3T": "Ressources directes pour vos projets",
+  "svc3D": "Des ingénieurs expérimentés en embarqué, firmware et test qui rejoignent directement votre équipe projet, travaillent avec vos outils et processus, et s’ajustent aux besoins de vos programmes."
  },
  "de": {
   "navServices": "Leistungen",
@@ -768,7 +787,7 @@
   "heroCta": "Mit einem Ingenieur sprechen",
   "heroBtn": "Unsere Leistungen entdecken",
   "servicesTitle": "Unsere Leistungen",
-  "servicesDesc": "Praxisnahes Embedded Engineering für Automotive-, Industrie- und IoT-Teams",
+  "servicesDesc": "Drei Wege, wie wir Automotive- und Embedded-Engineering-Teams unterstützen",
   "service1Title": "Entwicklung eingebetteter Systeme",
   "service1Desc": "Wir bringen Ihr Produkt von der Idee zur funktionierenden Hardware: Architektur, Schaltplan- und Platinendesign, Auswahl des Mikrocontrollers und Firmware für Ihren konkreten Anwendungsfall. Ein Team, das für das gesamte System verantwortlich ist.",
   "service2Title": "Firmware-Optimierung und Integration",
@@ -842,7 +861,7 @@
   "ctaDesc": "Erzählen Sie uns, was Sie entwickeln. Wir antworten in der Regel innerhalb eines Werktags.",
   "ctaBtn": "Beratung anfragen",
   "aboutTier1": "Seit 2023 arbeiten wir mit Tier-1-Automobilzulieferern zusammen und liefern Embedded- und Firmware-Engineering für ihre Fahrzeugprogramme. Unsere Ingenieure decken die gesamte Embedded-Entwicklung ab, und unsere Arbeit steckt in Fahrzeugen ebenso wie in Wearables.",
-  "tileWhatD": "Embedded-, Firmware- und GenAI-Engineering",
+  "tileWhatD": "Embedded-Support, GenAI für Automotive SPICE und Engineering-Ressourcen",
   "tileCareersD": "Werden Sie Teil unseres Engineering-Teams in Hyderabad",
   "tileLocT": "Standorte",
   "tileLocD": "Unsere Büros in Secunderabad und Hyderabad",
@@ -851,7 +870,11 @@
   "footEmb": "Embedded-Systeme",
   "footFw": "Firmware",
   "footMsg": "Nachricht senden",
-  "footSignIn": "Mitarbeiter-Login"
+  "footSignIn": "Mitarbeiter-Login",
+  "svc1T": "Embedded-Software und Systemsupport",
+  "svc1D": "Embedded-Software und Systemsupport von der Idee bis zur Serie: Architektur, Mikrocontroller-Firmware, Echtzeitoptimierung, geringerer Strom- und Speicherbedarf sowie saubere Hardware-Software-Integration.",
+  "svc3T": "Direkte Ressourcen für Ihre Projekte",
+  "svc3D": "Erfahrene Embedded-, Firmware- und Testingenieure, die direkt in Ihr Projektteam einsteigen, mit Ihren Tools und Prozessen arbeiten und sich flexibel nach dem Bedarf Ihrer Programme skalieren lassen."
  },
  "zh": {
   "navServices": "服务",
@@ -867,7 +890,7 @@
   "heroCta": "与工程师交流",
   "heroBtn": "了解我们的服务",
   "servicesTitle": "我们的服务",
-  "servicesDesc": "为汽车、工业和互联设备团队提供务实的嵌入式工程服务",
+  "servicesDesc": "我们以三种方式支持汽车与嵌入式工程团队",
   "service1Title": "嵌入式系统开发",
   "service1Desc": "我们将您的产品从想法变为可用的硬件：架构设计、原理图与电路板设计、微控制器选型，以及为您的具体场景编写的固件。由一个团队对整个系统负责。",
   "service2Title": "固件优化与集成",
@@ -941,7 +964,7 @@
   "ctaDesc": "告诉我们您正在开发什么。我们通常会在一个工作日内回复。",
   "ctaBtn": "申请咨询",
   "aboutTier1": "自 2023 年起，我们与汽车一级供应商合作，为其整车项目提供嵌入式和固件工程服务。我们的工程师覆盖嵌入式开发的全栈，我们的成果运行在从汽车到可穿戴设备的各类产品中。",
-  "tileWhatD": "嵌入式、固件与生成式 AI 工程服务",
+  "tileWhatD": "嵌入式支持、面向 Automotive SPICE 的生成式 AI 以及工程人员",
   "tileCareersD": "加入我们在海得拉巴的工程团队",
   "tileLocT": "办公地点",
   "tileLocD": "我们位于塞康德拉巴德和海得拉巴的办公室",
@@ -950,7 +973,11 @@
   "footEmb": "嵌入式系统",
   "footFw": "固件",
   "footMsg": "发送消息",
-  "footSignIn": "员工登录"
+  "footSignIn": "员工登录",
+  "svc1T": "嵌入式软件与系统支持",
+  "svc1D": "从构想到量产的嵌入式软件与系统支持：架构设计、微控制器固件、实时性能调优、降低功耗与内存占用，以及软硬件的顺畅集成。",
+  "svc3T": "为您的项目直接提供工程人员",
+  "svc3D": "经验丰富的嵌入式、固件和测试工程师直接加入您的项目团队，使用您的工具和流程开展工作，并可根据项目需要灵活增减。"
  },
  "ja": {
   "navServices": "サービス",
@@ -966,7 +993,7 @@
   "heroCta": "エンジニアに相談する",
   "heroBtn": "サービスを見る",
   "servicesTitle": "サービス",
-  "servicesDesc": "車載・産業・コネクテッドデバイスのチームのための実践的な組込みエンジニアリング",
+  "servicesDesc": "車載・組込みエンジニアリングチームを支える3つのサービス",
   "service1Title": "組込みシステム開発",
   "service1Desc": "アイデアを動くハードウェアへ。アーキテクチャ、回路図・基板設計、マイコン選定、用途に合わせたファームウェアまで対応します。システム全体を一つのチームが責任を持って担当します。",
   "service2Title": "ファームウェア最適化・統合",
@@ -1040,7 +1067,7 @@
   "ctaDesc": "開発中の内容をお聞かせください。通常1営業日以内にご返信します。",
   "ctaBtn": "相談を申し込む",
   "aboutTier1": "2023年より自動車Tier 1サプライヤーと協業し、車両プログラム向けの組込み・ファームウェア開発を提供しています。当社のエンジニアは組込み開発の全領域を担い、その成果は車両からウェアラブルまで幅広く使われています。",
-  "tileWhatD": "組込み・ファームウェア・生成AIのエンジニアリングサービス",
+  "tileWhatD": "組込みサポート、Automotive SPICE向け生成AI、エンジニアリソース",
   "tileCareersD": "ハイデラバードのエンジニアリングチームに参加しませんか",
   "tileLocT": "拠点",
   "tileLocD": "セカンデラバードとハイデラバードのオフィス",
@@ -1049,7 +1076,11 @@
   "footEmb": "組込みシステム",
   "footFw": "ファームウェア",
   "footMsg": "メッセージを送る",
-  "footSignIn": "社員ログイン"
+  "footSignIn": "社員ログイン",
+  "svc1T": "組込みソフトウェア・システムサポート",
+  "svc1D": "アイデアから量産まで、組込みソフトウェアとシステムをサポート。アーキテクチャ、マイコンファームウェア、リアルタイム調整、消費電力とメモリの削減、ハードとソフトのスムーズな統合に対応します。",
+  "svc3T": "プロジェクトへの直接リソース提供",
+  "svc3D": "経験豊富な組込み・ファームウェア・テストエンジニアがプロジェクトチームに直接参加。お客様のツールとプロセスに沿って作業し、プログラムの状況に応じて人数を柔軟に調整できます。"
  },
  "ru": {
   "navServices": "Услуги",
@@ -1065,7 +1096,7 @@
   "heroCta": "Поговорить с инженером",
   "heroBtn": "Наши услуги",
   "servicesTitle": "Наши услуги",
-  "servicesDesc": "Практическая разработка встраиваемых систем для автомобильных, промышленных и IoT-команд",
+  "servicesDesc": "Три способа, которыми мы поддерживаем команды автомобильной и встраиваемой разработки",
   "service1Title": "Разработка встраиваемых систем",
   "service1Desc": "Доводим продукт от идеи до работающего оборудования: архитектура, схемотехника и проектирование плат, выбор микроконтроллера и прошивка под вашу задачу. Одна команда отвечает за всю систему.",
   "service2Title": "Оптимизация и интеграция прошивок",
@@ -1139,7 +1170,7 @@
   "ctaDesc": "Расскажите, что вы разрабатываете. Обычно мы отвечаем в течение одного рабочего дня.",
   "ctaBtn": "Запросить консультацию",
   "aboutTier1": "С 2023 года мы работаем с автомобильными поставщиками уровня Tier 1, выполняя встраиваемую разработку и создание прошивок для их автомобильных программ. Наши инженеры охватывают весь стек встраиваемой разработки, а наши решения работают и в автомобилях, и в носимых устройствах.",
-  "tileWhatD": "Встраиваемые системы, прошивки и генеративный ИИ",
+  "tileWhatD": "Встраиваемые системы, GenAI для Automotive SPICE и инженерные ресурсы",
   "tileCareersD": "Присоединяйтесь к нашей инженерной команде в Хайдарабаде",
   "tileLocT": "Офисы",
   "tileLocD": "Наши офисы в Секундерабаде и Хайдарабаде",
@@ -1148,7 +1179,11 @@
   "footEmb": "Встраиваемые системы",
   "footFw": "Прошивки",
   "footMsg": "Написать нам",
-  "footSignIn": "Вход для сотрудников"
+  "footSignIn": "Вход для сотрудников",
+  "svc1T": "Встраиваемое ПО и системная поддержка",
+  "svc1D": "Встраиваемое ПО и системная поддержка от идеи до серийного производства: архитектура, прошивки для микроконтроллеров, настройка реального времени, снижение энергопотребления и расхода памяти, аккуратная интеграция железа и софта.",
+  "svc3T": "Инженерные ресурсы для ваших проектов",
+  "svc3D": "Опытные инженеры по встраиваемым системам, прошивкам и тестированию напрямую подключаются к вашей проектной команде, работают с вашими инструментами и процессами, а их число меняется под потребности программы."
  },
  "ar": {
   "navServices": "الخدمات",
@@ -1164,7 +1199,7 @@
   "heroCta": "تحدث إلى مهندس",
   "heroBtn": "استكشف خدماتنا",
   "servicesTitle": "خدماتنا",
-  "servicesDesc": "هندسة أنظمة مدمجة عملية لفرق السيارات والصناعة والأجهزة المتصلة",
+  "servicesDesc": "ثلاث طرق ندعم بها فرق هندسة السيارات والأنظمة المدمجة",
   "service1Title": "تطوير الأنظمة المدمجة",
   "service1Desc": "ننقل منتجك من الفكرة إلى عتاد يعمل: البنية، والمخططات وتصميم اللوحات، واختيار المتحكم الدقيق، وبرامج ثابتة مكتوبة لحالتك تحديدًا. فريق واحد مسؤول عن النظام بأكمله.",
   "service2Title": "تحسين البرامج الثابتة وتكاملها",
@@ -1238,7 +1273,7 @@
   "ctaDesc": "أخبرنا بما تعمل عليه. نرد عادةً خلال يوم عمل واحد.",
   "ctaBtn": "اطلب استشارة",
   "aboutTier1": "منذ عام 2023 نعمل مع موردي السيارات من الفئة الأولى، ونقدم هندسة الأنظمة المدمجة والبرامج الثابتة لبرامج مركباتهم. يغطي مهندسونا كامل مراحل التطوير المدمج، وتعمل حلولنا في كل شيء من المركبات إلى الأجهزة القابلة للارتداء.",
-  "tileWhatD": "خدمات هندسة الأنظمة المدمجة والبرامج الثابتة والذكاء الاصطناعي التوليدي",
+  "tileWhatD": "دعم الأنظمة المدمجة، والذكاء الاصطناعي التوليدي لـ Automotive SPICE، والموارد الهندسية",
   "tileCareersD": "انضم إلى فريقنا الهندسي في حيدر آباد",
   "tileLocT": "مواقعنا",
   "tileLocD": "مكاتبنا في سكندر آباد وحيدر آباد",
@@ -1247,7 +1282,11 @@
   "footEmb": "الأنظمة المدمجة",
   "footFw": "البرامج الثابتة",
   "footMsg": "أرسل رسالة",
-  "footSignIn": "دخول الموظفين"
+  "footSignIn": "دخول الموظفين",
+  "svc1T": "البرمجيات المدمجة ودعم الأنظمة",
+  "svc1D": "برمجيات مدمجة ودعم للأنظمة من الفكرة إلى الإنتاج: البنية، والبرامج الثابتة للمتحكمات الدقيقة، وضبط الأداء في الوقت الفعلي، وخفض استهلاك الطاقة والذاكرة، وتكامل سلس بين العتاد والبرمجيات.",
+  "svc3T": "موارد مباشرة لمشاريعك",
+  "svc3D": "مهندسون ذوو خبرة في الأنظمة المدمجة والبرامج الثابتة والاختبار ينضمون مباشرةً إلى فريق مشروعك، ويعملون وفق أدواتك وعملياتك، ويمكن زيادة عددهم أو تقليله حسب احتياجات برامجك."
  }
 };
         const RTL = ['ar'];
