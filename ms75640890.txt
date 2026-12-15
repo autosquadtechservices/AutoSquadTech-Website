@@ -1,0 +1,5 @@
+﻿{
+  "Description": "Domain ownership verification file for Microsoft 365 - place in the website root",
+  "Domain": "autosquadtech.com",
+  "Id": "59e60d21-b4d0-4af5-b4e7-aa14408d0cd2"
+}
