@@ -202,9 +202,13 @@
                 if (email === user.email && password === user.password) {
                     this.showMessage('success', 'Login successful! Redirecting...');
                     // Simulate redirect
+                    try {
+                        sessionStorage.setItem('asq_user', email);
+                        sessionStorage.setItem('asq_login_at', String(Date.now()));   // records login time
+                    } catch (err) {}
                     setTimeout(() => {
-                        window.location.href = user.dashboard;
-                    }, 2000);
+                        window.location.href = 'working-hours.html';
+                    }, 1000);
                 } else {
                     this.showMessage('error', 'Invalid email or password');
                 }

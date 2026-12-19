@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Working Hours - AutoSquad</title>
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#fff; --ink:#1b2333; --muted:#667085; --line:#e4e7ec;
+    --brand:#0b3d91; --brand-2:#1565d8; --ok:#12805c; --warn:#b54708; --danger:#c0362c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .bar{max-width:1150px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:12px 20px}
+  .bar img{height:40px}
+  .user{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--muted)}
+  .user b{color:var(--ink)}
+  main{max-width:1150px;margin:auto;padding:24px 20px 60px}
+  h1{font-size:26px;margin:0 0 4px}
+  h3{margin:0 0 14px;font-size:16px}
+  .sub{color:var(--muted);margin:0 0 22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .top{display:grid;grid-template-columns:1fr 1.3fr;gap:16px;margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+  .stat .label{font-size:13px;color:var(--muted)}
+  .stat .val{font-size:24px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+  .progress{height:8px;background:var(--line);border-radius:6px;margin-top:10px;overflow:hidden}
+  .progress span{display:block;height:100%;background:var(--brand-2);width:0}
+  /* profile */
+  .prof{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+  .avatar{width:56px;height:56px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:700;flex:none}
+  .prof .name{font-size:18px;font-weight:700}
+  .prof .role{color:var(--muted);font-size:14px}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;font-size:14px}
+  dt{color:var(--muted)} dd{margin:0;font-weight:500;word-break:break-word}
+  /* today */
+  .today-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+  .box{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px}
+  .box .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .box .v{font-size:22px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+  .timer{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px}
+  .status{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;background:#eef2f6;color:var(--muted)}
+  .status.on{background:#e7f6ef;color:var(--ok)}
+  .status.brk{background:#fff4e5;color:var(--warn)}
+  .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:12px}
+  .tag.ok{background:#e7f6ef;color:var(--ok)} .tag.late{background:#fff4e5;color:var(--warn)} .tag.short{background:#fdecea;color:var(--danger)}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+  button,.btn{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:8px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-block}
+  .primary{background:var(--brand);color:#fff}.primary:hover{background:var(--brand-2)}
+  .ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}.ghost:hover{background:#f7f8fa}
+  .danger{background:var(--danger);color:#fff}
+  .small{padding:6px 12px;font-size:13px}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+  input,select{width:100%;font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .form .full{grid-column:1/-1}
+  .hidden{display:none!important}
+  .tablehead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .weeknav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .weeknav span{font-weight:600;min-width:200px;text-align:center}
+  .tablewrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tfoot td{background:#f8fafc;font-weight:700}
+  .x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px;padding:2px 6px}
+  .x:hover{color:var(--danger)}
+  .empty{color:var(--muted);text-align:center;padding:24px}
+  .bottom{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+  .taskform{display:grid;grid-template-columns:150px 1fr 110px 140px auto;gap:10px;align-items:end;margin-bottom:14px}
+  .tasklist{list-style:none;margin:0;padding:0}
+  .tasklist li{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:14px}
+  .tasklist .t{flex:1;word-break:break-word}
+  .tasklist .d{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tag.prog{background:#eef4ff;color:var(--brand-2)}
+  .tasks-cell{white-space:normal;max-width:260px;font-size:13px;color:var(--muted)}
+  @media (max-width:900px){.taskform{grid-template-columns:1fr 1fr}.taskform .wide{grid-column:1/-1}}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
+  @media (max-width:900px){.top,.bottom{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.today-row{grid-template-columns:1fr 1fr 1fr}}
+  @media (max-width:520px){.today-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a href="https://www.autosquadtech.com/index.html"><img src="https://www.autosquadtech.com/Logo-New.png" alt="AutoSquad Technology Services"></a>
+    <div class="user">
+      <span>Signed in as <b id="who">Employee</b></span>
+      <button class="danger small" id="btnLogout">Logout</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <h1 id="hello">Welcome</h1>
+  <p class="sub" id="today"></p>
+
+  <div class="top">
+    <!-- MY DETAILS -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3>My details</h3>
+        <button class="ghost small" id="btnEdit">Edit</button>
+      </div>
+      <div id="profView">
+        <div class="prof">
+          <div class="avatar" id="pAvatar">E</div>
+          <div><div class="name" id="pName">Your name</div><div class="role" id="pRole">Designation · Department</div></div>
+        </div>
+        <dl>
+          <dt>Email</dt><dd id="pEmail">—</dd>
+          <dt>Phone</dt><dd id="pPhone">—</dd>
+          <dt>Shift timing</dt><dd id="pShift">—</dd>
+          <dt>Daily hours</dt><dd id="pDaily">—</dd>
+          <dt>Weekly target</dt><dd id="pWeekly">—</dd>
+        </dl>
+      </div>
+      <div id="profEdit" class="form hidden">
+        <div class="full"><label for="fName">Full name</label><input id="fName"></div>
+        <div class="full"><label for="fPhone">Phone</label><input id="fPhone"></div>
+        <div><label for="fDesig">Designation</label><input id="fDesig" placeholder="Embedded Engineer"></div>
+        <div><label for="fDept">Department</label><input id="fDept" placeholder="Firmware"></div>
+        <div class="full"><label for="fEmail">Email</label><input id="fEmail" type="email"></div>
+        <div><label for="fShiftS">Shift start</label><input id="fShiftS" type="time"></div>
+        <div><label for="fShiftE">Shift end</label><input id="fShiftE" type="time"></div>
+        <div><label for="fDaily">Daily hours</label><input id="fDaily" type="number" min="1" max="24" step="0.5"></div>
+        <div><label for="fWeekly">Weekly target (hours)</label><input id="fWeekly" type="number" min="1" max="120" step="0.5"></div>
+        <div class="full btns"><button class="primary" id="btnSave">Save details</button><button class="ghost" id="btnCancel">Cancel</button></div>
+      </div>
+    </div>
+
+    <!-- TODAY -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3>Today</h3><span class="status" id="status">Logged out</span>
+      </div>
+      <div class="timer" id="timer">00:00:00</div>
+      <div style="color:var(--muted);font-size:14px">Hours worked in this session</div>
+      <div class="today-row">
+        <div class="box"><div class="label">Login time</div><div class="v" id="tIn">—</div></div>
+        <div class="box"><div class="label">Logout time</div><div class="v" id="tOut">—</div></div>
+        <div class="box"><div class="label">Total today</div><div class="v" id="tTotal">0h 00m</div></div>
+      </div>
+      <div style="font-size:13px;color:var(--muted);display:flex;justify-content:space-between"><span id="shiftNote">Shift progress</span><span id="shiftPct">0%</span></div>
+      <div class="progress" style="margin-bottom:16px"><span id="pShiftBar"></span></div>
+      <div class="btns">
+        <button class="primary" id="btnIn">Login (start work)</button>
+        <button class="ghost" id="btnBreak" disabled>Start break</button>
+        <button class="danger" id="btnOut" disabled>Logout (end work)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card stat"><div class="label">Total hours this week</div><div class="val" id="sWeek">0h 00m</div><div class="progress"><span id="pWeek"></span></div></div>
+    <div class="card stat"><div class="label">Total hours this month</div><div class="val" id="sMonth">0h 00m</div></div>
+    <div class="card stat"><div class="label">Days present this month</div><div class="val" id="sDays">0</div></div>
+    <div class="card stat"><div class="label">Overtime this week</div><div class="val" id="sOT">0h 00m</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="tablehead">
+      <h3 style="margin:0">Daily tasks done</h3>
+      <span style="color:var(--muted);font-size:14px" id="taskSummary"></span>
+    </div>
+    <div class="taskform">
+      <div><label for="kDate">Date</label><input type="date" id="kDate"></div>
+      <div class="wide"><label for="kText">What did you work on?</label><input id="kText" placeholder="e.g. Fixed CAN bus timeout in BMS firmware"></div>
+      <div><label for="kTime">Time spent</label><input type="number" id="kTime" min="0" step="0.25" placeholder="Hours"></div>
+      <div><label for="kStatus">Status</label><select id="kStatus"><option>Done</option><option>In progress</option></select></div>
+      <div><button class="primary" id="btnTask">Add task</button></div>
+    </div>
+    <ul class="tasklist" id="taskList"></ul>
+  </div>
+
+  <div class="bottom">
+    <div class="card">
+      <div class="tablehead">
+        <h3 style="margin:0">Login / logout history</h3>
+        <button class="ghost small" id="export">Export CSV</button>
+      </div>
+      <div class="weeknav" style="margin-bottom:10px">
+        <button class="ghost small" id="prev" aria-label="Previous week">‹</button>
+        <span id="weekLabel"></span>
+        <button class="ghost small" id="next" aria-label="Next week">›</button>
+        <button class="ghost small" id="thisWeek">This week</button>
+      </div>
+      <div class="tablewrap">
+      <table>
+        <thead><tr><th>Date</th><th>Login</th><th>Logout</th><th class="num">Break</th><th class="num">Total hours</th><th>Status</th><th>Tasks done</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+        <tfoot><tr><td colspan="4">Week total</td><td class="num" id="wTotal">0h 00m</td><td colspan="3"></td></tr></tfoot>
+      </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Add a missed day</h3>
+      <div class="form">
+        <div class="full"><label for="mDate">Date</label><input type="date" id="mDate"></div>
+        <div><label for="mStart">Login</label><input type="time" id="mStart"></div>
+        <div><label for="mEnd">Logout</label><input type="time" id="mEnd"></div>
+        <div class="full"><label for="mBreak">Break (minutes)</label><input type="number" id="mBreak" value="60" min="0" step="5"></div>
+        <div class="full"><button class="primary" id="btnAdd" style="width:100%">Add entry</button></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>© AutoSquad Technology Services · Hyderabad</footer>
+</main>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch(e){ return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+  const sget = k => { try { return sessionStorage.getItem(k) || localStorage.getItem(k); } catch(e){ return null; } };
+
+  // ---- who is signed in (set by signin.html) ----
+  const email = sget('asq_user');
+  // To force sign-in before this page opens, uncomment the next line:
+  // if (!email) { location.href = 'signin.html'; return; }
+  const user = (email || 'employee').toLowerCase();
+  const KEY = 'asq_hours_' + user, LIVE = 'asq_live_' + user, PROF = 'asq_profile_' + user, TASKS = 'asq_tasks_' + user;
+
+  let entries = load(KEY, []);   // {id,date,start,end,breakMin}
+  let live = load(LIVE, null);   // {start,breakStart,breakMin}
+  let tasks = load(TASKS, []);   // {id,date,text,hours,status}
+  let prof = Object.assign({ name:'', phone:'', desig:'', dept:'', email: email || '', shiftS:'09:00', shiftE:'18:00', daily:9, weekly:45 }, load(PROF, {}));
+
+  // ---- helpers ----
+  const pad = n => String(n).padStart(2,'0');
+  const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const hm  = d => pad(d.getHours())+':'+pad(d.getMinutes());
+  const toMin = t => { const [h,m] = String(t).split(':').map(Number); return h*60+m; };
+  const fmt = m => { m = Math.max(0, Math.round(m)); return Math.floor(m/60)+'h '+pad(m%60)+'m'; };
+  const t12 = t => { if (!t) return '—'; let [h,m] = t.split(':').map(Number); const ap = h>=12?'PM':'AM'; h = h%12||12; return h+':'+pad(m)+' '+ap; };
+  const worked = e => { let d = toMin(e.end) - toMin(e.start); if (d < 0) d += 1440; return Math.max(0, d - (e.breakMin||0)); };
+  const monday = d => { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x; };
+  const liveMin = () => {
+    if (!live) return 0;
+    const now = Date.now();
+    const brk = live.breakMin*60000 + (live.breakStart ? now - live.breakStart : 0);
+    return Math.max(0, (now - live.start - brk) / 60000);
+  };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  // ---- auto-login: signin.html leaves the sign-in time here ----
+  const pending = sget('asq_login_at');
+  if (pending) {
+    try { sessionStorage.removeItem('asq_login_at'); localStorage.removeItem('asq_login_at'); } catch(e){}
+    if (!live) { live = { start: +pending || Date.now(), breakStart: null, breakMin: 0 }; save(LIVE, live); }
+  }
+
+  let weekStart = monday(new Date());
+  $('today').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  $('mDate').value = ymd(new Date());
+  $('kDate').value = ymd(new Date());
+
+  // ---- daily tasks ----
+  const tasksOn = d => tasks.filter(t => t.date === d);
+  function addTask(){
+    const text = $('kText').value.trim(), date = $('kDate').value;
+    if (!text || !date) return alert('Please enter the task and date.');
+    tasks.push({ id: Date.now(), date, text, hours: Math.max(0, +$('kTime').value || 0), status: $('kStatus').value });
+    save(TASKS, tasks); $('kText').value = ''; $('kTime').value = ''; $('kText').focus(); render();
+  }
+  $('btnTask').onclick = addTask;
+  $('kText').addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
+  $('kDate').onchange = () => render();
+  window.asqDelTask = id => { tasks = tasks.filter(t => t.id !== id); save(TASKS, tasks); render(); };
+  window.asqToggleTask = id => { const t = tasks.find(t => t.id === id); if (t) { t.status = t.status === 'Done' ? 'In progress' : 'Done'; save(TASKS, tasks); render(); } };
+  function renderTasks(){
+    const d = $('kDate').value || ymd(new Date()), list = tasksOn(d), ul = $('taskList');
+    const label = d === ymd(new Date()) ? 'today' : new Date(d+'T00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+    const hrs = list.reduce((s,t) => s + (+t.hours||0), 0), done = list.filter(t => t.status === 'Done').length;
+    $('taskSummary').textContent = list.length ? `${done} of ${list.length} done ${label} · ${hrs ? hrs + 'h logged' : ''}` : '';
+    ul.innerHTML = list.length ? '' : `<li class="empty" style="justify-content:center;border:0">No tasks added for ${esc(label)} yet.</li>`;
+    list.forEach(t => ul.insertAdjacentHTML('beforeend',
+      `<li><span class="t">${esc(t.text)}</span><span class="d">${t.hours ? t.hours + 'h' : ''}</span>
+       <button class="tag ${t.status === 'Done' ? 'ok' : 'prog'}" style="border:0;cursor:pointer" title="Change status" onclick="asqToggleTask(${+t.id})">${esc(t.status)}</button>
+       <button class="x" title="Delete" onclick="asqDelTask(${+t.id})">×</button></li>`));
+  }
+
+  // ---- profile ----
+  function showProfile(){
+    const nm = prof.name || (email ? email.split('@')[0] : 'Employee');
+    $('hello').textContent = 'Welcome, ' + nm.split(' ')[0];
+    $('who').textContent = nm;
+    $('pName').textContent = prof.name || 'Add your name';
+    $('pRole').textContent = [prof.desig, prof.dept].filter(Boolean).join(' · ') || 'Designation · Department';
+    $('pAvatar').textContent = (nm.trim().split(/\s+/).map(w => w[0]).join('').slice(0,2) || 'E').toUpperCase();
+    $('pEmail').textContent = prof.email || '—';
+    $('pPhone').textContent = prof.phone || '—';
+    $('pShift').textContent = t12(prof.shiftS) + ' – ' + t12(prof.shiftE);
+    $('pDaily').textContent = prof.daily + ' hours';
+    $('pWeekly').textContent = prof.weekly + ' hours';
+    $('mStart').value = prof.shiftS; $('mEnd').value = prof.shiftE;
+  }
+  const fields = {fName:'name',fPhone:'phone',fDesig:'desig',fDept:'dept',fEmail:'email',fShiftS:'shiftS',fShiftE:'shiftE',fDaily:'daily',fWeekly:'weekly'};
+  $('btnEdit').onclick = () => {
+    for (const f in fields) $(f).value = prof[fields[f]];
+    $('profView').classList.add('hidden'); $('profEdit').classList.remove('hidden'); $('btnEdit').classList.add('hidden');
+  };
+  const closeEdit = () => { $('profView').classList.remove('hidden'); $('profEdit').classList.add('hidden'); $('btnEdit').classList.remove('hidden'); };
+  $('btnCancel').onclick = closeEdit;
+  $('btnSave').onclick = () => {
+    for (const f in fields) prof[fields[f]] = $(f).value.trim();
+    prof.daily = +prof.daily || 9; prof.weekly = +prof.weekly || 45;
+    prof.shiftS = prof.shiftS || '09:00'; prof.shiftE = prof.shiftE || '18:00';
+    save(PROF, prof); closeEdit(); showProfile(); render();
+  };
+
+  // ---- login / break / logout ----
+  function endSession(){
+    if (!live) return;
+    if (live.breakStart) { live.breakMin += (Date.now() - live.breakStart)/60000; live.breakStart = null; }
+    const s = new Date(live.start), e = new Date();
+    entries.push({ id: Date.now(), date: ymd(s), start: hm(s), end: hm(e), breakMin: Math.round(live.breakMin) });
+    live = null; save(KEY, entries); try { localStorage.removeItem(LIVE); } catch(e){}
+  }
+  $('btnIn').onclick = () => { live = { start: Date.now(), breakStart: null, breakMin: 0 }; save(LIVE, live); render(); };
+  $('btnBreak').onclick = () => {
+    if (!live) return;
+    if (live.breakStart) { live.breakMin += (Date.now() - live.breakStart)/60000; live.breakStart = null; }
+    else live.breakStart = Date.now();
+    save(LIVE, live); render();
+  };
+  $('btnOut').onclick = () => { endSession(); render(); };
+  $('btnLogout').onclick = () => {
+    if (live && !confirm('Log out and record your logout time now?')) return;
+    endSession();
+    try { sessionStorage.removeItem('asq_user'); localStorage.removeItem('asq_user'); } catch(e){}
+    location.href = 'signin.html';
+  };
+
+  // ---- manual entry ----
+  $('btnAdd').onclick = () => {
+    const date = $('mDate').value, start = $('mStart').value, end = $('mEnd').value;
+    if (!date || !start || !end) return alert('Please fill in date, login and logout.');
+    entries.push({ id: Date.now(), date, start, end, breakMin: Math.max(0, +$('mBreak').value || 0) });
+    save(KEY, entries); weekStart = monday(new Date(date+'T00:00')); render();
+  };
+
+  // ---- week navigation ----
+  $('prev').onclick = () => { weekStart.setDate(weekStart.getDate()-7); render(); };
+  $('next').onclick = () => { weekStart.setDate(weekStart.getDate()+7); render(); };
+  $('thisWeek').onclick = () => { weekStart = monday(new Date()); render(); };
+
+  function inRange(from, to){
+    const s = ymd(from), e = ymd(to);
+    return entries.filter(x => x.date >= s && x.date <= e).sort((a,b) => (a.date+a.start).localeCompare(b.date+b.start));
+  }
+  const weekEnd = ws => { const e = new Date(ws); e.setDate(e.getDate()+6); return e; };
+
+  function statusTag(e){
+    const late = toMin(e.start) > toMin(prof.shiftS) + 10;
+    const short = worked(e) < prof.daily*60 - 15;
+    if (late) return '<span class="tag late">Late login</span>';
+    if (short) return '<span class="tag short">Short day</span>';
+    return '<span class="tag ok">On time</span>';
+  }
+
+  // ---- export ----
+  $('export').onclick = () => {
+    const rows = [['Name','Date','Login','Logout','Break (min)','Total hours','Tasks done']].concat(
+      inRange(weekStart, weekEnd(weekStart)).map(e => [prof.name, e.date, e.start, e.end, e.breakMin, (worked(e)/60).toFixed(2), tasksOn(e.date).map(t => t.text + (t.hours ? ' ('+t.hours+'h)' : '') + (t.status !== 'Done' ? ' [in progress]' : '')).join('; ')]));
+    const csv = rows.map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+    a.download = 'working-hours-' + ymd(weekStart) + '.csv'; a.click();
+  };
+
+  window.asqDel = id => { if (!confirm('Delete this entry?')) return; entries = entries.filter(e => e.id !== id); save(KEY, entries); render(); };
+
+  // ---- render ----
+  function render(){
+    const we = weekEnd(weekStart), o = {month:'short',day:'numeric'};
+    $('weekLabel').textContent = weekStart.toLocaleDateString(undefined,o)+' – '+we.toLocaleDateString(undefined,{...o,year:'numeric'});
+    const list = inRange(weekStart, we), tb = $('rows');
+    let wk = 0;
+    tb.innerHTML = list.length ? '' : '<tr><td colspan="8" class="empty">No logins recorded this week.</td></tr>';
+    list.forEach(e => {
+      const w = worked(e); wk += w;
+      const dl = new Date(e.date+'T00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+      tb.insertAdjacentHTML('beforeend', `<tr><td>${esc(dl)}</td><td>${t12(e.start)}</td><td>${t12(e.end)}</td><td class="num">${+e.breakMin||0}m</td><td class="num">${fmt(w)}</td><td>${statusTag(e)}</td><td class="tasks-cell">${esc(tasksOn(e.date).map(t => t.text).join(', ')) || '—'}</td><td><button class="x" title="Delete" onclick="asqDel(${+e.id})">×</button></td></tr>`);
+    });
+    $('wTotal').textContent = fmt(wk);
+    renderTasks();
+
+    // stats
+    const now = new Date(), todayStr = ymd(now), lm = liveMin();
+    const todays = entries.filter(e => e.date === todayStr).sort((a,b) => a.start.localeCompare(b.start));
+    const tMin = lm + todays.reduce((s,e) => s + worked(e), 0);
+    const cw = monday(now), wMin = lm + inRange(cw, weekEnd(cw)).reduce((s,e) => s + worked(e), 0);
+    const ms = new Date(now.getFullYear(), now.getMonth(), 1), me = new Date(now.getFullYear(), now.getMonth()+1, 0);
+    const monthList = inRange(ms, me);
+    const mMin = lm + monthList.reduce((s,e) => s + worked(e), 0);
+    const days = new Set(monthList.map(e => e.date)); if (live) days.add(todayStr);
+    const target = prof.weekly*60;
+    $('sWeek').textContent = fmt(wMin);
+    $('pWeek').style.width = Math.min(100, wMin/target*100) + '%';
+    $('sMonth').textContent = fmt(mMin);
+    $('sDays').textContent = days.size;
+    $('sOT').textContent = fmt(wMin - target);
+
+    // today card
+    const firstIn = todays.length ? todays[0].start : (live ? hm(new Date(live.start)) : '');
+    $('tIn').textContent = live ? t12(hm(new Date(live.start))) : t12(firstIn);
+    $('tOut').textContent = live ? '—' : (todays.length ? t12(todays[todays.length-1].end) : '—');
+    $('tTotal').textContent = fmt(tMin);
+    const pct = Math.min(100, Math.round(tMin/(prof.daily*60)*100));
+    $('pShiftBar').style.width = pct + '%'; $('shiftPct').textContent = pct + '%';
+    $('shiftNote').textContent = 'Shift progress (' + prof.daily + 'h day)';
+
+    const st = $('status');
+    $('btnIn').disabled = !!live; $('btnOut').disabled = !live; $('btnBreak').disabled = !live;
+    if (live) {
+      st.className = 'status ' + (live.breakStart ? 'brk' : 'on');
+      st.textContent = live.breakStart ? 'On break' : 'Logged in · working';
+      $('btnBreak').textContent = live.breakStart ? 'End break' : 'Start break';
+    } else {
+      st.className = 'status'; st.textContent = 'Logged out';
+      $('btnBreak').textContent = 'Start break';
+    }
+    tick();
+  }
+  function tick(){
+    const s = Math.floor(liveMin()*60);
+    $('timer').textContent = pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60);
+  }
+  setInterval(() => { if (live) { tick(); } }, 1000);
+  setInterval(() => { if (live) render(); }, 30000);
+
+  showProfile(); render();
+  if (!prof.name) $('btnEdit').click();   // first visit: ask for details
+})();
+</script>
+</body>
+</html>
