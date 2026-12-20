@@ -116,6 +116,26 @@
   .tasklist .d{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
   .tasks-cell{white-space:normal;max-width:260px;font-size:.85rem;color:var(--muted)}
 
+
+  /* Overview window */
+  .ov-back{position:fixed;inset:0;background:rgba(20,28,32,.55);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
+  .ov{background:#fff;border-radius:6px;width:100%;max-width:1000px;padding:1.75rem;box-shadow:0 20px 50px rgba(20,28,32,.25)}
+  .ov-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:1.25rem}
+  .ov-head h2{font-size:1.5rem}
+  .ov-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.25rem}
+  .ov-tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .ov-sum{display:grid;grid-template-columns:repeat(6,1fr);gap:1rem;margin-bottom:1.5rem}
+  .ov-sum .stat .val{font-size:1.5rem}
+  @media (max-width:860px){.ov-sum{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:520px){.ov-sum{grid-template-columns:1fr 1fr}}
+  @media print{
+    body>*:not(.ov-back){display:none!important}
+    .ov-back{position:static;background:none;padding:0}
+    .ov{box-shadow:none;max-width:none;padding:0}
+    .no-print{display:none!important}
+    .tasks-cell{max-width:none}
+  }
+
   /* Footer (as homepage) */
   footer{background:var(--slate);color:#B7C2C7;padding:3rem 0 2rem}
   .footer-cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:2rem;padding-bottom:2.5rem;margin-bottom:1.5rem;border-bottom:1px solid rgba(255,255,255,.12)}
@@ -247,7 +267,7 @@
     <div class="card">
       <div class="tablehead">
         <h3 style="margin:0">Login / logout history</h3>
-        <button class="ghost small" id="export">Export CSV</button>
+        <div class="btns"><button class="ghost small" id="btnOverview">Overview</button><button class="ghost small" id="export">Export CSV</button></div>
       </div>
       <div class="weeknav" style="margin-bottom:10px">
         <button class="ghost small" id="prev" aria-label="Previous week">‹</button>
@@ -278,6 +298,42 @@
 
 </div>
 </main>
+
+<div class="ov-back hidden" id="ovBack" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+  <div class="ov">
+    <div class="ov-head">
+      <div>
+        <span class="label">Overview</span>
+        <h2 id="ovTitle">Working hours</h2>
+        <p class="muted" id="ovWho"></p>
+      </div>
+      <div class="btns no-print">
+        <button class="ghost small" id="ovPrint">Print</button>
+        <button class="ghost small" id="ovClose" aria-label="Close overview">Close</button>
+      </div>
+    </div>
+    <div class="ov-tabs no-print">
+      <button class="ghost small on" data-p="week">This week</button>
+      <button class="ghost small" data-p="month">This month</button>
+      <button class="ghost small" data-p="all">All records</button>
+    </div>
+    <div class="ov-sum">
+      <div class="stat"><div class="label">Days worked</div><div class="val" id="ovDays">0</div></div>
+      <div class="stat"><div class="label">Total hours</div><div class="val" id="ovTotal">0h 00m</div></div>
+      <div class="stat"><div class="label">Average per day</div><div class="val" id="ovAvg">0h 00m</div></div>
+      <div class="stat"><div class="label">Late logins</div><div class="val" id="ovLate">0</div></div>
+      <div class="stat"><div class="label">Short days</div><div class="val" id="ovShort">0</div></div>
+      <div class="stat"><div class="label">Tasks done</div><div class="val" id="ovTasks">0</div></div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Date</th><th>Login</th><th>Logout</th><th class="num">Break</th><th class="num">Total hours</th><th>Status</th><th>Tasks done</th></tr></thead>
+        <tbody id="ovRows"></tbody>
+        <tfoot><tr><td colspan="4">Total</td><td class="num" id="ovFoot">0h 00m</td><td colspan="2"></td></tr></tfoot>
+      </table>
+    </div>
+  </div>
+</div>
 
 <footer>
   <div class="container">
@@ -454,6 +510,42 @@
     a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
     a.download = 'working-hours-' + ymd(weekStart) + '.csv'; a.click();
   };
+
+
+  // ---- overview ----
+  let ovPeriod = 'week';
+  function ovRange(){
+    const now = new Date();
+    if (ovPeriod === 'week') return [weekStart, weekEnd(weekStart), 'Week of ' + weekStart.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})];
+    if (ovPeriod === 'month') return [new Date(now.getFullYear(), now.getMonth(), 1), new Date(now.getFullYear(), now.getMonth()+1, 0), now.toLocaleDateString(undefined,{month:'long',year:'numeric'})];
+    return [new Date(2000,0,1), new Date(2100,0,1), 'All records'];
+  }
+  function renderOverview(){
+    const [from, to, label] = ovRange(), list = inRange(from, to);
+    $('ovTitle').textContent = 'Working hours \u2013 ' + label;
+    $('ovWho').textContent = (prof.name || loginName) + (prof.desig ? ' \u00b7 ' + prof.desig : '') + (prof.dept ? ' \u00b7 ' + prof.dept : '');
+    let total = 0, late = 0, short = 0, taskCount = 0; const days = new Set();
+    const tb = $('ovRows'); tb.innerHTML = list.length ? '' : '<tr><td colspan="7" class="empty">No records for this period.</td></tr>';
+    list.forEach(e => {
+      const w = worked(e); total += w; days.add(e.date);
+      const tag = statusTag(e); if (tag.includes('late')) late++; else if (tag.includes('short')) short++;
+      const dl = new Date(e.date+'T00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+      tb.insertAdjacentHTML('beforeend', `<tr><td>${esc(dl)}</td><td>${t12(e.start)}</td><td>${t12(e.end)}</td><td class="num">${+e.breakMin||0}m</td><td class="num">${fmt(w)}</td><td>${tag}</td><td class="tasks-cell">${esc(tasksOn(e.date).map(t => t.text).join(', ')) || '\u2014'}</td></tr>`);
+    });
+    const s = ymd(from), en = ymd(to);
+    taskCount = tasks.filter(t => t.date >= s && t.date <= en && t.status === 'Done').length;
+    $('ovDays').textContent = days.size;
+    $('ovTotal').textContent = fmt(total); $('ovFoot').textContent = fmt(total);
+    $('ovAvg').textContent = fmt(days.size ? total / days.size : 0);
+    $('ovLate').textContent = late; $('ovShort').textContent = short; $('ovTasks').textContent = taskCount;
+    document.querySelectorAll('.ov-tabs button').forEach(b => b.classList.toggle('on', b.dataset.p === ovPeriod));
+  }
+  $('btnOverview').onclick = () => { ovPeriod = 'week'; renderOverview(); $('ovBack').classList.remove('hidden'); $('ovClose').focus(); };
+  $('ovClose').onclick = () => $('ovBack').classList.add('hidden');
+  $('ovBack').addEventListener('click', e => { if (e.target.id === 'ovBack') $('ovBack').classList.add('hidden'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('ovBack').classList.add('hidden'); });
+  document.querySelectorAll('.ov-tabs button').forEach(b => b.onclick = () => { ovPeriod = b.dataset.p; renderOverview(); });
+  $('ovPrint').onclick = () => window.print();
 
   window.asqDel = id => { if (!confirm('Delete this entry?')) return; entries = entries.filter(e => e.id !== id); save(KEY, entries); render(); };
 
