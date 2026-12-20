@@ -317,8 +317,12 @@
   async function renderDocs() {
     urls.splice(0).forEach(u => URL.revokeObjectURL(u));
     const box = $('docList');
-    $('docCount').textContent = docs.length ? docs.length + ' document' + (docs.length > 1 ? 's' : '') : '';
-    box.innerHTML = docs.length ? '' : '<p class="muted">No documents saved yet.</p>';
+    const n = docs.length;
+    $('docCount').textContent = n ? n + ' document' + (n > 1 ? 's' : '') + ' saved' : '';
+    $('docSummary').textContent = n ? `${n} document${n > 1 ? 's' : ''} saved securely.` : 'No documents saved yet.';
+    $('docToggle').classList.toggle('hidden', !n);
+    if (!n) { box.classList.add('hidden'); $('docToggle').textContent = 'Show saved documents'; }
+    box.innerHTML = '';
     for (const d of docs) {
       const url = URL.createObjectURL(await blobOf(d)); urls.push(url);
       const isImg = d.mime.startsWith('image/');
@@ -354,6 +358,9 @@
     try {
       await saveDoc(f, type, label);
       $('dFile').value = ''; $('dName').value = ''; await loadDocs(); await renderDocs();
+      $('docSaved').textContent = '✓ "' + label + '" saved securely.';
+      $('docSaved').classList.remove('hidden');
+      clearTimeout(window.__savedT); window.__savedT = setTimeout(() => $('docSaved').classList.add('hidden'), 6000);
     } catch (e) {
       if (e.message === 'too-big') alert(ONLINE ? 'This PDF is larger than 700 KB. Please compress it (for example with an online PDF compressor) and try again.' : 'The file is larger than 10 MB.');
       else fail(e);
@@ -373,6 +380,10 @@
     }
   });
   $('docClose').onclick = () => { $('docBack').classList.add('hidden'); $('docView').innerHTML = ''; };
+  $('docToggle').onclick = () => {
+    const show = $('docList').classList.toggle('hidden') === false;
+    $('docToggle').textContent = show ? 'Hide saved documents' : 'Show saved documents';
+  };
 
   // wording + moving documents saved earlier in this browser
   $('docNotice').textContent = ASQ.mode === 'demo' ? 'Demo mode: documents you add here are only kept until you close this page.' : ONLINE
