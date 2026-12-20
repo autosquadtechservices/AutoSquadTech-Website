@@ -196,6 +196,7 @@
   };
   $('btnOut').onclick = async () => { try { await endSession(); render(); } catch (e) { fail(e); } };
   $('btnLogout').onclick = async () => {
+    if (ASQ.mode === 'demo') { location.href = 'working-hours.html'; return; }
     if (live && !confirm('Log out and record your logout time now?')) return;
     try { await endSession(); } catch (e) { return fail(e); }
     try { await ASQ.signOut(); } catch (e) {}

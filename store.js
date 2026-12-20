@@ -149,5 +149,130 @@
         async removeAdminDoc(id) { init(); await db.collection('adminDocs').doc(id).delete(); }
     };
 
-    window.ASQ = Object.assign(useFirebase ? Fire : Local, { getSession, setSession, clearSession });
+    // =====================================================================
+    // Demo mode (?demo=1): sample November data, kept in memory only.
+    // Nothing is read from or written to Firebase or this browser's storage.
+    // =====================================================================
+    const DEMO = new URLSearchParams(location.search).get('demo') === '1';
+    let Demo = null;
+    if (DEMO) {
+        // the page behaves as if today is Monday 30 November 2026, 7:30 PM (IST), so the whole month is filled
+        const RealDate = Date, offset = new RealDate('2026-11-30T19:30:00+05:30').getTime() - RealDate.now();
+        class DemoDate extends RealDate {
+            constructor(...a) { if (a.length) super(...a); else super(RealDate.now() + offset); }
+            static now() { return RealDate.now() + offset; }
+        }
+        window.Date = DemoDate;
+
+        let seed = 20261129;
+        const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+        const pick = a => a[Math.floor(rnd() * a.length)];
+        const pad = n => String(n).padStart(2, '0');
+        const day = n => '2026-11-' + pad(n);
+        const hhmm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+
+        const PROFILES = {
+            'ajay.singarapu':        { desig: 'Firmware Engineer',          dept: 'Embedded' },
+            'ajay.eshwaroju':        { desig: 'Hardware Design Engineer',   dept: 'Hardware' },
+            'lekhana.vatsavayi':     { desig: 'Embedded Software Engineer', dept: 'Embedded' },
+            'chandhanika.kokkula':   { desig: 'Test Engineer',              dept: 'Validation' },
+            'varshitha.revelli':     { desig: 'AI Intern',                  dept: 'GenAI & Automation' },
+            'sailakshmi.kuppireddy': { desig: 'IoT Engineer',               dept: 'Connectivity' },
+            'suraj.sanga':           { desig: 'Admin',                      dept: 'Management' },
+            'lakshmi.sanga':         { desig: 'HR & Accounts',              dept: 'Administration' },
+            'sunitha.sanga':         { desig: 'Office Manager',             dept: 'Administration' }
+        };
+        const TASKS = {
+            Embedded: ['Fixed CAN bus timeout in BMS firmware', 'Code review for OTA update module', 'Wrote unit tests for UART driver', 'Bring-up of new MCU board', 'Optimised power mode transitions'],
+            Hardware: ['Schematic review for sensor board', 'PCB layout corrections', 'Component selection for power stage', 'Prototype soldering and testing'],
+            Validation: ['Ran regression tests on firmware v2.3', 'Logged and verified defects', 'HIL test bench setup', 'Prepared test report'],
+            'GenAI & Automation': ['Prompt design for test case generation', 'Traceability matrix with LLM', 'Cleaned requirement dataset', 'Built working hours portal'],
+            Connectivity: ['BLE pairing stability fixes', 'LoRa range testing', 'MQTT cloud integration', 'Wi-Fi provisioning flow'],
+            Management: ['Client call and project review', 'Sprint planning', 'Approved purchase orders'],
+            Administration: ['Payroll preparation', 'Vendor invoices', 'Attendance records', 'Office supplies and admin']
+        };
+        const people = ASQ_USERS.map(u => u.username);
+        // last week split: group A works Mon-Wed (23-25), leave Thu-Sat (26-28); group B the opposite
+        const GROUP_A = ['ajay.singarapu', 'lekhana.vatsavayi', 'varshitha.revelli', 'lakshmi.sanga'];
+        const GROUP_B = ['ajay.eshwaroju', 'chandhanika.kokkula', 'sailakshmi.kuppireddy', 'sunitha.sanga'];
+
+        const data = { profiles: {}, entries: {}, tasks: {}, live: {}, holidays: [], docs: [] };
+        let idn = 0; const id = () => 'demo' + (++idn);
+        const H = (username, from, to, type, reason, status, note) => {
+            const u = ASQ_USERS.find(x => x.username === username);
+            const days = Math.round((new RealDate(to + 'T00:00') - new RealDate(from + 'T00:00')) / 86400000) + 1;
+            data.holidays.push({ id: id(), username, name: u.name, from, to, days, type, reason, status, adminNote: note || '', created: new RealDate(from + 'T09:00').getTime() - 5 * 86400000 });
+        };
+        // holidays
+        GROUP_A.forEach(u => H(u, day(26), day(28), 'Casual leave', 'Family function', 'Approved', 'Approved'));
+        GROUP_B.forEach(u => H(u, day(23), day(25), 'Personal leave', 'Travelling home', 'Approved', 'Approved'));
+        ['ajay.singarapu', 'sailakshmi.kuppireddy', 'lakshmi.sanga'].forEach(u => H(u, day(9), day(9), 'Festival holiday', 'Diwali', 'Approved', 'Happy Diwali!'));
+        H('chandhanika.kokkula', day(12), day(13), 'Sick leave', 'Fever', 'Approved', 'Get well soon');
+        H('varshitha.revelli', day(17), day(17), 'Personal leave', 'College exam', 'Approved', 'All the best');
+        H('lekhana.vatsavayi', day(19), day(20), 'Casual leave', 'Wedding in family', 'Approved', '');
+        H('sunitha.sanga', day(18), day(18), 'Personal leave', 'Bank work', 'Not approved', 'Month-end closing, please reschedule');
+        H('ajay.eshwaroju', '2026-12-24', '2026-12-25', 'Festival holiday', 'Christmas with family', 'Pending');
+        H('varshitha.revelli', '2026-12-31', '2026-12-31', 'Casual leave', 'New Year travel', 'Pending');
+        H('sailakshmi.kuppireddy', '2026-12-07', '2026-12-08', 'Sick leave', 'Doctor appointment', 'Pending');
+
+        const onLeave = (u, d) => data.holidays.some(h => h.username === u && h.status === 'Approved' && h.from <= d && h.to >= d);
+        people.forEach(u => {
+            const meta = PROFILES[u] || { desig: '', dept: 'Embedded' }, ent = [], tk = [];
+            data.profiles[u] = { name: ASQ_USERS.find(x => x.username === u).name, phone: '+91 98' + String(Math.floor(rnd() * 1e8)).padStart(8, '0'), desig: meta.desig, dept: meta.dept, email: u + '@autosquadtech.com', shiftS: '09:00', shiftE: '18:00', daily: 8, weekly: 48 };
+            for (let n = 1; n <= 30; n++) {
+                const d = day(n), dow = new RealDate(d + 'T00:00').getDay();
+                if (dow === 0) continue;                                         // Sunday off
+                if (onLeave(u, d)) continue;
+                if (n >= 23 && n <= 28 && ((GROUP_A.includes(u) && n >= 26) || (GROUP_B.includes(u) && n <= 25))) continue;
+                if (u === 'sunitha.sanga' && n === 18) continue;                 // leave not approved -> absent
+                if (u === 'ajay.eshwaroju' && n === 6) continue;                 // one unplanned absence
+                if (u === 'chandhanika.kokkula' && n === 21) continue;           // one unplanned absence
+                const sat = dow === 6;
+                let start = 525 + Math.floor(rnd() * 20);                                        // 8:45 - 9:04
+                if (rnd() < 0.08) start += 25;                                                  // occasional late login
+                const len = sat ? 300 : 540 + Math.floor(rnd() * 60) - (rnd() < 0.08 ? 120 : 0); // ~9-10h (Saturday half day), sometimes short
+                const brk = sat ? 0 : pick([30, 45, 60, 60]);
+                ent.push({ id: id(), date: d, start: hhmm(start), end: hhmm(Math.min(start + len, 1430)), breakMin: brk });
+                const list = TASKS[meta.dept] || TASKS.Embedded, k = sat ? 1 : 1 + Math.floor(rnd() * 2);
+                for (let i = 0; i < k; i++) tk.push({ id: id(), date: d, text: pick(list), hours: sat ? 3 : pick([1.5, 2, 3, 4]), status: rnd() < 0.85 ? 'Done' : 'In progress' });
+            }
+            data.entries[u] = ent; data.tasks[u] = tk;
+        });
+
+        const copy = x => JSON.parse(JSON.stringify(x));
+        const me = ASQ_USERS.find(u => u.role === 'Admin');
+        Demo = {
+            mode: 'demo',
+            async ready() { return { username: me.username, name: me.name, role: me.role }; },
+            async signIn() { return me; },
+            async signOut() {},
+            async changePassword() { throw new Error('Not available in demo mode'); },
+            async getProfile(un) { return copy(data.profiles[un] || null); },
+            async saveProfile(un, p) { data.profiles[un] = copy(p); },
+            async list(un, kind) { return copy((data[kind] || {})[un] || []); },
+            async add(un, kind, item) { item.id = id(); ((data[kind][un] = data[kind][un] || [])).push(copy(item)); return item; },
+            async update(un, kind, iid, patch) { const x = (data[kind][un] || []).find(y => y.id === iid); if (x) Object.assign(x, patch); },
+            async remove(un, kind, iid) { data[kind][un] = (data[kind][un] || []).filter(y => y.id !== iid); },
+            async setLive(un, live) { data.live[un] = live ? copy(live) : null; },
+            async getLive(un) { return copy(data.live[un] || null); },
+            async listHolidays(un) { return copy(un ? data.holidays.filter(h => h.username === un) : data.holidays); },
+            async addHoliday(h) { h.id = id(); data.holidays.push(copy(h)); return h; },
+            async updateHoliday(hid, patch) { const h = data.holidays.find(x => x.id === hid); if (h) Object.assign(h, patch); },
+            async removeHoliday(hid) { data.holidays = data.holidays.filter(x => x.id !== hid); },
+            async listAdminDocs() { return copy(data.docs); },
+            async addAdminDoc(doc) { doc.id = id(); data.docs.push(copy(doc)); return doc; },
+            async removeAdminDoc(did) { data.docs = data.docs.filter(x => x.id !== did); }
+        };
+        // keep demo pages linked to each other, and show a banner
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('a[href="working-hours.html"],a[href="admin-overview.html"]').forEach(a => a.href = a.getAttribute('href') + '?demo=1');
+            const bar = document.createElement('div');
+            bar.style.cssText = 'background:#1F2A30;color:#fff;text-align:center;padding:8px 12px;font:600 14px Inter,system-ui,sans-serif';
+            bar.textContent = 'Demo data (November 2026) – sample records only, nothing is saved. ';
+            const a = document.createElement('a'); a.href = location.pathname; a.textContent = 'Leave demo'; a.style.cssText = 'color:#9FD3FF;margin-left:6px';
+            bar.appendChild(a); document.body.prepend(bar);
+        });
+    }
+
+    window.ASQ = Object.assign(Demo || (useFirebase ? Fire : Local), { getSession, setSession, clearSession });
 })();

@@ -57,7 +57,7 @@
   $('who').textContent = me.name;
   $('today').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   if (ASQ.mode === 'local') $('modeNote').classList.remove('hidden');
-  $('btnLogout').onclick = async () => { try { await ASQ.signOut(); } catch (e) {} ASQ.clearSession(); location.href = 'signin.html'; };
+  $('btnLogout').onclick = async () => { if (ASQ.mode === 'demo') { location.href = 'admin-overview.html'; return; } try { await ASQ.signOut(); } catch (e) {} ASQ.clearSession(); location.href = 'signin.html'; };
 
   // ---- load everyone ----
   let team = [], holidays = [];
@@ -75,7 +75,7 @@
   }
 
   // ---- periods ----
-  let period = 'week';
+  let period = ASQ.mode === 'demo' ? 'month' : 'week';   // demo opens on the whole month
   function range(p) {
     const now = new Date();
     if (p === 'week') { const s = monday(now), e = new Date(s); e.setDate(e.getDate() + 6); return [ymd(s), ymd(e), 'Week of ' + s.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })]; }
@@ -172,7 +172,7 @@
   $('ovPrint').onclick = () => window.print();
 
   // ---- weekly attendance grid (all employees) ----
-  let attStart = ymd(monday(new Date()));
+  let attStart = ASQ.mode === 'demo' ? '2026-11-23' : ymd(monday(new Date()));   // demo opens on the 3-day split week
   function renderAttendance() {
     const days = eachDay(attStart, addDays(attStart, 6));
     const f = d => new Date(d + 'T00:00');
@@ -220,7 +220,7 @@
   // ---- documents ----
   // Firebase connected: saved in the Firestore collection "adminDocs" (only the admin account can read it).
   // Test mode: saved in this browser only (IndexedDB).
-  const ONLINE = ASQ.mode === 'firebase';
+  const ONLINE = ASQ.mode === 'firebase' || ASQ.mode === 'demo';
   const MAX_BYTES = 700 * 1024;               // Firestore allows ~1 MB per record; files are stored as text
   const DB_NAME = 'asq_admin_docs', STORE = 'docs';
   const openDb = () => new Promise((res, rej) => {
@@ -328,7 +328,7 @@
   $('docClose').onclick = () => { $('docBack').classList.add('hidden'); $('docView').innerHTML = ''; };
 
   // wording + moving documents saved earlier in this browser
-  $('docNotice').textContent = ONLINE
+  $('docNotice').textContent = ASQ.mode === 'demo' ? 'Demo mode: documents you add here are only kept until you close this page.' : ONLINE
     ? 'Stored securely in your Firebase database. Only your admin account can open them, from any device. Nothing is saved on GitHub or the public website. Photos are reduced to fit (max 700 KB per file).'
     : 'Test mode: saved only in this browser on this computer. Nothing is uploaded to the website or GitHub. Clearing browser data deletes them, so keep the originals.';
   async function offerMove() {
