@@ -119,15 +119,15 @@
             <p class="signin-subtitle">Sign in to your account</p>
         </div>
 
-        <form id="signinForm" class="signin-form">
+        <form id="signinForm" class="signin-form" novalidate>
             <div class="form-group">
-                <label class="form-label">Email Address</label>
-                <input type="email" id="email" name="email" class="form-input" placeholder="Enter your email" required>
+                <label for="username" class="form-label">Username</label>
+                <input type="text" id="username" name="username" class="form-input" placeholder="e.g. varshitha.revelli" autocomplete="username" required>
             </div>
 
             <div class="form-group">
-                <label class="form-label">Password</label>
-                <input type="password" id="password" name="password" class="form-input" placeholder="Enter your password" required>
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" name="password" class="form-input" placeholder="Enter your password" autocomplete="current-password" required>
             </div>
 
             <div class="remember-forgot">
@@ -135,81 +135,51 @@
                     <input type="checkbox" id="remember" name="remember">
                     <span>Remember me</span>
                 </label>
-                <a href="#" class="forgot-password">Forgot Password?</a>
+                <a href="change-password.html" class="forgot-password">Change password</a>
             </div>
 
             <button type="submit" class="signin-btn" id="signinBtn">Sign In</button>
 
-            <div class="error-message" id="errorMessage"></div>
-            <div class="success-message" id="successMessage"></div>
+            <div class="error-message" id="errorMessage" role="alert"></div>
+            <div class="success-message" id="successMessage" role="status"></div>
         </form>
-
-        <div class="signup-link">
-            Don't have an account? <a href="signup.html" id="signupLink">Sign up here</a>
-        </div>
+        <div class="signup-link">Forgot your password? Ask your admin to reset it.</div>
     </div>
     <a href="index.html" class="back-home">&larr; Back to autosquadtech.com</a>
 
+    <script src="users.js"></script>
     <script>
-        class SignInManager {
-            constructor() {
-                this.form = document.getElementById('signinForm');
-                this.submitBtn = document.getElementById('signinBtn');
-                this.errorMessage = document.getElementById('errorMessage');
-                this.successMessage = document.getElementById('successMessage');
-                this.emailInput = document.getElementById('email');
-                this.passwordInput = document.getElementById('password');
-                
-                this.initializeEventListeners();
-            }
+        (function () {
+            const $ = id => document.getElementById(id);
+            const err = $('errorMessage'), ok = $('successMessage');
+            const show = (el, msg) => { err.style.display = ok.style.display = 'none'; el.textContent = msg; el.style.display = 'block'; };
 
-            initializeEventListeners() {
-                this.form.addEventListener('submit', (e) => this.handleSubmit(e));
-            }
-
-            async handleSubmit(e) {
+            $('signinForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
-                
-                const email = this.emailInput.value.trim();
-                const password = this.passwordInput.value;
+                const input = $('username').value;
+                const password = $('password').value;
+                if (!input.trim() || !password) { show(err, 'Username and password are required'); return; }
+                if (!window.crypto || !crypto.subtle) { show(err, 'Please open this page over https.'); return; }
 
-                if (!email || !password) {
-                    this.showMessage('error', 'Email and password are required');
-                    return;
+                const user = asqFindUser(input);
+                if (!user || (await asqHash(user, password)) !== asqCurrentHash(user)) {
+                    show(err, 'Incorrect username or password'); return;
                 }
 
-                // Any email + password continues; the real check is on login.html (username + password)
-                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                    this.showMessage('error', 'Please enter a valid email address');
-                    return;
-                }
-                {
-                    this.showMessage('success', 'Login successful! Redirecting...');
-                    // Simulate redirect
-                    try { sessionStorage.setItem('asq_user', email); } catch (err) {}
-                    setTimeout(() => {
-                        window.location.href = 'login.html';   // step 2: username + password
-                    }, 1000);
-                }
-            }
+                const store = $('remember').checked ? localStorage : sessionStorage;
+                try {
+                    ['asq_user', 'asq_username', 'asq_name', 'asq_role', 'asq_auth'].forEach(k => { sessionStorage.removeItem(k); localStorage.removeItem(k); });
+                    store.setItem('asq_username', user.username);
+                    store.setItem('asq_name', user.name);
+                    store.setItem('asq_role', user.role);
+                    store.setItem('asq_auth', '1');
+                    sessionStorage.setItem('asq_login_at', String(Date.now()));   // records login time
+                } catch (x) {}
 
-            showMessage(type, message) {
-                this.clearMessages();
-                const messageElement = type === 'error' ? this.errorMessage : this.successMessage;
-                messageElement.textContent = message;
-                messageElement.style.display = 'block';
-            }
-
-            clearMessages() {
-                this.errorMessage.style.display = 'none';
-                this.successMessage.style.display = 'none';
-            }
-        }
-
-        // Initialize the sign-in manager when DOM is loaded
-        document.addEventListener('DOMContentLoaded', () => {
-            new SignInManager();
-        });
+                show(ok, 'Welcome, ' + user.name.split(' ')[0] + '! Opening your working hours...');
+                setTimeout(() => { location.href = 'working-hours.html'; }, 800);
+            });
+        })();
     </script>
 </body>
 </html>

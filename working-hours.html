@@ -145,6 +145,7 @@
       <li><a href="index.html">Home</a></li>
       <li><a href="careers.html">Careers</a></li>
       <li><a href="working-hours.html" class="active">Working hours</a></li>
+      <li><a href="change-password.html">Change password</a></li>
     </ul>
     <div class="user">
       <span>Signed in as <b id="who">Employee</b></span>
@@ -299,8 +300,9 @@
 
   // ---- who is signed in (set by signin.html) ----
   const email = sget('asq_user');
-  // Only open after both steps: sign in (email) and login (username)
+  // Only open after signing in with username + password
   if (sget('asq_auth') !== '1' || !sget('asq_username')) { location.replace('signin.html'); return; }
+  const role = sget('asq_role') || 'Employee';
   const user = sget('asq_username');
   const loginName = sget('asq_name') || user;
   const KEY = 'asq_hours_' + user, LIVE = 'asq_live_' + user, PROF = 'asq_profile_' + user, TASKS = 'asq_tasks_' + user;
@@ -308,7 +310,7 @@
   let entries = load(KEY, []);   // {id,date,start,end,breakMin}
   let live = load(LIVE, null);   // {start,breakStart,breakMin}
   let tasks = load(TASKS, []);   // {id,date,text,hours,status}
-  let prof = Object.assign({ name: loginName, phone:'', desig:'', dept:'', email: email || '', shiftS:'09:00', shiftE:'18:00', daily:9, weekly:45 }, load(PROF, {}));
+  let prof = Object.assign({ name: loginName, phone:'', desig: role === 'Admin' ? 'Admin' : '', dept:'', email: email || '', shiftS:'09:00', shiftE:'18:00', daily:9, weekly:45 }, load(PROF, {}));
 
   // ---- helpers ----
   const pad = n => String(n).padStart(2,'0');
@@ -368,7 +370,7 @@
   function showProfile(){
     const nm = prof.name || (email ? email.split('@')[0] : 'Employee');
     $('hello').textContent = 'Welcome, ' + nm.split(' ')[0];
-    $('who').textContent = nm;
+    $('who').textContent = nm + (role === 'Admin' ? ' (Admin)' : '');
     $('pName').textContent = prof.name || 'Add your name';
     $('pRole').textContent = [prof.desig, prof.dept].filter(Boolean).join(' · ') || 'Designation · Department';
     $('pAvatar').textContent = (nm.trim().split(/\s+/).map(w => w[0]).join('').slice(0,2) || 'E').toUpperCase();
@@ -412,7 +414,7 @@
   $('btnLogout').onclick = () => {
     if (live && !confirm('Log out and record your logout time now?')) return;
     endSession();
-    try { ['asq_user','asq_username','asq_name','asq_auth'].forEach(k => { sessionStorage.removeItem(k); localStorage.removeItem(k); }); } catch(e){}
+    try { ['asq_user','asq_username','asq_name','asq_role','asq_auth'].forEach(k => { sessionStorage.removeItem(k); localStorage.removeItem(k); }); } catch(e){}
     location.href = 'signin.html';
   };
 
