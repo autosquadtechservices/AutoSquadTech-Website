@@ -217,7 +217,11 @@
     try { await ASQ.updateHoliday(id, patch); Object.assign(h, patch); renderHolidays(); renderTeam(); renderAttendance(); } catch (x) { fail(x); }
   });
 
-  // ---- documents: stored only in this browser (IndexedDB) ----
+  // ---- documents ----
+  // Firebase connected: saved in the Firestore collection "adminDocs" (only the admin account can read it).
+  // Test mode: saved in this browser only (IndexedDB).
+  const ONLINE = ASQ.mode === 'firebase';
+  const MAX_BYTES = 700 * 1024;               // Firestore allows ~1 MB per record; files are stored as text
   const DB_NAME = 'asq_admin_docs', STORE = 'docs';
   const openDb = () => new Promise((res, rej) => {
     const r = indexedDB.open(DB_NAME, 1);
@@ -231,50 +235,122 @@
       t.oncomplete = () => res(out && out.result !== undefined ? out.result : undefined); t.onerror = () => rej(t.error);
     });
   }
-  const docKey = me.username;   // documents belong to the signed-in admin
+  const localDocs = async () => ((await tx('readonly', s => s.getAll())) || []).filter(d => d.owner === me.username);
+  const blobToDataUrl = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+  const dataUrlToBlob = url => fetch(url).then(r => r.blob());
+
+  // shrink photos until they fit
+  async function shrinkImage(file) {
+    if (file.size <= MAX_BYTES && file.type === 'image/jpeg') return file;
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+    let w = img.naturalWidth, h = img.naturalHeight, scale = Math.min(1, 2000 / Math.max(w, h)), q = 0.85, out = file;
+    for (let i = 0; i < 8; i++) {
+      const c = document.createElement('canvas'); c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      out = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+      if (out.size <= MAX_BYTES) break;
+      if (q > 0.6) q -= 0.1; else scale *= 0.8;
+    }
+    URL.revokeObjectURL(img.src);
+    return out;
+  }
+
   let docs = [];
   const urls = [];
-  async function loadDocs() { const all = await tx('readonly', s => s.getAll()); docs = (all || []).filter(d => d.owner === docKey).sort((a, b) => b.added - a.added); }
-  function renderDocs() {
+  async function loadDocs() {
+    if (ONLINE) {
+      docs = (await ASQ.listAdminDocs()).map(d => ({ ...d, blobPromise: null }));
+    } else {
+      docs = (await localDocs()).map(d => ({ ...d }));
+    }
+    docs.sort((a, b) => b.added - a.added);
+  }
+  async function blobOf(d) { return d.blob || (d.blob = await dataUrlToBlob(d.data)); }
+
+  async function renderDocs() {
     urls.splice(0).forEach(u => URL.revokeObjectURL(u));
     const box = $('docList');
     $('docCount').textContent = docs.length ? docs.length + ' document' + (docs.length > 1 ? 's' : '') : '';
     box.innerHTML = docs.length ? '' : '<p class="muted">No documents saved yet.</p>';
-    docs.forEach(d => {
-      const url = URL.createObjectURL(d.blob); urls.push(url);
+    for (const d of docs) {
+      const url = URL.createObjectURL(await blobOf(d)); urls.push(url);
       const isImg = d.mime.startsWith('image/');
       box.insertAdjacentHTML('beforeend', `<div class="doc">
         <div class="doc-thumb">${isImg ? `<img src="${url}" alt="${esc(d.label)}">` : 'PDF'}</div>
         <div class="doc-body"><b>${esc(d.label)}</b><span class="muted">${esc(d.type)} · ${(d.size / 1024).toFixed(0)} KB · ${new Date(d.added).toLocaleDateString()}</span>
-        <div class="act"><button class="ghost small" data-doc="view" data-id="${d.id}">View</button>
+        <div class="act"><button class="ghost small" data-doc="view" data-id="${esc(d.id)}">View</button>
         <a class="btn ghost small" href="${url}" download="${esc(d.fileName)}">Download</a>
-        <button class="small reject" data-doc="del" data-id="${d.id}">Delete</button></div></div></div>`);
-    });
+        <button class="small reject" data-doc="del" data-id="${esc(d.id)}">Delete</button></div></div></div>`);
+    }
   }
+
+  async function saveDoc(file, type, label, added) {
+    if (ONLINE) {
+      let f = file;
+      if (f.type.startsWith('image/')) f = await shrinkImage(f);
+      if (f.size > MAX_BYTES) throw new Error('too-big');
+      const name = f === file ? file.name : file.name.replace(/\.[^.]+$/, '') + '.jpg';
+      await ASQ.addAdminDoc({ owner: me.username, type, label, fileName: name, mime: f.type, size: f.size, added: added || Date.now(), data: await blobToDataUrl(f) });
+    } else {
+      if (file.size > 10 * 1024 * 1024) throw new Error('too-big');
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      await tx('readwrite', s => s.put({ id, owner: me.username, type, label, fileName: file.name, mime: file.type, size: file.size, added: added || Date.now(), blob: file }));
+    }
+  }
+
   $('btnDoc').onclick = async () => {
     const f = $('dFile').files[0];
     if (!f) return alert('Please choose a file.');
     if (!(f.type.startsWith('image/') || f.type === 'application/pdf')) return alert('Please choose an image or a PDF.');
-    if (f.size > 10 * 1024 * 1024) return alert('The file is larger than 10 MB.');
     const type = $('dType').value, label = $('dName').value.trim() || type;
-    const doc = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), owner: docKey, type, label, fileName: f.name, mime: f.type, size: f.size, added: Date.now(), blob: f };
-    try { await tx('readwrite', s => s.put(doc)); $('dFile').value = ''; $('dName').value = ''; await loadDocs(); renderDocs(); }
-    catch (e) { fail(e); }
+    $('btnDoc').disabled = true; $('btnDoc').textContent = 'Saving...';
+    try {
+      await saveDoc(f, type, label);
+      $('dFile').value = ''; $('dName').value = ''; await loadDocs(); await renderDocs();
+    } catch (e) {
+      if (e.message === 'too-big') alert(ONLINE ? 'This PDF is larger than 700 KB. Please compress it (for example with an online PDF compressor) and try again.' : 'The file is larger than 10 MB.');
+      else fail(e);
+    } finally { $('btnDoc').disabled = false; $('btnDoc').textContent = 'Save document'; }
   };
   $('docList').addEventListener('click', async e => {
     const b = e.target.closest('button[data-doc]'); if (!b) return;
-    const d = docs.find(x => x.id === b.dataset.id); if (!d) return;
+    const d = docs.find(x => String(x.id) === b.dataset.id); if (!d) return;
     if (b.dataset.doc === 'del') {
-      if (!confirm('Delete "' + d.label + '" from this browser? This cannot be undone.')) return;
-      try { await tx('readwrite', s => s.delete(d.id)); await loadDocs(); renderDocs(); } catch (x) { fail(x); }
+      if (!confirm('Delete "' + d.label + '"? This cannot be undone.')) return;
+      try { ONLINE ? await ASQ.removeAdminDoc(d.id) : await tx('readwrite', s => s.delete(d.id)); await loadDocs(); await renderDocs(); } catch (x) { fail(x); }
     } else {
-      const url = URL.createObjectURL(d.blob); urls.push(url);
+      const url = URL.createObjectURL(await blobOf(d)); urls.push(url);
       $('docTitle').textContent = d.label;
       $('docView').innerHTML = d.mime.startsWith('image/') ? `<img src="${url}" alt="${esc(d.label)}">` : `<iframe src="${url}" title="${esc(d.label)}"></iframe>`;
       $('docBack').classList.remove('hidden');
     }
   });
   $('docClose').onclick = () => { $('docBack').classList.add('hidden'); $('docView').innerHTML = ''; };
+
+  // wording + moving documents saved earlier in this browser
+  $('docNotice').textContent = ONLINE
+    ? 'Stored securely in your Firebase database. Only your admin account can open them, from any device. Nothing is saved on GitHub or the public website. Photos are reduced to fit (max 700 KB per file).'
+    : 'Test mode: saved only in this browser on this computer. Nothing is uploaded to the website or GitHub. Clearing browser data deletes them, so keep the originals.';
+  async function offerMove() {
+    if (!ONLINE) return;
+    let old = [];
+    try { old = await localDocs(); } catch (e) { return; }
+    if (!old.length) return;
+    const bar = $('docMove');
+    bar.innerHTML = `${old.length} document${old.length > 1 ? 's are' : ' is'} still saved only in this browser. <button class="primary small" id="btnMove">Move to secure storage</button>`;
+    bar.classList.remove('hidden');
+    $('btnMove').onclick = async () => {
+      $('btnMove').disabled = true; $('btnMove').textContent = 'Moving...';
+      const failed = [];
+      for (const d of old) {
+        try { await saveDoc(new File([d.blob], d.fileName, { type: d.mime }), d.type, d.label, d.added); await tx('readwrite', s => s.delete(d.id)); }
+        catch (x) { console.error(x); failed.push(d.label); }
+      }
+      await loadDocs(); await renderDocs();
+      if (failed.length) { bar.textContent = 'Could not move: ' + failed.join(', ') + ' (too large). Please upload a smaller copy.'; }
+      else bar.classList.add('hidden');
+    };
+  }
 
   // close windows with Esc / outside click
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('ovBack').classList.add('hidden'); $('docClose').click(); } });
@@ -283,8 +359,8 @@
   // ---- start ----
   try { await loadAll(); } catch (e) { console.error(e); $('loading').textContent = 'Could not load team data. Check your internet connection and refresh.'; return; }
   renderTeam(); renderAttendance(); renderHolidays();
-  try { await loadDocs(); } catch (e) { console.error(e); }
-  renderDocs();
+  try { await loadDocs(); await renderDocs(); } catch (e) { console.error(e); $('docList').innerHTML = '<p class="muted">Could not load documents. Refresh to try again.</p>'; }
+  offerMove();
   $('loading').remove();
   setInterval(async () => { try { await loadAll(); renderTeam(); renderAttendance(); if (!document.querySelector('.note-in:focus')) renderHolidays(); } catch (e) {} }, 60000);
 })();

@@ -17,6 +17,11 @@ service cloud.firestore {
       }
     }
 
+    // Admin's private documents (Aadhaar etc.): the admin account only
+    match /adminDocs/{id} {
+      allow read, write: if isAdmin();
+    }
+
     // Holiday requests
     match /holidays/{id} {
       allow read:   if isAdmin() || (signedIn() && resource.data.username == myName());

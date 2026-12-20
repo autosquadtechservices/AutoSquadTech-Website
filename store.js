@@ -141,7 +141,12 @@
         },
         async addHoliday(h) { init(); const ref = db.collection('holidays').doc(); h.id = ref.id; await ref.set(clean(h)); return h; },
         async updateHoliday(id, patch) { init(); await db.collection('holidays').doc(id).update(clean(patch)); },
-        async removeHoliday(id) { init(); await db.collection('holidays').doc(id).delete(); }
+        async removeHoliday(id) { init(); await db.collection('holidays').doc(id).delete(); },
+
+        // Admin documents: Firestore collection that only the admin account can read or write
+        async listAdminDocs() { init(); const q = await db.collection('adminDocs').get(); return q.docs.map(d => ({ ...d.data(), id: d.id })); },
+        async addAdminDoc(doc) { init(); const ref = db.collection('adminDocs').doc(); doc.id = ref.id; await ref.set(clean(doc)); return doc; },
+        async removeAdminDoc(id) { init(); await db.collection('adminDocs').doc(id).delete(); }
     };
 
     window.ASQ = Object.assign(useFirebase ? Fire : Local, { getSession, setSession, clearSession });

@@ -294,12 +294,13 @@
       <h3 style="margin:0">My documents</h3>
       <span class="muted" id="docCount"></span>
     </div>
-    <div class="notice">Saved only in this browser on this computer. Nothing is uploaded to the website or GitHub. Clearing browser data deletes them, so keep the originals.</div>
+    <div class="notice" id="docNotice"></div>
+    <div class="notice hidden" id="docMove"></div>
     <div class="doc-form">
       <div><label for="dType">Document</label>
         <select id="dType"><option>Aadhaar card - front</option><option>Aadhaar card - back</option><option>PAN card</option><option>Passport</option><option>Driving licence</option><option>Other</option></select></div>
       <div><label for="dName">Name (optional)</label><input id="dName" placeholder="e.g. Suraj Aadhaar front"></div>
-      <div><label for="dFile">File (image or PDF, max 10 MB)</label><input type="file" id="dFile" accept="image/*,application/pdf"></div>
+      <div><label for="dFile">File (image or PDF)</label><input type="file" id="dFile" accept="image/*,application/pdf"></div>
       <div><button class="primary" id="btnDoc">Save document</button></div>
     </div>
     <div class="docs" id="docList"></div>
