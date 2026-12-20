@@ -178,6 +178,14 @@
   .doc-body{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
   .doc-body b{color:var(--ink);font-size:.95rem}
   .doc-body .act{flex-wrap:wrap}
+  .att td,.att th{text-align:center;white-space:nowrap}
+  .att td:first-child,.att th:first-child{text-align:left}
+  .att th small{display:block;font-weight:400;letter-spacing:0;text-transform:none;font-size:.75rem}
+  .tag.abs{background:#FEF2F2;color:var(--danger)} .tag.hol{background:#EFF6FF;color:var(--accent)}
+  .tag.off,.tag.fut{background:var(--soft);color:var(--muted)}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:10px}
+  .ov-sum{grid-template-columns:repeat(4,1fr)!important}
+  .ov h3{margin:1.5rem 0 .75rem}
   .notice{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;border-radius:4px;padding:10px 12px;font-size:.88rem;margin-bottom:14px}
   .viewer img,.viewer iframe{width:100%;max-height:75vh;object-fit:contain;border:0;min-height:60vh}
   @media (max-width:960px){.doc-form{grid-template-columns:1fr 1fr}}
@@ -236,11 +244,31 @@
     <p class="muted" id="teamPeriod" style="margin-bottom:10px"></p>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>Employee</th><th>Now</th><th class="num">Days</th><th class="num">Total hours</th><th class="num">Avg / day</th><th class="num">Late</th><th class="num">Short</th><th class="num">Tasks done</th><th class="num">Holidays</th><th></th></tr></thead>
+        <thead><tr><th>Employee</th><th>Now</th><th class="num">Days</th><th class="num">Total hours</th><th class="num">Avg / day</th><th class="num">Late</th><th class="num">Short</th><th class="num">Tasks done</th><th class="num">Holidays</th><th class="num">Absent</th><th></th></tr></thead>
         <tbody id="teamRows"></tbody>
-        <tfoot><tr><td colspan="3">Team total</td><td class="num" id="teamTotal">0h 00m</td><td colspan="6"></td></tr></tfoot>
+        <tfoot><tr><td colspan="3">Team total</td><td class="num" id="teamTotal">0h 00m</td><td colspan="7"></td></tr></tfoot>
       </table>
     </div>
+  </div>
+
+  <!-- WEEKLY ATTENDANCE -->
+  <div class="card section">
+    <div class="tablehead">
+      <h3 style="margin:0">Weekly attendance</h3>
+      <div class="weeknav">
+        <button class="ghost small" id="attPrev" aria-label="Previous week">&lsaquo;</button>
+        <span id="attLabel"></span>
+        <button class="ghost small" id="attNext" aria-label="Next week">&rsaquo;</button>
+        <button class="ghost small" id="attThis">This week</button>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table class="att">
+        <thead id="attHead"></thead>
+        <tbody id="attRows"></tbody>
+      </table>
+    </div>
+    <div class="legend"><span><span class="tag ok">8h 00m</span> worked</span><span><span class="tag hol">Holiday</span> approved leave</span><span><span class="tag abs">Absent</span> no work, no approved leave</span><span><span class="tag off">Off</span> Sunday</span><span><span class="tag fut">&mdash;</span> upcoming</span></div>
   </div>
 
   <!-- HOLIDAY APPROVALS -->
@@ -295,15 +323,25 @@
       <div class="stat"><div class="label">Days worked</div><div class="val" id="ovDays">0</div></div>
       <div class="stat"><div class="label">Total hours</div><div class="val" id="ovTotal">0h 00m</div></div>
       <div class="stat"><div class="label">Average per day</div><div class="val" id="ovAvg">0h 00m</div></div>
+      <div class="stat"><div class="label">Tasks done</div><div class="val" id="ovTasks">0</div></div>
+      <div class="stat"><div class="label">Absent days</div><div class="val" id="ovAbsent">0</div></div>
+      <div class="stat"><div class="label">Holidays taken</div><div class="val" id="ovHol">0</div></div>
       <div class="stat"><div class="label">Late logins</div><div class="val" id="ovLate">0</div></div>
       <div class="stat"><div class="label">Short days</div><div class="val" id="ovShort">0</div></div>
-      <div class="stat"><div class="label">Tasks done</div><div class="val" id="ovTasks">0</div></div>
     </div>
+    <h3>Day-by-day attendance</h3>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>Date</th><th>Login</th><th>Logout</th><th class="num">Break</th><th class="num">Total hours</th><th>Status</th><th>Tasks done</th></tr></thead>
+        <thead><tr><th>Date</th><th>Attendance</th><th>Login</th><th>Logout</th><th class="num">Break</th><th class="num">Total hours</th><th>Status</th><th>Tasks done</th></tr></thead>
         <tbody id="ovRows"></tbody>
-        <tfoot><tr><td colspan="4">Total</td><td class="num" id="ovFoot">0h 00m</td><td colspan="2"></td></tr></tfoot>
+        <tfoot><tr><td colspan="5">Total</td><td class="num" id="ovFoot">0h 00m</td><td colspan="2"></td></tr></tfoot>
+      </table>
+    </div>
+    <h3>Holidays taken</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Dates</th><th class="num">Days</th><th>Type</th><th>Reason</th><th>Status</th><th>Admin note</th></tr></thead>
+        <tbody id="ovHolRows"></tbody>
       </table>
     </div>
   </div>

@@ -20,6 +20,40 @@
   const statusOf = (e, p) => toMin(e.start) > toMin(p.shiftS || DEF.shiftS) + 10 ? 'late' : worked(e) < (p.daily || DEF.daily) * 60 - 15 ? 'short' : 'ok';
   const TAG = { late: '<span class="tag late">Late login</span>', short: '<span class="tag short">Short day</span>', ok: '<span class="tag ok">On time</span>' };
 
+  const statusClass = s => s === 'Approved' ? 'ok' : s === 'Not approved' ? 'short' : 'pend';
+
+  // ---- day-by-day attendance ----
+  const addDays = (d, n) => { const x = new Date(d + 'T00:00'); x.setDate(x.getDate() + n); return ymd(x); };
+  const eachDay = (s, e) => { const out = []; for (let d = s; d <= e; d = addDays(d, 1)) out.push(d); return out; };
+  const todayStr = () => ymd(new Date());
+  const isSunday = d => new Date(d + 'T00:00').getDay() === 0;
+  // attendance is counted from the first day anyone used the portal
+  let portalStart = todayStr();
+  const holidaysOf = (emp, status) => holidays.filter(h => h.username === emp.username && (!status || h.status === status));
+  const holidayOn = (emp, d, status = 'Approved') => holidaysOf(emp, status).find(h => h.from <= d && h.to >= d);
+  function dayInfo(emp, d) {
+    const list = emp.entries.filter(x => x.date === d).sort((a, b) => a.start.localeCompare(b.start));
+    if (list.length) return { kind: 'worked', list, mins: list.reduce((n, x) => n + worked(x), 0) };
+    const hol = holidayOn(emp, d);
+    if (hol) return { kind: 'holiday', hol };
+    const today = todayStr();
+    if (d > today) return { kind: 'future' };
+    if (isSunday(d)) return { kind: 'off' };
+    if (d === today) return { kind: emp.live ? 'working' : 'today' };
+    if (d < portalStart) return { kind: 'before' };
+    return { kind: 'absent', pending: holidayOn(emp, d, 'Pending') };
+  }
+  const DAYTAG = {
+    worked: i => `<span class="tag ok">${fmt(i.mins)}</span>`,
+    holiday: i => `<span class="tag hol" title="${esc(i.hol.type)}">Holiday</span>`,
+    absent: i => `<span class="tag abs"${i.pending ? ' title="Leave request pending"' : ''}>Absent${i.pending ? '*' : ''}</span>`,
+    off: () => '<span class="tag off">Off</span>',
+    future: () => '<span class="tag fut">—</span>',
+    before: () => '<span class="tag fut">—</span>',
+    today: () => '<span class="tag fut">Today</span>',
+    working: () => '<span class="tag ok">Working</span>'
+  };
+
   $('who').textContent = me.name;
   $('today').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   if (ASQ.mode === 'local') $('modeNote').classList.remove('hidden');
@@ -36,6 +70,8 @@
     }));
     team = people;
     holidays = (await ASQ.listHolidays()).filter(h => h.username !== me.username);   // employees' requests only
+    const firsts = team.flatMap(e => e.entries.map(x => x.date)).concat(holidays.map(h => h.from)).sort();
+    portalStart = firsts.length && firsts[0] < todayStr() ? firsts[0] : todayStr();
   }
 
   // ---- periods ----
@@ -44,7 +80,7 @@
     const now = new Date();
     if (p === 'week') { const s = monday(now), e = new Date(s); e.setDate(e.getDate() + 6); return [ymd(s), ymd(e), 'Week of ' + s.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })]; }
     if (p === 'month') return [ymd(new Date(now.getFullYear(), now.getMonth(), 1)), ymd(new Date(now.getFullYear(), now.getMonth() + 1, 0)), now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })];
-    return ['2000-01-01', '2100-01-01', 'All records'];
+    return [portalStart, todayStr(), 'All records'];
   }
   function stats(emp, p) {
     const [s, e] = range(p);
@@ -52,8 +88,9 @@
     let total = 0, late = 0, short = 0; const days = new Set();
     list.forEach(x => { total += worked(x); days.add(x.date); const st = statusOf(x, emp.profile); if (st === 'late') late++; else if (st === 'short') short++; });
     const tasksDone = emp.tasks.filter(t => t.date >= s && t.date <= e && t.status === 'Done').length;
-    const hol = holidays.filter(h => h.username === emp.username && h.status === 'Approved' && h.to >= s && h.from <= e).reduce((n, h) => n + (h.days || 0), 0);
-    return { list, total, late, short, days: days.size, tasksDone, hol };
+    let hol = 0, absent = 0;
+    eachDay(s, e).forEach(d => { const k = dayInfo(emp, d).kind; if (k === 'holiday') hol++; else if (k === 'absent') absent++; });
+    return { list, total, late, short, days: days.size, tasksDone, hol, absent };
   }
   const nowTag = l => !l ? '<span class="tag" style="background:var(--soft);color:var(--muted)">Not working</span>'
     : l.breakStart ? '<span class="tag pend">On break</span>' : '<span class="tag ok">Working</span>';
@@ -71,7 +108,7 @@
         <td><div class="emp-name">${esc(p.name || emp.name)}${emp.role === 'Admin' ? ' <span class="tag prog">Admin</span>' : ''}</div><div class="emp-sub">${esc(sub)}</div></td>
         <td>${nowTag(emp.live)}</td><td class="num">${st.days}</td><td class="num">${fmt(st.total)}</td>
         <td class="num">${fmt(st.days ? st.total / st.days : 0)}</td><td class="num">${st.late}</td><td class="num">${st.short}</td>
-        <td class="num">${st.tasksDone}</td><td class="num">${st.hol}</td>
+        <td class="num">${st.tasksDone}</td><td class="num">${st.hol}</td><td class="num">${st.absent ? `<span class="tag abs">${st.absent}</span>` : '0'}</td>
         <td><button class="ghost small" data-view="${esc(emp.username)}">View</button></td></tr>`);
     });
     $('teamTotal').textContent = fmt(teamTotal);
@@ -83,11 +120,11 @@
     $('sPend').textContent = holidays.filter(h => h.status === 'Pending').length;
   }
   document.querySelectorAll('#teamTabs button').forEach(b => b.onclick = () => { period = b.dataset.p; renderTeam(); });
-  $('btnRefresh').onclick = async () => { try { await loadAll(); renderTeam(); renderHolidays(); } catch (e) { fail(e); } };
+  $('btnRefresh').onclick = async () => { try { await loadAll(); renderTeam(); renderAttendance(); renderHolidays(); } catch (e) { fail(e); } };
   $('btnTeamCsv').onclick = () => {
     const [s] = range(period);
-    const rows = [['Employee', 'Username', 'Designation', 'Department', 'Days', 'Total hours', 'Avg hours/day', 'Late logins', 'Short days', 'Tasks done', 'Holiday days']];
-    team.forEach(emp => { const st = stats(emp, period); rows.push([emp.profile.name || emp.name, emp.username, emp.profile.desig || '', emp.profile.dept || '', st.days, (st.total / 60).toFixed(2), (st.days ? st.total / st.days / 60 : 0).toFixed(2), st.late, st.short, st.tasksDone, st.hol]); });
+    const rows = [['Employee', 'Username', 'Designation', 'Department', 'Days', 'Total hours', 'Avg hours/day', 'Late logins', 'Short days', 'Tasks done', 'Holiday days', 'Absent days']];
+    team.forEach(emp => { const st = stats(emp, period); rows.push([emp.profile.name || emp.name, emp.username, emp.profile.desig || '', emp.profile.dept || '', st.days, (st.total / 60).toFixed(2), (st.days ? st.total / st.days / 60 : 0).toFixed(2), st.late, st.short, st.tasksDone, st.hol, st.absent]); });
     const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
     a.download = 'team-hours-' + period + '-' + s + '.csv'; a.click();
@@ -96,17 +133,33 @@
   // ---- employee detail ----
   let viewEmp = null, viewPeriod = 'week';
   function renderDetail() {
-    const emp = viewEmp, st = stats(emp, viewPeriod), [, , label] = range(viewPeriod), p = emp.profile;
+    const emp = viewEmp, st = stats(emp, viewPeriod), [s, e, label] = range(viewPeriod), p = emp.profile;
     $('ovTitle').textContent = (p.name || emp.name) + ' – ' + label;
     $('ovWho').textContent = [p.desig, p.dept, p.email, p.phone].filter(Boolean).join(' · ') || emp.username;
-    const tb = $('ovRows'); tb.innerHTML = st.list.length ? '' : '<tr><td colspan="7" class="empty">No records for this period.</td></tr>';
-    st.list.forEach(x => {
-      const dl = new Date(x.date + 'T00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-      const tasks = emp.tasks.filter(t => t.date === x.date).map(t => t.text).join(', ');
-      tb.insertAdjacentHTML('beforeend', `<tr><td>${esc(dl)}</td><td>${t12(x.start)}</td><td>${t12(x.end)}</td><td class="num">${+x.breakMin || 0}m</td><td class="num">${fmt(worked(x))}</td><td>${TAG[statusOf(x, p)]}</td><td class="tasks-cell">${esc(tasks) || '—'}</td></tr>`);
+    const tb = $('ovRows'); tb.innerHTML = '';
+    eachDay(s, e).reverse().forEach(d => {
+      const info = dayInfo(emp, d);
+      if (info.kind === 'before') return;
+      const dl = new Date(d + 'T00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      if (info.kind === 'worked') {
+        const tasks = emp.tasks.filter(t => t.date === d).map(t => t.text).join(', ');
+        info.list.forEach((x, i) => tb.insertAdjacentHTML('beforeend', `<tr><td>${i ? '' : esc(dl)}</td><td>${i ? '' : '<span class="tag ok">Worked</span>'}</td><td>${t12(x.start)}</td><td>${t12(x.end)}</td><td class="num">${+x.breakMin || 0}m</td><td class="num">${fmt(worked(x))}</td><td>${TAG[statusOf(x, p)]}</td><td class="tasks-cell">${i ? '' : (esc(tasks) || '—')}</td></tr>`));
+      } else {
+        const what = { holiday: 'Holiday', absent: 'Absent', off: 'Weekly off', future: 'Upcoming', today: 'Not signed in yet', working: 'Working now' }[info.kind];
+        const cls = { holiday: 'hol', absent: 'abs', off: 'off', future: 'fut', today: 'fut', working: 'ok' }[info.kind];
+        const note = info.kind === 'holiday' ? esc(info.hol.type) + (info.hol.reason ? ' – ' + esc(info.hol.reason) : '') : info.kind === 'absent' && info.pending ? 'Leave request pending' : '';
+        tb.insertAdjacentHTML('beforeend', `<tr><td>${esc(dl)}</td><td><span class="tag ${cls}">${what}</span></td><td>—</td><td>—</td><td class="num">—</td><td class="num">—</td><td></td><td class="tasks-cell">${note}</td></tr>`);
+      }
     });
+    if (!tb.children.length) tb.innerHTML = '<tr><td colspan="8" class="empty">No records for this period.</td></tr>';
     $('ovDays').textContent = st.days; $('ovTotal').textContent = fmt(st.total); $('ovFoot').textContent = fmt(st.total);
     $('ovAvg').textContent = fmt(st.days ? st.total / st.days : 0); $('ovLate').textContent = st.late; $('ovShort').textContent = st.short; $('ovTasks').textContent = st.tasksDone;
+    $('ovAbsent').textContent = st.absent; $('ovHol').textContent = st.hol;
+
+    // holidays taken (all requests that touch this period)
+    const hl = holidaysOf(emp).filter(h => viewPeriod === 'all' || (h.to >= s && h.from <= e)).sort((a, b) => b.from.localeCompare(a.from)), hb = $('ovHolRows');
+    hb.innerHTML = hl.length ? '' : '<tr><td colspan="6" class="empty">No holiday requests in this period.</td></tr>';
+    hl.forEach(h => hb.insertAdjacentHTML('beforeend', `<tr><td>${esc(dshort(h.from))}${h.to !== h.from ? ' – ' + esc(dshort(h.to)) : ''}</td><td class="num">${esc(h.days)}</td><td>${esc(h.type)}</td><td class="tasks-cell">${esc(h.reason)}</td><td><span class="tag ${statusClass(h.status)}">${esc(h.status)}</span></td><td class="tasks-cell">${esc(h.adminNote) || '—'}</td></tr>`));
     document.querySelectorAll('#ovTabs button').forEach(b => b.classList.toggle('on', b.dataset.p === viewPeriod));
   }
   $('teamRows').addEventListener('click', e => {
@@ -118,9 +171,26 @@
   $('ovClose').onclick = () => $('ovBack').classList.add('hidden');
   $('ovPrint').onclick = () => window.print();
 
+  // ---- weekly attendance grid (all employees) ----
+  let attStart = ymd(monday(new Date()));
+  function renderAttendance() {
+    const days = eachDay(attStart, addDays(attStart, 6));
+    const f = d => new Date(d + 'T00:00');
+    $('attLabel').textContent = f(days[0]).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' – ' + f(days[6]).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    $('attHead').innerHTML = '<tr><th>Employee</th>' + days.map(d => `<th>${f(d).toLocaleDateString(undefined, { weekday: 'short' })}<small>${f(d).getDate()} ${f(d).toLocaleDateString(undefined, { month: 'short' })}</small></th>`).join('') + '<th>Worked</th><th>Absent</th></tr>';
+    const tb = $('attRows'); tb.innerHTML = '';
+    team.forEach(emp => {
+      let w = 0, a = 0;
+      const cells = days.map(d => { const i = dayInfo(emp, d); if (i.kind === 'worked') w++; if (i.kind === 'absent') a++; return `<td>${DAYTAG[i.kind](i)}</td>`; }).join('');
+      tb.insertAdjacentHTML('beforeend', `<tr><td><div class="emp-name">${esc(emp.profile.name || emp.name)}</div></td>${cells}<td>${w}</td><td>${a ? `<span class="tag abs">${a}</span>` : '0'}</td></tr>`);
+    });
+  }
+  $('attPrev').onclick = () => { attStart = addDays(attStart, -7); renderAttendance(); };
+  $('attNext').onclick = () => { attStart = addDays(attStart, 7); renderAttendance(); };
+  $('attThis').onclick = () => { attStart = ymd(monday(new Date())); renderAttendance(); };
+
   // ---- holiday approvals ----
   let hlFilter = 'Pending';
-  const statusClass = s => s === 'Approved' ? 'ok' : s === 'Not approved' ? 'short' : 'pend';
   function renderHolidays() {
     const list = holidays.filter(h => hlFilter === 'all' || h.status === hlFilter).sort((a, b) => (b.created || 0) - (a.created || 0));
     const tb = $('hlRows');
@@ -144,7 +214,7 @@
     const id = b.dataset.id, status = b.dataset.s, h = holidays.find(x => x.id === id); if (!h) return;
     const noteEl = document.querySelector(`[data-note="${CSS.escape(id)}"]`);
     const patch = { status, adminNote: status === 'Pending' ? '' : (noteEl ? noteEl.value.trim() : ''), decidedBy: me.name, decidedAt: Date.now() };
-    try { await ASQ.updateHoliday(id, patch); Object.assign(h, patch); renderHolidays(); renderTeam(); } catch (x) { fail(x); }
+    try { await ASQ.updateHoliday(id, patch); Object.assign(h, patch); renderHolidays(); renderTeam(); renderAttendance(); } catch (x) { fail(x); }
   });
 
   // ---- documents: stored only in this browser (IndexedDB) ----
@@ -212,9 +282,9 @@
 
   // ---- start ----
   try { await loadAll(); } catch (e) { console.error(e); $('loading').textContent = 'Could not load team data. Check your internet connection and refresh.'; return; }
-  renderTeam(); renderHolidays();
+  renderTeam(); renderAttendance(); renderHolidays();
   try { await loadDocs(); } catch (e) { console.error(e); }
   renderDocs();
   $('loading').remove();
-  setInterval(async () => { try { await loadAll(); renderTeam(); if (!document.querySelector('.note-in:focus')) renderHolidays(); } catch (e) {} }, 60000);
+  setInterval(async () => { try { await loadAll(); renderTeam(); renderAttendance(); if (!document.querySelector('.note-in:focus')) renderHolidays(); } catch (e) {} }, 60000);
 })();
