@@ -20,7 +20,7 @@
   const statusOf = (e, p) => toMin(e.start) > toMin(p.shiftS || DEF.shiftS) + 10 ? 'late' : worked(e) < (p.daily || DEF.daily) * 60 - 15 ? 'short' : 'ok';
   const TAG = { late: '<span class="tag late">Late login</span>', short: '<span class="tag short">Short day</span>', ok: '<span class="tag ok">On time</span>' };
 
-  $('who').textContent = me.name + ' (Admin)';
+  $('who').textContent = me.name;
   $('today').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   if (ASQ.mode === 'local') $('modeNote').classList.remove('hidden');
   $('btnLogout').onclick = async () => { try { await ASQ.signOut(); } catch (e) {} ASQ.clearSession(); location.href = 'signin.html'; };
@@ -35,7 +35,7 @@
       return { ...u, profile: profile || {}, entries, tasks, live };
     }));
     team = people;
-    holidays = await ASQ.listHolidays();
+    holidays = (await ASQ.listHolidays()).filter(h => h.username !== me.username);   // employees' requests only
   }
 
   // ---- periods ----

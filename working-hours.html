@@ -120,6 +120,12 @@
   /* Holiday requests */
   .hl-form{grid-template-columns:150px 150px 170px 1fr auto}
   .tag.pend{background:#FFFBEB;color:var(--warn)}
+  .emp-name{font-weight:600;color:var(--ink)} .emp-sub{font-size:.82rem;color:var(--muted)}
+  .note-in{min-width:130px;padding:7px 10px;font-size:.88rem}
+  .act{display:flex;gap:6px;flex-wrap:wrap}
+  #holidayCard td{white-space:normal}
+  .approve{background:#ECFDF5;color:var(--ok);border-color:#A7F3D0}.approve:hover{background:var(--ok);color:#fff;border-color:var(--ok)}
+  .reject{background:#FEF2F2;color:var(--danger);border-color:#FECACA}.reject:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
   .loading{position:fixed;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;z-index:300;color:var(--muted);font-weight:600}
   @media (max-width:960px){.hl-form{grid-template-columns:1fr 1fr}}
 
@@ -184,7 +190,7 @@
 
 <section class="page-head">
   <div class="container">
-    <span class="label">Employee portal</span>
+    <span class="label" id="portalLabel">Employee portal</span>
     <h1 id="hello">Welcome</h1>
     <p class="sub" id="today"></p>
   </div>
@@ -273,10 +279,10 @@
 
   <div class="card" style="margin-bottom:1.5rem" id="holidayCard">
     <div class="tablehead">
-      <h3 style="margin:0">Holiday requests</h3>
+      <h3 style="margin:0" id="hlTitle">Holiday requests</h3>
       <span class="muted" id="hlSummary"></span>
     </div>
-    <div class="taskform hl-form">
+    <div class="taskform hl-form" id="hlForm">
       <div><label for="hFrom">From</label><input type="date" id="hFrom"></div>
       <div><label for="hTo">To</label><input type="date" id="hTo"></div>
       <div><label for="hType">Type</label><select id="hType"><option>Casual leave</option><option>Sick leave</option><option>Personal leave</option><option>Festival holiday</option><option>Other</option></select></div>
@@ -285,7 +291,7 @@
     </div>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>Dates</th><th class="num">Days</th><th>Type</th><th>Reason</th><th>Status</th><th>Admin note</th><th></th></tr></thead>
+        <thead id="hlHead"><tr><th>Dates</th><th class="num">Days</th><th>Type</th><th>Reason</th><th>Status</th><th>Admin note</th><th></th></tr></thead>
         <tbody id="hlRows"></tbody>
       </table>
     </div>

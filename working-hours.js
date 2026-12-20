@@ -24,14 +24,22 @@
 
   // ---- load data ----
   let entries = [], tasks = [], holidays = [], saved = null;
+  // the admin sees employees' requests; employees see their own
+  const loadHolidays = async () => isAdmin ? (await ASQ.listHolidays()).filter(h => h.username !== user) : ASQ.listHolidays(user);
   try {
     [entries, tasks, holidays, saved] = await Promise.all([
-      ASQ.list(user, 'entries'), ASQ.list(user, 'tasks'), ASQ.listHolidays(user), ASQ.getProfile(user)
+      ASQ.list(user, 'entries'), ASQ.list(user, 'tasks'), loadHolidays(), ASQ.getProfile(user)
     ]);
   } catch (e) { console.error(e); $('loading').textContent = 'Could not load your data. Check your internet connection and refresh.'; return; }
   let prof = Object.assign({ name: loginName, phone: '', desig: isAdmin ? 'Admin' : '', dept: '', email: '', shiftS: '09:00', shiftE: '18:00', daily: 9, weekly: 45 }, saved || {});
   let live = loadLocal(LIVE, null);
-  if (isAdmin) $('navAdmin').classList.remove('hidden');
+  if (isAdmin) {
+    $('navAdmin').classList.remove('hidden');
+    $('portalLabel').textContent = 'Admin portal';
+    $('hlTitle').textContent = 'Employees holiday requests';
+    $('hlForm').classList.add('hidden');
+    $('hlHead').innerHTML = '<tr><th>Employee</th><th>Dates</th><th class="num">Days</th><th>Type</th><th>Reason</th><th>Status</th><th>Note to employee</th><th>Decision</th></tr>';
+  }
 
   const liveMin = () => {
     if (!live) return 0;
@@ -101,6 +109,13 @@
   $('btnHoliday').onclick = requestHoliday;
   $('hlRows').addEventListener('click', async e => {
     const b = e.target.closest('button[data-id]'); if (!b) return;
+    if (isAdmin) {
+      const h = holidays.find(x => x.id === b.dataset.id); if (!h) return;
+      const status = b.dataset.s, noteEl = document.querySelector(`[data-note="${CSS.escape(h.id)}"]`);
+      const patch = { status, adminNote: status === 'Pending' ? '' : (noteEl ? noteEl.value.trim() : ''), decidedBy: loginName, decidedAt: Date.now() };
+      try { await ASQ.updateHoliday(h.id, patch); Object.assign(h, patch); renderHolidays(); } catch (x) { fail(x); }
+      return;
+    }
     if (!confirm('Cancel this holiday request?')) return;
     try { await ASQ.removeHoliday(b.dataset.id); holidays = holidays.filter(h => h.id !== b.dataset.id); renderHolidays(); } catch (x) { fail(x); }
   });
@@ -108,6 +123,23 @@
   function renderHolidays() {
     const list = holidays.slice().sort((a, b) => b.from.localeCompare(a.from)), tb = $('hlRows');
     const pend = list.filter(h => h.status === 'Pending').length, appr = list.filter(h => h.status === 'Approved');
+    if (isAdmin) {
+      list.sort((a, b) => (a.status === 'Pending') === (b.status === 'Pending') ? (b.created || 0) - (a.created || 0) : a.status === 'Pending' ? -1 : 1);
+      $('hlSummary').textContent = list.length ? `${pend} pending · ${list.length} total` : '';
+      tb.innerHTML = list.length ? '' : '<tr><td colspan="8" class="empty">No holiday requests from employees yet.</td></tr>';
+      list.forEach(h => {
+        const p = h.status === 'Pending';
+        tb.insertAdjacentHTML('beforeend', `<tr>
+          <td><div class="emp-name">${esc(h.name)}</div><div class="emp-sub">${esc(h.username)}</div></td>
+          <td>${esc(dshort(h.from))}${h.to !== h.from ? ' – ' + esc(dshort(h.to)) : ''}</td><td class="num">${esc(h.days)}</td><td>${esc(h.type)}</td>
+          <td class="tasks-cell">${esc(h.reason)}</td><td><span class="tag ${statusClass(h.status)}">${esc(h.status)}</span></td>
+          <td>${p ? `<input class="note-in" data-note="${esc(h.id)}" placeholder="Optional note">` : `<span class="tasks-cell">${esc(h.adminNote) || '—'}</span>`}</td>
+          <td><div class="act">${p
+            ? `<button class="small approve" data-id="${esc(h.id)}" data-s="Approved">Approve</button><button class="small reject" data-id="${esc(h.id)}" data-s="Not approved">Not approve</button>`
+            : `<button class="ghost small" data-id="${esc(h.id)}" data-s="Pending" title="Move back to pending">Undo</button>`}</div></td></tr>`);
+      });
+      return;
+    }
     $('hlSummary').textContent = list.length ? `${appr.reduce((s, h) => s + (h.days || 0), 0)} day(s) approved · ${pend} pending` : '';
     tb.innerHTML = list.length ? '' : '<tr><td colspan="7" class="empty">No holiday requests yet.</td></tr>';
     list.forEach(h => tb.insertAdjacentHTML('beforeend',
@@ -121,7 +153,7 @@
   function showProfile() {
     const nm = prof.name || loginName;
     $('hello').textContent = 'Welcome, ' + nm.split(' ')[0];
-    $('who').textContent = nm + (isAdmin ? ' (Admin)' : '');
+    $('who').textContent = nm;
     $('pName').textContent = prof.name || 'Add your name';
     $('pRole').textContent = [prof.desig, prof.dept].filter(Boolean).join(' · ') || 'Designation · Department';
     $('pAvatar').textContent = (nm.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || 'E').toUpperCase();
@@ -303,7 +335,7 @@
   setInterval(() => { if (live) tick(); }, 1000);
   setInterval(() => { if (live) render(); }, 30000);
   // refresh holiday decisions made by the admin
-  setInterval(async () => { try { holidays = await ASQ.listHolidays(user); renderHolidays(); } catch (e) {} }, 60000);
+  setInterval(async () => { if (document.querySelector('.note-in:focus')) return; try { holidays = await loadHolidays(); renderHolidays(); } catch (e) {} }, 60000);
 
   showProfile(); render(); renderHolidays();
   $('loading').remove();
