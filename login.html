@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Login - AutoSquad</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        /* Same design tokens as the homepage */
+        :root {
+            --primary: #0EA5E9;
+            --primary-dark: #0369A1;
+            --navy: #0B1220;
+            --navy-2: #111A2E;
+            --text: #1E293B;
+            --muted: #64748B;
+            --border: #E2E8F0;
+            --circuit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='rgb(14,165,233)' stroke-width='1.2'%3E%3Cpath d='M0 40h40l20 20h40M100 60v40l20 20h40M40 160v-30l20-20h30M160 20h-30l-15 15v25M20 0v20l15 15'/%3E%3Ccircle cx='100' cy='60' r='3'/%3E%3Ccircle cx='90' cy='110' r='3'/%3E%3Ccircle cx='115' cy='60' r='2.5'/%3E%3Ccircle cx='35' cy='35' r='2.5'/%3E%3C/svg%3E");
+        }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Manrope', system-ui, sans-serif; color: var(--text);
+            min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 24px; position: relative; overflow-x: hidden;
+            background:
+                radial-gradient(600px circle at 85% 15%, rgba(14, 165, 233, 0.28), transparent 60%),
+                radial-gradient(520px circle at 5% 95%, rgba(3, 105, 161, 0.30), transparent 60%),
+                linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 55%, #0d2547 100%);
+            -webkit-font-smoothing: antialiased;
+        }
+        body::before {
+            content: ""; position: fixed; inset: 0; pointer-events: none;
+            background: var(--circuit); background-size: 160px 160px; opacity: .3;
+            -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 0%, transparent 75%);
+                    mask-image: radial-gradient(ellipse at 50% 40%, #000 0%, transparent 75%);
+        }
+
+        .signin-container {
+            position: relative; z-index: 1; width: 100%; max-width: 440px;
+            background: #fff; border-radius: 18px; padding: 40px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, .35);
+        }
+
+        .logo-section { text-align: center; margin-bottom: 28px; }
+        .logo-placeholder { display: block; width: 220px; max-width: 80%; margin: 0 auto 24px; }
+        .logo-placeholder img { display: block; width: 100%; height: auto; }
+
+        .signin-title { font-family: 'Sora', sans-serif; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; color: var(--text); margin-bottom: 6px; }
+        .signin-subtitle { color: var(--muted); font-size: 1rem; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; font-weight: 700; font-size: .92rem; margin-bottom: 8px; }
+        .form-input {
+            width: 100%; padding: 13px 16px; border: 1.5px solid var(--border); border-radius: 10px;
+            font: inherit; color: var(--text); background: #fff; transition: border-color .2s, box-shadow .2s;
+        }
+        .form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(14, 165, 233, .15); }
+
+        .remember-forgot { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; font-size: .92rem; }
+        .remember-me { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+        .remember-me input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--primary); }
+        .forgot-password { color: var(--primary-dark); text-decoration: none; font-weight: 700; }
+        .forgot-password:hover { color: var(--primary); }
+
+        .signin-btn {
+            width: 100%; padding: 15px; border: none; border-radius: 10px; cursor: pointer;
+            background: var(--primary); color: #fff; font: inherit; font-weight: 700;
+            transition: transform .2s, box-shadow .2s, background .2s;
+        }
+        .signin-btn:hover { transform: translateY(-2px); background: var(--primary-dark); box-shadow: 0 10px 25px rgba(14, 165, 233, .4); }
+        .signin-btn:active { transform: none; }
+
+        .error-message, .success-message { font-size: .92rem; margin-top: 12px; padding: 10px 12px; border-radius: 8px; display: none; }
+        .error-message { color: #DC2626; background: rgba(220, 38, 38, .08); }
+        .success-message { color: #059669; background: rgba(5, 150, 105, .08); }
+
+        .signup-link { text-align: center; margin-top: 22px; color: var(--muted); font-size: .92rem; }
+        .signup-link a { color: var(--primary-dark); font-weight: 700; text-decoration: none; }
+        .signup-link a:hover { color: var(--primary); }
+
+        .back-home { position: relative; z-index: 1; margin-top: 22px; color: #CBD5E1; text-decoration: none; font-weight: 600; font-size: .95rem; }
+        .back-home:hover { color: #fff; }
+
+        @media (max-width: 480px) { .signin-container { padding: 28px 22px; } }
+
+        /* ===== Light theme (option C) ===== */
+        body { background: radial-gradient(700px circle at 85% 10%, rgba(14,165,233,.12), transparent 60%), linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%) !important; }
+        body::before { opacity: .12 !important; }
+        .signin-container { border: 1px solid var(--border); box-shadow: 0 30px 60px rgba(2,8,23,.12) !important; }
+        .back-home { color: #475569 !important; }
+        .back-home:hover { color: var(--primary-dark) !important; }
+
+
+        /* ===== Plain style (matches the new homepage) ===== */
+        :root { --primary: #0B72C4; --primary-dark: #085A9C; --text: #1F2A30; --muted: #6B7A82; --border: #E3E8EB; }
+        body { font-family: 'Inter', system-ui, sans-serif !important; background: #F5F7F8 !important; }
+        body::before { display: none; }
+        .signin-container { border-radius: 6px; border: 1px solid var(--border); box-shadow: 0 14px 34px rgba(20,28,32,.08) !important; }
+        .signin-title { font-family: 'Inter', sans-serif; letter-spacing: -0.02em; }
+        .form-input { border: 1px solid #CED6DA; border-radius: 4px; }
+        .form-input:focus { box-shadow: 0 0 0 3px rgba(11,114,196,.15); }
+        .signin-btn { border-radius: 4px; }
+        .signin-btn:hover { transform: none; box-shadow: none; }
+        .back-home { color: #44525A !important; }
+        .back-home:hover { color: var(--primary) !important; }
+    </style>
+</head>
+<body>
+    <div class="signin-container">
+        <div class="logo-section">
+            <a href="index.html" class="logo-placeholder" aria-label="AutoSquad Tech home">
+                <img src="Logo-New.png" alt="AutoSquad Technology Services" width="492" height="146" />
+            </a>
+            <h1 class="signin-title">Employee Login</h1>
+            <p class="signin-subtitle" id="loginSub">Enter your username and password</p>
+        </div>
+
+        <form id="loginForm" class="signin-form" novalidate>
+            <div class="form-group">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" id="username" name="username" class="form-input" placeholder="Enter your username" autocomplete="username" required>
+            </div>
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" name="password" class="form-input" placeholder="Enter your password" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="signin-btn" id="loginBtn">Login</button>
+            <div class="error-message" id="errorMessage" role="alert"></div>
+            <div class="success-message" id="successMessage" role="status"></div>
+        </form>
+
+        <div class="signup-link">No account yet? <a href="signup.html">Create one</a> &middot; <a href="signin.html" id="backSignin">Back to sign in</a></div>
+    </div>
+    <a href="index.html" class="back-home">&larr; Back to autosquadtech.com</a>
+
+    <script>
+        // ===== EMPLOYEE LIST =====
+        // One line per employee. "hash" is a fingerprint of the password, so the real password
+        // is not written in this file. Send the usernames and passwords to your developer to
+        // generate the hashes (see the note in the README of this change).
+        // The example below is only for testing: username "demo", password "demo123". Remove it.
+        const USERS = [
+            { username: "demo", name: "Demo Employee", hash: "b0c2e639eedf612b7f964a045c290a0b0df0dff23a803fc606ebbaf5a9342b85" }
+        ];
+
+        (function () {
+            const signedInEmail = sessionStorage.getItem('asq_user') || localStorage.getItem('asq_user');
+            if (!signedInEmail) { location.replace('signin.html'); return; }   // must do step 1 first
+
+            const form = document.getElementById('loginForm');
+            const err = document.getElementById('errorMessage');
+            const ok = document.getElementById('successMessage');
+            const show = (el, msg) => { err.style.display = ok.style.display = 'none'; el.textContent = msg; el.style.display = 'block'; };
+
+            async function sha256(text) {
+                const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const username = document.getElementById('username').value.trim().toLowerCase();
+                const password = document.getElementById('password').value;
+                if (!username || !password) { show(err, 'Please enter your username and password.'); return; }
+                if (!window.crypto || !crypto.subtle) { show(err, 'Please open this page over https.'); return; }
+                let saved = [];
+                try { saved = JSON.parse(localStorage.getItem('asq_accounts')) || []; } catch (x) {}
+                const user = USERS.concat(saved).find(u => u.username.toLowerCase() === username);
+                const hash = await sha256(username + ':' + password);
+                if (!user || user.hash !== hash) { show(err, 'Incorrect username or password.'); return; }
+                try {
+                    sessionStorage.setItem('asq_username', user.username.toLowerCase());
+                    sessionStorage.setItem('asq_name', user.name || user.username);
+                    sessionStorage.setItem('asq_auth', '1');
+                    sessionStorage.setItem('asq_login_at', String(Date.now()));   // records login time
+                } catch (x) {}
+                show(ok, 'Login successful! Opening your working hours...');
+                setTimeout(() => { location.href = 'working-hours.html'; }, 800);
+            });
+
+            document.getElementById('backSignin').addEventListener('click', () => {
+                try { sessionStorage.removeItem('asq_user'); localStorage.removeItem('asq_user'); } catch (x) {}
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -145,31 +145,12 @@
         </form>
 
         <div class="signup-link">
-            Don't have an account? <a href="#" id="signupLink">Sign up here</a>
+            Don't have an account? <a href="signup.html" id="signupLink">Sign up here</a>
         </div>
     </div>
     <a href="index.html" class="back-home">&larr; Back to autosquadtech.com</a>
 
     <script>
-        // Demo user credentials for different roles
-        const demoUsers = {
-            admin: {
-                email: 'admin@company.com',
-                password: 'admin123',
-                dashboard: '/admin-dashboard.html'
-            },
-            manager: {
-                email: 'manager@company.com',
-                password: 'manager123',
-                dashboard: '/manager-dashboard.html'
-            },
-            employee: {
-                email: 'employee@company.com',
-                password: 'employee123',
-                dashboard: '/employee-dashboard.html'
-            }
-        };
-
         class SignInManager {
             constructor() {
                 this.form = document.getElementById('signinForm');
@@ -197,16 +178,18 @@
                     return;
                 }
 
-                // Simulate login
-                const user = demoUsers['employee']; // Default to employee for demo
-                if (email === user.email && password === user.password) {
+                // Any email + password continues; the real check is on login.html (username + password)
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    this.showMessage('error', 'Please enter a valid email address');
+                    return;
+                }
+                {
                     this.showMessage('success', 'Login successful! Redirecting...');
                     // Simulate redirect
+                    try { sessionStorage.setItem('asq_user', email); } catch (err) {}
                     setTimeout(() => {
-                        window.location.href = user.dashboard;
-                    }, 2000);
-                } else {
-                    this.showMessage('error', 'Invalid email or password');
+                        window.location.href = 'login.html';   // step 2: username + password
+                    }, 1000);
                 }
             }
 
