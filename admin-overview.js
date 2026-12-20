@@ -325,13 +325,16 @@
     box.innerHTML = '';
     for (const d of docs) {
       const url = URL.createObjectURL(await blobOf(d)); urls.push(url);
-      const isImg = d.mime.startsWith('image/');
-      box.insertAdjacentHTML('beforeend', `<div class="doc">
-        <div class="doc-thumb">${isImg ? `<img src="${url}" alt="${esc(d.label)}">` : 'PDF'}</div>
-        <div class="doc-body"><b>${esc(d.label)}</b><span class="muted">${esc(d.type)} · ${(d.size / 1024).toFixed(0)} KB · ${new Date(d.added).toLocaleDateString()}</span>
+      const side = /front/i.test(d.type) ? 'Front' : /back/i.test(d.type) ? 'Back' : '';
+      const kind = d.mime === 'application/pdf' ? 'PDF' : 'IMG';
+      box.insertAdjacentHTML('beforeend', `<div class="doc-row">
+        <div class="doc-ico" aria-hidden="true">${kind}</div>
+        <div class="doc-info"><b>${esc(d.label)}</b>${side ? `<span class="side">${side}</span>` : ''}
+          <span class="muted">${esc(d.type)} · ${(d.size / 1024).toFixed(0)} KB · ${new Date(d.added).toLocaleDateString()}</span></div>
         <div class="act"><button class="ghost small" data-doc="view" data-id="${esc(d.id)}">View</button>
-        <a class="btn ghost small" href="${url}" download="${esc(d.fileName)}">Download</a>
-        <button class="small reject" data-doc="del" data-id="${esc(d.id)}">Delete</button></div></div></div>`);
+          <a class="btn ghost small" href="${url}" download="${esc(d.fileName)}">Download</a>
+          <button class="small reject" data-doc="del" data-id="${esc(d.id)}">Delete</button></div>
+      </div>`);
     }
   }
 
@@ -386,9 +389,10 @@
   };
 
   // wording + moving documents saved earlier in this browser
-  $('docNotice').textContent = ASQ.mode === 'demo' ? 'Demo mode: documents you add here are only kept until you close this page.' : ONLINE
-    ? 'Stored securely in your Firebase database. Only your admin account can open them, from any device. Nothing is saved on GitHub or the public website. Photos are reduced to fit (max 700 KB per file).'
-    : 'Test mode: saved only in this browser on this computer. Nothing is uploaded to the website or GitHub. Clearing browser data deletes them, so keep the originals.';
+  // no message when stored in Firebase; a short note only in test/demo mode
+  if (ASQ.mode === 'firebase') $('docNotice').classList.add('hidden');
+  else $('docNotice').textContent = ASQ.mode === 'demo' ? 'Demo mode: documents you add here are only kept until you close this page.'
+    : 'Test mode: saved only in this browser on this computer. Clearing browser data deletes them, so keep the originals.';
   async function offerMove() {
     if (!ONLINE) return;
     let old = [];

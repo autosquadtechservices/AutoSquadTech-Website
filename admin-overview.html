@@ -171,13 +171,17 @@
   .approve{background:#ECFDF5;color:var(--ok);border-color:#A7F3D0}.approve:hover{background:var(--ok);color:#fff;border-color:var(--ok)}
   .reject{background:#FEF2F2;color:var(--danger);border-color:#FECACA}.reject:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
   .doc-form{display:grid;grid-template-columns:220px 1fr 1fr auto;gap:12px;align-items:end;margin-bottom:16px}
-  .docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
-  .doc{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
-  .doc-thumb{height:140px;background:var(--soft);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);font-weight:700}
-  .doc-thumb img{width:100%;height:100%;object-fit:cover}
-  .doc-body{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
-  .doc-body b{color:var(--ink);font-size:.95rem}
-  .doc-body .act{flex-wrap:wrap}
+  .docs{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  .doc-row{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fff}
+  .doc-row:last-child{border-bottom:0}
+  .doc-ico{width:34px;height:34px;border-radius:4px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-size:.7rem;font-weight:700;color:var(--muted);flex:none}
+  .doc-info{flex:1;min-width:0}
+  .doc-info b{color:var(--ink);font-size:.95rem}
+  .doc-info .muted{display:block;font-size:.82rem}
+  .doc-row .act{display:flex;gap:6px;flex-wrap:nowrap}
+  .side{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#EFF6FF;color:var(--accent);margin-left:6px;vertical-align:1px}
+  .viewer img,.viewer iframe{width:100%;max-height:75vh;object-fit:contain;border:0;min-height:60vh}
+  @media (max-width:640px){.doc-row{flex-wrap:wrap}.doc-row .act{width:100%}}
   .att td,.att th{text-align:center;white-space:nowrap}
   .att td:first-child,.att th:first-child{text-align:left}
   .att th small{display:block;font-weight:400;letter-spacing:0;text-transform:none;font-size:.75rem}
@@ -322,7 +326,7 @@
       <div><label for="dType">Document</label>
         <select id="dType"><option>Aadhaar card - front</option><option>Aadhaar card - back</option><option>PAN card</option><option>Passport</option><option>Driving licence</option><option>Other</option></select></div>
       <div><label for="dName">Name (optional)</label><input id="dName" placeholder="e.g. Suraj Aadhaar front"></div>
-      <div><label for="dFile">File (image or PDF)</label><input type="file" id="dFile" accept="image/*,application/pdf"></div>
+      <div><label for="dFile">File (image or PDF, max 700 KB)</label><input type="file" id="dFile" accept="image/*,application/pdf"></div>
       <div><button class="primary" id="btnDoc">Save document</button></div>
     </div>
     <div class="saved-msg hidden" id="docSaved" role="status"></div>
