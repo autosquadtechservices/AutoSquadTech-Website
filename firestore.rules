@@ -1,0 +1,30 @@
+rules_version = '2';
+// AutoSquad working hours - Firestore security rules
+// Paste this into: Firebase console > Firestore Database > Rules > Publish
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn()   { return request.auth != null; }
+    function isUser(u)    { return signedIn() && request.auth.token.email == u + '@autosquadtech.com'; }
+    function isAdmin()    { return signedIn() && request.auth.token.email == 'suraj.sanga@autosquadtech.com'; }
+    function myName()     { return request.auth.token.email.split('@')[0]; }
+
+    // Each employee's profile, hours and tasks: the employee and the admin only
+    match /employees/{u} {
+      allow read, write: if isUser(u) || isAdmin();
+      match /{sub}/{id} {
+        allow read, write: if isUser(u) || isAdmin();
+      }
+    }
+
+    // Holiday requests
+    match /holidays/{id} {
+      allow read:   if isAdmin() || (signedIn() && resource.data.username == myName());
+      allow create: if signedIn() && request.resource.data.username == myName()
+                    && request.resource.data.status == 'Pending';
+      allow update: if isAdmin();                                   // only the admin approves
+      allow delete: if isAdmin() || (signedIn() && resource.data.username == myName()
+                    && resource.data.status == 'Pending');          // employee can cancel while pending
+    }
+  }
+}

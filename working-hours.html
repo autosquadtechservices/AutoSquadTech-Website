@@ -117,6 +117,12 @@
   .tasks-cell{white-space:normal;max-width:260px;font-size:.85rem;color:var(--muted)}
 
 
+  /* Holiday requests */
+  .hl-form{grid-template-columns:150px 150px 170px 1fr auto}
+  .tag.pend{background:#FFFBEB;color:var(--warn)}
+  .loading{position:fixed;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;z-index:300;color:var(--muted);font-weight:600}
+  @media (max-width:960px){.hl-form{grid-template-columns:1fr 1fr}}
+
   /* Overview window */
   .ov-back{position:fixed;inset:0;background:rgba(20,28,32,.55);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
   .ov{background:#fff;border-radius:6px;width:100%;max-width:1000px;padding:1.75rem;box-shadow:0 20px 50px rgba(20,28,32,.25)}
@@ -158,6 +164,7 @@
 </style>
 </head>
 <body>
+<div class="loading" id="loading">Loading your working hours...</div>
 <header>
   <div class="container nav">
     <a href="index.html" class="logo" aria-label="AutoSquad Tech home"><img src="Logo-New.png" alt="AutoSquad Technology Services" width="142" height="42"></a>
@@ -166,6 +173,7 @@
       <li><a href="careers.html">Careers</a></li>
       <li><a href="working-hours.html" class="active">Working hours</a></li>
       <li><a href="change-password.html">Change password</a></li>
+      <li id="navAdmin" class="hidden"><a href="admin-overview.html">Admin overview</a></li>
     </ul>
     <div class="user">
       <span>Signed in as <b id="who">Employee</b></span>
@@ -263,6 +271,26 @@
     <ul class="tasklist" id="taskList"></ul>
   </div>
 
+  <div class="card" style="margin-bottom:1.5rem" id="holidayCard">
+    <div class="tablehead">
+      <h3 style="margin:0">Holiday requests</h3>
+      <span class="muted" id="hlSummary"></span>
+    </div>
+    <div class="taskform hl-form">
+      <div><label for="hFrom">From</label><input type="date" id="hFrom"></div>
+      <div><label for="hTo">To</label><input type="date" id="hTo"></div>
+      <div><label for="hType">Type</label><select id="hType"><option>Casual leave</option><option>Sick leave</option><option>Personal leave</option><option>Festival holiday</option><option>Other</option></select></div>
+      <div class="wide"><label for="hReason">Reason</label><input id="hReason" placeholder="e.g. Family function"></div>
+      <div><button class="primary" id="btnHoliday">Request</button></div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Dates</th><th class="num">Days</th><th>Type</th><th>Reason</th><th>Status</th><th>Admin note</th><th></th></tr></thead>
+        <tbody id="hlRows"></tbody>
+      </table>
+    </div>
+  </div>
+
   <div class="bottom">
     <div class="card">
       <div class="tablehead">
@@ -347,270 +375,12 @@
   </div>
 </footer>
 
-<script>
-(function(){
-  const $ = id => document.getElementById(id);
-  const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch(e){ return d; } };
-  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
-  const sget = k => { try { return sessionStorage.getItem(k) || localStorage.getItem(k); } catch(e){ return null; } };
-
-  // ---- who is signed in (set by signin.html) ----
-  const email = sget('asq_user');
-  // Only open after signing in with username + password
-  if (sget('asq_auth') !== '1' || !sget('asq_username')) { location.replace('signin.html'); return; }
-  const role = sget('asq_role') || 'Employee';
-  const user = sget('asq_username');
-  const loginName = sget('asq_name') || user;
-  const KEY = 'asq_hours_' + user, LIVE = 'asq_live_' + user, PROF = 'asq_profile_' + user, TASKS = 'asq_tasks_' + user;
-
-  let entries = load(KEY, []);   // {id,date,start,end,breakMin}
-  let live = load(LIVE, null);   // {start,breakStart,breakMin}
-  let tasks = load(TASKS, []);   // {id,date,text,hours,status}
-  let prof = Object.assign({ name: loginName, phone:'', desig: role === 'Admin' ? 'Admin' : '', dept:'', email: email || '', shiftS:'09:00', shiftE:'18:00', daily:9, weekly:45 }, load(PROF, {}));
-
-  // ---- helpers ----
-  const pad = n => String(n).padStart(2,'0');
-  const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-  const hm  = d => pad(d.getHours())+':'+pad(d.getMinutes());
-  const toMin = t => { const [h,m] = String(t).split(':').map(Number); return h*60+m; };
-  const fmt = m => { m = Math.max(0, Math.round(m)); return Math.floor(m/60)+'h '+pad(m%60)+'m'; };
-  const t12 = t => { if (!t) return '—'; let [h,m] = t.split(':').map(Number); const ap = h>=12?'PM':'AM'; h = h%12||12; return h+':'+pad(m)+' '+ap; };
-  const worked = e => { let d = toMin(e.end) - toMin(e.start); if (d < 0) d += 1440; return Math.max(0, d - (e.breakMin||0)); };
-  const monday = d => { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x; };
-  const liveMin = () => {
-    if (!live) return 0;
-    const now = Date.now();
-    const brk = live.breakMin*60000 + (live.breakStart ? now - live.breakStart : 0);
-    return Math.max(0, (now - live.start - brk) / 60000);
-  };
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-
-  // ---- auto-login: signin.html leaves the sign-in time here ----
-  const pending = sget('asq_login_at');
-  if (pending) {
-    try { sessionStorage.removeItem('asq_login_at'); localStorage.removeItem('asq_login_at'); } catch(e){}
-    if (!live) { live = { start: +pending || Date.now(), breakStart: null, breakMin: 0 }; save(LIVE, live); }
-  }
-
-  let weekStart = monday(new Date());
-  $('today').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-  $('mDate').value = ymd(new Date());
-  $('kDate').value = ymd(new Date());
-
-  // ---- daily tasks ----
-  const tasksOn = d => tasks.filter(t => t.date === d);
-  function addTask(){
-    const text = $('kText').value.trim(), date = $('kDate').value;
-    if (!text || !date) return alert('Please enter the task and date.');
-    tasks.push({ id: Date.now(), date, text, hours: Math.max(0, +$('kTime').value || 0), status: $('kStatus').value });
-    save(TASKS, tasks); $('kText').value = ''; $('kTime').value = ''; $('kText').focus(); render();
-  }
-  $('btnTask').onclick = addTask;
-  $('kText').addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
-  $('kDate').onchange = () => render();
-  window.asqDelTask = id => { tasks = tasks.filter(t => t.id !== id); save(TASKS, tasks); render(); };
-  window.asqToggleTask = id => { const t = tasks.find(t => t.id === id); if (t) { t.status = t.status === 'Done' ? 'In progress' : 'Done'; save(TASKS, tasks); render(); } };
-  function renderTasks(){
-    const d = $('kDate').value || ymd(new Date()), list = tasksOn(d), ul = $('taskList');
-    const label = d === ymd(new Date()) ? 'today' : new Date(d+'T00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
-    const hrs = list.reduce((s,t) => s + (+t.hours||0), 0), done = list.filter(t => t.status === 'Done').length;
-    $('taskSummary').textContent = list.length ? `${done} of ${list.length} done ${label} · ${hrs ? hrs + 'h logged' : ''}` : '';
-    ul.innerHTML = list.length ? '' : `<li class="empty" style="justify-content:center;border:0">No tasks added for ${esc(label)} yet.</li>`;
-    list.forEach(t => ul.insertAdjacentHTML('beforeend',
-      `<li><span class="t">${esc(t.text)}</span><span class="d">${t.hours ? t.hours + 'h' : ''}</span>
-       <button class="tag ${t.status === 'Done' ? 'ok' : 'prog'}" style="border:0;cursor:pointer" title="Change status" onclick="asqToggleTask(${+t.id})">${esc(t.status)}</button>
-       <button class="x" title="Delete" onclick="asqDelTask(${+t.id})">×</button></li>`));
-  }
-
-  // ---- profile ----
-  function showProfile(){
-    const nm = prof.name || (email ? email.split('@')[0] : 'Employee');
-    $('hello').textContent = 'Welcome, ' + nm.split(' ')[0];
-    $('who').textContent = nm + (role === 'Admin' ? ' (Admin)' : '');
-    $('pName').textContent = prof.name || 'Add your name';
-    $('pRole').textContent = [prof.desig, prof.dept].filter(Boolean).join(' · ') || 'Designation · Department';
-    $('pAvatar').textContent = (nm.trim().split(/\s+/).map(w => w[0]).join('').slice(0,2) || 'E').toUpperCase();
-    $('pEmail').textContent = prof.email || '—';
-    $('pPhone').textContent = prof.phone || '—';
-    $('pShift').textContent = t12(prof.shiftS) + ' – ' + t12(prof.shiftE);
-    $('pDaily').textContent = prof.daily + ' hours';
-    $('pWeekly').textContent = prof.weekly + ' hours';
-    $('mStart').value = prof.shiftS; $('mEnd').value = prof.shiftE;
-  }
-  const fields = {fName:'name',fPhone:'phone',fDesig:'desig',fDept:'dept',fEmail:'email',fShiftS:'shiftS',fShiftE:'shiftE',fDaily:'daily',fWeekly:'weekly'};
-  $('btnEdit').onclick = () => {
-    for (const f in fields) $(f).value = prof[fields[f]];
-    $('profView').classList.add('hidden'); $('profEdit').classList.remove('hidden'); $('btnEdit').classList.add('hidden');
-  };
-  const closeEdit = () => { $('profView').classList.remove('hidden'); $('profEdit').classList.add('hidden'); $('btnEdit').classList.remove('hidden'); };
-  $('btnCancel').onclick = closeEdit;
-  $('btnSave').onclick = () => {
-    for (const f in fields) prof[fields[f]] = $(f).value.trim();
-    prof.daily = +prof.daily || 9; prof.weekly = +prof.weekly || 45;
-    prof.shiftS = prof.shiftS || '09:00'; prof.shiftE = prof.shiftE || '18:00';
-    save(PROF, prof); closeEdit(); showProfile(); render();
-  };
-
-  // ---- login / break / logout ----
-  function endSession(){
-    if (!live) return;
-    if (live.breakStart) { live.breakMin += (Date.now() - live.breakStart)/60000; live.breakStart = null; }
-    const s = new Date(live.start), e = new Date();
-    entries.push({ id: Date.now(), date: ymd(s), start: hm(s), end: hm(e), breakMin: Math.round(live.breakMin) });
-    live = null; save(KEY, entries); try { localStorage.removeItem(LIVE); } catch(e){}
-  }
-  $('btnIn').onclick = () => { live = { start: Date.now(), breakStart: null, breakMin: 0 }; save(LIVE, live); render(); };
-  $('btnBreak').onclick = () => {
-    if (!live) return;
-    if (live.breakStart) { live.breakMin += (Date.now() - live.breakStart)/60000; live.breakStart = null; }
-    else live.breakStart = Date.now();
-    save(LIVE, live); render();
-  };
-  $('btnOut').onclick = () => { endSession(); render(); };
-  $('btnLogout').onclick = () => {
-    if (live && !confirm('Log out and record your logout time now?')) return;
-    endSession();
-    try { ['asq_user','asq_username','asq_name','asq_role','asq_auth'].forEach(k => { sessionStorage.removeItem(k); localStorage.removeItem(k); }); } catch(e){}
-    location.href = 'signin.html';
-  };
-
-  // ---- manual entry ----
-  $('btnAdd').onclick = () => {
-    const date = $('mDate').value, start = $('mStart').value, end = $('mEnd').value;
-    if (!date || !start || !end) return alert('Please fill in date, login and logout.');
-    entries.push({ id: Date.now(), date, start, end, breakMin: Math.max(0, +$('mBreak').value || 0) });
-    save(KEY, entries); weekStart = monday(new Date(date+'T00:00')); render();
-  };
-
-  // ---- week navigation ----
-  $('prev').onclick = () => { weekStart.setDate(weekStart.getDate()-7); render(); };
-  $('next').onclick = () => { weekStart.setDate(weekStart.getDate()+7); render(); };
-  $('thisWeek').onclick = () => { weekStart = monday(new Date()); render(); };
-
-  function inRange(from, to){
-    const s = ymd(from), e = ymd(to);
-    return entries.filter(x => x.date >= s && x.date <= e).sort((a,b) => (a.date+a.start).localeCompare(b.date+b.start));
-  }
-  const weekEnd = ws => { const e = new Date(ws); e.setDate(e.getDate()+6); return e; };
-
-  function statusTag(e){
-    const late = toMin(e.start) > toMin(prof.shiftS) + 10;
-    const short = worked(e) < prof.daily*60 - 15;
-    if (late) return '<span class="tag late">Late login</span>';
-    if (short) return '<span class="tag short">Short day</span>';
-    return '<span class="tag ok">On time</span>';
-  }
-
-  // ---- export ----
-  $('export').onclick = () => {
-    const rows = [['Name','Date','Login','Logout','Break (min)','Total hours','Tasks done']].concat(
-      inRange(weekStart, weekEnd(weekStart)).map(e => [prof.name, e.date, e.start, e.end, e.breakMin, (worked(e)/60).toFixed(2), tasksOn(e.date).map(t => t.text + (t.hours ? ' ('+t.hours+'h)' : '') + (t.status !== 'Done' ? ' [in progress]' : '')).join('; ')]));
-    const csv = rows.map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-    a.download = 'working-hours-' + ymd(weekStart) + '.csv'; a.click();
-  };
-
-
-  // ---- overview ----
-  let ovPeriod = 'week';
-  function ovRange(){
-    const now = new Date();
-    if (ovPeriod === 'week') return [weekStart, weekEnd(weekStart), 'Week of ' + weekStart.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})];
-    if (ovPeriod === 'month') return [new Date(now.getFullYear(), now.getMonth(), 1), new Date(now.getFullYear(), now.getMonth()+1, 0), now.toLocaleDateString(undefined,{month:'long',year:'numeric'})];
-    return [new Date(2000,0,1), new Date(2100,0,1), 'All records'];
-  }
-  function renderOverview(){
-    const [from, to, label] = ovRange(), list = inRange(from, to);
-    $('ovTitle').textContent = 'Working hours \u2013 ' + label;
-    $('ovWho').textContent = (prof.name || loginName) + (prof.desig ? ' \u00b7 ' + prof.desig : '') + (prof.dept ? ' \u00b7 ' + prof.dept : '');
-    let total = 0, late = 0, short = 0, taskCount = 0; const days = new Set();
-    const tb = $('ovRows'); tb.innerHTML = list.length ? '' : '<tr><td colspan="7" class="empty">No records for this period.</td></tr>';
-    list.forEach(e => {
-      const w = worked(e); total += w; days.add(e.date);
-      const tag = statusTag(e); if (tag.includes('late')) late++; else if (tag.includes('short')) short++;
-      const dl = new Date(e.date+'T00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-      tb.insertAdjacentHTML('beforeend', `<tr><td>${esc(dl)}</td><td>${t12(e.start)}</td><td>${t12(e.end)}</td><td class="num">${+e.breakMin||0}m</td><td class="num">${fmt(w)}</td><td>${tag}</td><td class="tasks-cell">${esc(tasksOn(e.date).map(t => t.text).join(', ')) || '\u2014'}</td></tr>`);
-    });
-    const s = ymd(from), en = ymd(to);
-    taskCount = tasks.filter(t => t.date >= s && t.date <= en && t.status === 'Done').length;
-    $('ovDays').textContent = days.size;
-    $('ovTotal').textContent = fmt(total); $('ovFoot').textContent = fmt(total);
-    $('ovAvg').textContent = fmt(days.size ? total / days.size : 0);
-    $('ovLate').textContent = late; $('ovShort').textContent = short; $('ovTasks').textContent = taskCount;
-    document.querySelectorAll('.ov-tabs button').forEach(b => b.classList.toggle('on', b.dataset.p === ovPeriod));
-  }
-  $('btnOverview').onclick = () => { ovPeriod = 'week'; renderOverview(); $('ovBack').classList.remove('hidden'); $('ovClose').focus(); };
-  $('ovClose').onclick = () => $('ovBack').classList.add('hidden');
-  $('ovBack').addEventListener('click', e => { if (e.target.id === 'ovBack') $('ovBack').classList.add('hidden'); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('ovBack').classList.add('hidden'); });
-  document.querySelectorAll('.ov-tabs button').forEach(b => b.onclick = () => { ovPeriod = b.dataset.p; renderOverview(); });
-  $('ovPrint').onclick = () => window.print();
-
-  window.asqDel = id => { if (!confirm('Delete this entry?')) return; entries = entries.filter(e => e.id !== id); save(KEY, entries); render(); };
-
-  // ---- render ----
-  function render(){
-    const we = weekEnd(weekStart), o = {month:'short',day:'numeric'};
-    $('weekLabel').textContent = weekStart.toLocaleDateString(undefined,o)+' – '+we.toLocaleDateString(undefined,{...o,year:'numeric'});
-    const list = inRange(weekStart, we), tb = $('rows');
-    let wk = 0;
-    tb.innerHTML = list.length ? '' : '<tr><td colspan="8" class="empty">No logins recorded this week.</td></tr>';
-    list.forEach(e => {
-      const w = worked(e); wk += w;
-      const dl = new Date(e.date+'T00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
-      tb.insertAdjacentHTML('beforeend', `<tr><td>${esc(dl)}</td><td>${t12(e.start)}</td><td>${t12(e.end)}</td><td class="num">${+e.breakMin||0}m</td><td class="num">${fmt(w)}</td><td>${statusTag(e)}</td><td class="tasks-cell">${esc(tasksOn(e.date).map(t => t.text).join(', ')) || '—'}</td><td><button class="x" title="Delete" onclick="asqDel(${+e.id})">×</button></td></tr>`);
-    });
-    $('wTotal').textContent = fmt(wk);
-    renderTasks();
-
-    // stats
-    const now = new Date(), todayStr = ymd(now), lm = liveMin();
-    const todays = entries.filter(e => e.date === todayStr).sort((a,b) => a.start.localeCompare(b.start));
-    const tMin = lm + todays.reduce((s,e) => s + worked(e), 0);
-    const cw = monday(now), wMin = lm + inRange(cw, weekEnd(cw)).reduce((s,e) => s + worked(e), 0);
-    const ms = new Date(now.getFullYear(), now.getMonth(), 1), me = new Date(now.getFullYear(), now.getMonth()+1, 0);
-    const monthList = inRange(ms, me);
-    const mMin = lm + monthList.reduce((s,e) => s + worked(e), 0);
-    const days = new Set(monthList.map(e => e.date)); if (live) days.add(todayStr);
-    const target = prof.weekly*60;
-    $('sWeek').textContent = fmt(wMin);
-    $('pWeek').style.width = Math.min(100, wMin/target*100) + '%';
-    $('sMonth').textContent = fmt(mMin);
-    $('sDays').textContent = days.size;
-    $('sOT').textContent = fmt(wMin - target);
-
-    // today card
-    const firstIn = todays.length ? todays[0].start : (live ? hm(new Date(live.start)) : '');
-    $('tIn').textContent = live ? t12(hm(new Date(live.start))) : t12(firstIn);
-    $('tOut').textContent = live ? '—' : (todays.length ? t12(todays[todays.length-1].end) : '—');
-    $('tTotal').textContent = fmt(tMin);
-    const pct = Math.min(100, Math.round(tMin/(prof.daily*60)*100));
-    $('pShiftBar').style.width = pct + '%'; $('shiftPct').textContent = pct + '%';
-    $('shiftNote').textContent = 'Shift progress (' + prof.daily + 'h day)';
-
-    const st = $('status');
-    $('btnIn').disabled = !!live; $('btnOut').disabled = !live; $('btnBreak').disabled = !live;
-    if (live) {
-      st.className = 'status ' + (live.breakStart ? 'brk' : 'on');
-      st.textContent = live.breakStart ? 'On break' : 'Working';
-      $('btnBreak').textContent = live.breakStart ? 'End break' : 'Start break';
-    } else {
-      st.className = 'status'; st.textContent = 'Not working';
-      $('btnBreak').textContent = 'Start break';
-    }
-    tick();
-  }
-  function tick(){
-    const s = Math.floor(liveMin()*60);
-    $('timer').textContent = pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60);
-  }
-  setInterval(() => { if (live) { tick(); } }, 1000);
-  setInterval(() => { if (live) render(); }, 30000);
-
-  showProfile(); render();
-  if (!load(PROF, null)) $('btnEdit').click();   // first visit: ask for details
-})();
-</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="users.js"></script>
+<script src="store.js"></script>
+<script src="working-hours.js"></script>
 </body>
 </html>

@@ -147,7 +147,12 @@
     </div>
     <a href="index.html" class="back-home">&larr; Back to autosquadtech.com</a>
 
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
     <script src="users.js"></script>
+    <script src="store.js"></script>
     <script>
         (function () {
             const $ = id => document.getElementById(id);
@@ -156,28 +161,20 @@
 
             $('signinForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
-                const input = $('username').value;
-                const password = $('password').value;
+                const input = $('username').value, password = $('password').value, remember = $('remember').checked;
                 if (!input.trim() || !password) { show(err, 'Username and password are required'); return; }
                 if (!window.crypto || !crypto.subtle) { show(err, 'Please open this page over https.'); return; }
-
-                const user = asqFindUser(input);
-                if (!user || (await asqHash(user, password)) !== asqCurrentHash(user)) {
-                    show(err, 'Incorrect username or password'); return;
-                }
-
-                const store = $('remember').checked ? localStorage : sessionStorage;
+                $('signinBtn').disabled = true;
                 try {
-                    ['asq_user', 'asq_username', 'asq_name', 'asq_role', 'asq_auth'].forEach(k => { sessionStorage.removeItem(k); localStorage.removeItem(k); });
-                    store.setItem('asq_username', user.username);
-                    store.setItem('asq_name', user.name);
-                    store.setItem('asq_role', user.role);
-                    store.setItem('asq_auth', '1');
+                    const user = await ASQ.signIn(input, password, remember);
+                    ASQ.setSession(user, remember);
                     sessionStorage.setItem('asq_login_at', String(Date.now()));   // records login time
-                } catch (x) {}
-
-                show(ok, 'Welcome, ' + user.name.split(' ')[0] + '! Opening your working hours...');
-                setTimeout(() => { location.href = 'working-hours.html'; }, 800);
+                    show(ok, 'Welcome, ' + user.name.split(' ')[0] + '! Opening your working hours...');
+                    setTimeout(() => { location.href = 'working-hours.html'; }, 700);
+                } catch (x) {
+                    show(err, x.message === 'bad-login' ? 'Incorrect username or password' : 'Could not sign in. Check your internet connection and try again.');
+                    $('signinBtn').disabled = false;
+                }
             });
         })();
     </script>
