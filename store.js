@@ -214,6 +214,17 @@
         H('ajay.eshwaroju', '2026-12-24', '2026-12-25', 'Festival holiday', 'Christmas with family', 'Pending');
         H('varshitha.revelli', '2026-12-31', '2026-12-31', 'Casual leave', 'New Year travel', 'Pending');
         H('sailakshmi.kuppireddy', '2026-12-07', '2026-12-08', 'Sick leave', 'Doctor appointment', 'Pending');
+        // more requests so approvals (single and bulk) can be tried
+        H('ajay.singarapu', '2026-12-04', '2026-12-04', 'Personal leave', 'Passport appointment', 'Pending');
+        H('lekhana.vatsavayi', '2026-12-10', '2026-12-11', 'Casual leave', 'Sister\'s engagement', 'Pending');
+        H('chandhanika.kokkula', '2026-12-14', '2026-12-16', 'Personal leave', 'House shifting', 'Pending');
+        H('lakshmi.sanga', '2026-12-18', '2026-12-18', 'Casual leave', 'Parent-teacher meeting', 'Pending');
+        H('sunitha.sanga', '2026-12-21', '2026-12-23', 'Festival holiday', 'Village festival', 'Pending');
+        H('varshitha.revelli', '2026-12-28', '2026-12-29', 'Personal leave', 'College project submission', 'Pending');
+        H('ajay.eshwaroju', '2026-12-02', '2026-12-02', 'Sick leave', 'Dental appointment', 'Pending');
+        H('sailakshmi.kuppireddy', '2026-12-30', '2026-12-31', 'Casual leave', 'Year-end trip', 'Pending');
+        H('lekhana.vatsavayi', '2026-11-05', '2026-11-05', 'Sick leave', 'Migraine', 'Not approved', 'Release day, please work from home if possible');
+        H('ajay.singarapu', '2026-11-30', '2026-11-30', 'Personal leave', 'Bike service', 'Not approved', 'Client demo today');
 
         const onLeave = (u, d) => data.holidays.some(h => h.username === u && h.status === 'Approved' && h.from <= d && h.to >= d);
         people.forEach(u => {

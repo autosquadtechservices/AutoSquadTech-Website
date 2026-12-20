@@ -191,13 +191,20 @@
 
   // ---- holiday approvals ----
   let hlFilter = 'Pending';
+  const selected = new Set();
   function renderHolidays() {
-    const list = holidays.filter(h => hlFilter === 'all' || h.status === hlFilter).sort((a, b) => (b.created || 0) - (a.created || 0));
+    const list = holidays.filter(h => hlFilter === 'all' || h.status === hlFilter).sort((a, b) => {
+      if ((a.status === 'Pending') !== (b.status === 'Pending')) return a.status === 'Pending' ? -1 : 1;
+      return a.from.localeCompare(b.from);
+    });
+    // forget selections that are no longer pending
+    [...selected].forEach(id => { const h = holidays.find(x => x.id === id); if (!h || h.status !== 'Pending') selected.delete(id); });
     const tb = $('hlRows');
-    tb.innerHTML = list.length ? '' : `<tr><td colspan="8" class="empty">${hlFilter === 'Pending' ? 'No pending holiday requests.' : 'No holiday requests yet.'}</td></tr>`;
+    tb.innerHTML = list.length ? '' : `<tr><td colspan="9" class="empty">${hlFilter === 'Pending' ? 'No pending holiday requests.' : 'No holiday requests yet.'}</td></tr>`;
     list.forEach(h => {
-      const pending = h.status === 'Pending';
-      tb.insertAdjacentHTML('beforeend', `<tr>
+      const pending = h.status === 'Pending', on = selected.has(h.id);
+      tb.insertAdjacentHTML('beforeend', `<tr class="${on ? 'sel' : ''}">
+        <td class="cbx">${pending ? `<input type="checkbox" data-pick="${esc(h.id)}" ${on ? 'checked' : ''} aria-label="Select ${esc(h.name)}'s request">` : ''}</td>
         <td><div class="emp-name">${esc(h.name)}</div><div class="emp-sub">${esc(h.username)}</div></td>
         <td>${esc(dshort(h.from))}${h.to !== h.from ? ' – ' + esc(dshort(h.to)) : ''}</td><td class="num">${esc(h.days)}</td><td>${esc(h.type)}</td>
         <td class="tasks-cell">${esc(h.reason)}</td><td><span class="tag ${statusClass(h.status)}">${esc(h.status)}</span></td>
@@ -206,15 +213,55 @@
           ? `<button class="small approve" data-id="${esc(h.id)}" data-s="Approved">Approve</button><button class="small reject" data-id="${esc(h.id)}" data-s="Not approved">Not approve</button>`
           : `<button class="ghost small" data-id="${esc(h.id)}" data-s="Pending" title="Move back to pending">Undo</button>`}</div></td></tr>`);
     });
+    const pendingCount = holidays.filter(h => h.status === 'Pending').length;
+    $('hlCount').textContent = list.length ? `Showing ${list.length} request${list.length > 1 ? 's' : ''}${list.length > 4 ? ' – scroll to see all' : ''}` : '';
+    $('bulkBar').classList.toggle('hidden', pendingCount === 0);
+    updateBulk();
     document.querySelectorAll('#hlTabs button').forEach(b => b.classList.toggle('on', b.dataset.f === hlFilter));
   }
+  function updateBulk() {
+    const pending = holidays.filter(h => h.status === 'Pending');
+    $('bulkCount').textContent = selected.size + ' selected';
+    $('bulkApprove').disabled = $('bulkReject').disabled = selected.size === 0;
+    $('hlAll').checked = pending.length > 0 && pending.every(h => selected.has(h.id));
+    $('hlAll').indeterminate = selected.size > 0 && !$('hlAll').checked;
+  }
   document.querySelectorAll('#hlTabs button').forEach(b => b.onclick = () => { hlFilter = b.dataset.f; renderHolidays(); });
+  $('hlRows').addEventListener('change', e => {
+    const c = e.target.closest('input[data-pick]'); if (!c) return;
+    c.checked ? selected.add(c.dataset.pick) : selected.delete(c.dataset.pick);
+    c.closest('tr').classList.toggle('sel', c.checked); updateBulk();
+  });
+  $('hlAll').onchange = () => {
+    holidays.filter(h => h.status === 'Pending').forEach(h => $('hlAll').checked ? selected.add(h.id) : selected.delete(h.id));
+    renderHolidays();
+  };
+  async function decide(ids, status, note) {
+    const at = Date.now(), done = [];
+    await Promise.all(ids.map(async id => {
+      const h = holidays.find(x => x.id === id); if (!h) return;
+      const patch = { status, adminNote: status === 'Pending' ? '' : note, decidedBy: me.name, decidedAt: at };
+      await ASQ.updateHoliday(id, patch); Object.assign(h, patch); done.push(id);
+    }));
+    return done;
+  }
+  async function bulk(status) {
+    const ids = [...selected];
+    if (!ids.length) return;
+    const word = status === 'Approved' ? 'Approve' : 'Not approve';
+    if (!confirm(`${word} ${ids.length} holiday request${ids.length > 1 ? 's' : ''}?`)) return;
+    $('bulkApprove').disabled = $('bulkReject').disabled = true;
+    try { await decide(ids, status, $('bulkNote').value.trim()); }
+    catch (x) { fail(x); }
+    selected.clear(); $('bulkNote').value = '';
+    renderHolidays(); renderTeam(); renderAttendance();
+  }
+  $('bulkApprove').onclick = () => bulk('Approved');
+  $('bulkReject').onclick = () => bulk('Not approved');
   $('hlRows').addEventListener('click', async e => {
     const b = e.target.closest('button[data-id]'); if (!b) return;
-    const id = b.dataset.id, status = b.dataset.s, h = holidays.find(x => x.id === id); if (!h) return;
-    const noteEl = document.querySelector(`[data-note="${CSS.escape(id)}"]`);
-    const patch = { status, adminNote: status === 'Pending' ? '' : (noteEl ? noteEl.value.trim() : ''), decidedBy: me.name, decidedAt: Date.now() };
-    try { await ASQ.updateHoliday(id, patch); Object.assign(h, patch); renderHolidays(); renderTeam(); renderAttendance(); } catch (x) { fail(x); }
+    const id = b.dataset.id, noteEl = document.querySelector(`[data-note="${CSS.escape(id)}"]`);
+    try { await decide([id], b.dataset.s, noteEl ? noteEl.value.trim() : ''); selected.delete(id); renderHolidays(); renderTeam(); renderAttendance(); } catch (x) { fail(x); }
   });
 
   // ---- documents ----

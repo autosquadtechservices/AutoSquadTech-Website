@@ -186,6 +186,18 @@
   .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:10px}
   .ov-sum{grid-template-columns:repeat(4,1fr)!important}
   .ov h3{margin:1.5rem 0 .75rem}
+  .bulk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:12px}
+  .bulk .note-in{flex:1;min-width:200px}
+  .chk{display:flex;align-items:center;gap:8px;margin:0;font-weight:600;color:var(--ink);cursor:pointer}
+  .chk input,.cbx input{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+  th.cbx,td.cbx{width:36px;text-align:center}
+  .hl-scroll{max-height:500px;overflow-y:auto;border:1px solid var(--line);border-radius:4px}
+  .hl-scroll td{white-space:normal}
+  .hl-scroll td .note-in{min-width:0;width:130px}
+  .hl-scroll .act{flex-direction:column;align-items:stretch}
+  .hl-scroll thead th{position:sticky;top:0;background:#fff;z-index:1;box-shadow:inset 0 -1px 0 var(--line)}
+  .hl-scroll tr.sel td{background:#F0F7FF}
+  button:disabled.approve,button:disabled.reject{opacity:.45}
   .notice{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;border-radius:4px;padding:10px 12px;font-size:.88rem;margin-bottom:14px}
   .viewer img,.viewer iframe{width:100%;max-height:75vh;object-fit:contain;border:0;min-height:60vh}
   @media (max-width:960px){.doc-form{grid-template-columns:1fr 1fr}}
@@ -280,12 +292,20 @@
         <button class="ghost small" data-f="all">All requests</button>
       </div>
     </div>
-    <div class="tablewrap">
+    <div class="bulk" id="bulkBar">
+      <label class="chk"><input type="checkbox" id="hlAll"> Select all pending</label>
+      <span class="muted" id="bulkCount">0 selected</span>
+      <input class="note-in" id="bulkNote" placeholder="Note for all selected (optional)">
+      <button class="small approve" id="bulkApprove" disabled>Approve selected</button>
+      <button class="small reject" id="bulkReject" disabled>Not approve selected</button>
+    </div>
+    <div class="tablewrap hl-scroll">
       <table>
-        <thead><tr><th>Employee</th><th>Dates</th><th class="num">Days</th><th>Type</th><th>Reason</th><th>Status</th><th>Note to employee</th><th>Decision</th></tr></thead>
+        <thead><tr><th class="cbx"></th><th>Employee</th><th>Dates</th><th class="num">Days</th><th>Type</th><th>Reason</th><th>Status</th><th>Note to employee</th><th>Decision</th></tr></thead>
         <tbody id="hlRows"></tbody>
       </table>
     </div>
+    <p class="muted" id="hlCount" style="margin-top:8px"></p>
   </div>
 
   <!-- DOCUMENTS -->
