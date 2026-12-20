@@ -328,9 +328,9 @@
       const side = /front/i.test(d.type) ? 'Front' : /back/i.test(d.type) ? 'Back' : '';
       const kind = d.mime === 'application/pdf' ? 'PDF' : 'IMG';
       box.insertAdjacentHTML('beforeend', `<div class="doc-row">
-        <div class="doc-ico" aria-hidden="true">${kind}</div>
-        <div class="doc-info"><b>${esc(d.label)}</b>${side ? `<span class="side">${side}</span>` : ''}
-          <span class="muted">${esc(d.type)} · ${(d.size / 1024).toFixed(0)} KB · ${new Date(d.added).toLocaleDateString()}</span></div>
+        <div class="doc-top"><div class="doc-ico" aria-hidden="true">${kind}</div>
+        <div class="doc-info"><b title="${esc(d.label)}">${esc(d.label)}</b>
+          <span class="muted">${side ? `<span class="side" style="margin:0 6px 0 0">${side}</span>` : ''}${(d.size / 1024).toFixed(0)} KB · ${new Date(d.added).toLocaleDateString()}</span></div></div>
         <div class="act"><button class="ghost small" data-doc="view" data-id="${esc(d.id)}">View</button>
           <a class="btn ghost small" href="${url}" download="${esc(d.fileName)}">Download</a>
           <button class="small reject" data-doc="del" data-id="${esc(d.id)}">Delete</button></div>
