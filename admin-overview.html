@@ -130,6 +130,8 @@
   .ov-head h2{font-size:1.5rem}
   .ov-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.25rem}
   .ov-tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .ov-tabs select{width:auto;padding:7px 10px;font-size:.88rem;font-weight:600;cursor:pointer}
+  .ov-tabs select.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
   .ov-sum{display:grid;grid-template-columns:repeat(6,1fr);gap:1rem;margin-bottom:1.5rem}
   .ov-sum .stat .val{font-size:1.5rem}
   @media (max-width:860px){.ov-sum{grid-template-columns:repeat(3,1fr)}}
@@ -253,6 +255,7 @@
         <div class="ov-tabs" id="teamTabs" style="margin:0">
           <button class="ghost small on" data-p="week">This week</button>
           <button class="ghost small" data-p="month">This month</button>
+          <select id="teamMonth" aria-label="Select month"></select>
           <button class="ghost small" data-p="all">All records</button>
         </div>
         <button class="ghost small" id="btnRefresh">Refresh</button>
@@ -346,6 +349,7 @@
     <div class="ov-tabs no-print" id="ovTabs">
       <button class="ghost small on" data-p="week">This week</button>
       <button class="ghost small" data-p="month">This month</button>
+      <select id="ovMonth" aria-label="Select month"></select>
       <button class="ghost small" data-p="all">All records</button>
     </div>
     <div class="ov-sum">
@@ -404,6 +408,6 @@
 <script src="firebase-config.js?v=20261220c"></script>
 <script src="users.js?v=20261220c"></script>
 <script src="store.js?v=20261220c"></script>
-<script src="admin-overview.js?v=20261220c"></script>
+<script src="admin-overview.js?v=20261223b"></script>
 </body>
 </html>

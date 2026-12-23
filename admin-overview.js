@@ -76,10 +76,23 @@
 
   // ---- periods ----
   let period = ASQ.mode === 'demo' ? 'month' : 'week';   // demo opens on the whole month
+  // month list for the period picker: every month that has records, newest first, plus the current one.
+  // A period is 'week', 'month' (the current month), 'all' or a chosen month such as '2026-11'.
+  const isMonth = p => /^\d{4}-\d{2}$/.test(p);
+  const monthName = m => new Date(m + '-01T00:00').toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  function fillMonths(sel, dates, p) {
+    const cur = ymd(new Date()).slice(0, 7), months = [...new Set([cur, ...dates.map(d => String(d).slice(0, 7)).filter(isMonth)])].sort().reverse();
+    sel.innerHTML = '<option value="" disabled>Select month</option>' + months.map(m => `<option value="${m}">${esc(monthName(m))}</option>`).join('');
+    sel.value = p === 'month' ? cur : isMonth(p) ? p : '';
+    sel.classList.toggle('on', isMonth(p));
+  }
+  const pickedMonth = sel => sel.value === ymd(new Date()).slice(0, 7) ? 'month' : sel.value;
+  const recordDates = () => team.flatMap(e => e.entries.concat(e.tasks).map(x => x.date));
   function range(p) {
     const now = new Date();
     if (p === 'week') { const s = monday(now), e = new Date(s); e.setDate(e.getDate() + 6); return [ymd(s), ymd(e), 'Week of ' + s.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })]; }
     if (p === 'month') return [ymd(new Date(now.getFullYear(), now.getMonth(), 1)), ymd(new Date(now.getFullYear(), now.getMonth() + 1, 0)), now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })];
+    if (isMonth(p)) { const [y, m] = p.split('-').map(Number); return [p + '-01', ymd(new Date(y, m, 0)), monthName(p)]; }
     return [portalStart, todayStr(), 'All records'];
   }
   function stats(emp, p) {
@@ -113,6 +126,7 @@
     });
     $('teamTotal').textContent = fmt(teamTotal);
     document.querySelectorAll('#teamTabs button').forEach(b => b.classList.toggle('on', b.dataset.p === period));
+    fillMonths($('teamMonth'), recordDates(), period);
 
     $('sEmp').textContent = team.length;
     $('sNow').textContent = team.filter(e => e.live).length;
@@ -120,6 +134,7 @@
     $('sPend').textContent = holidays.filter(h => h.status === 'Pending').length;
   }
   document.querySelectorAll('#teamTabs button').forEach(b => b.onclick = () => { period = b.dataset.p; renderTeam(); });
+  $('teamMonth').onchange = () => { period = pickedMonth($('teamMonth')); renderTeam(); };
   $('btnRefresh').onclick = async () => { try { await loadAll(); renderTeam(); renderAttendance(); renderHolidays(); } catch (e) { fail(e); } };
   $('btnTeamCsv').onclick = () => {
     const [s] = range(period);
@@ -127,7 +142,7 @@
     team.forEach(emp => { const st = stats(emp, period); rows.push([emp.profile.name || emp.name, emp.username, emp.profile.desig || '', emp.profile.dept || '', st.days, (st.total / 60).toFixed(2), (st.days ? st.total / st.days / 60 : 0).toFixed(2), st.late, st.short, st.tasksDone, st.hol, st.absent]); });
     const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-    a.download = 'team-hours-' + period + '-' + s + '.csv'; a.click();
+    a.download = 'team-hours-' + (isMonth(period) ? 'month' : period) + '-' + s + '.csv'; a.click();
   };
 
   // ---- employee detail ----
@@ -161,6 +176,7 @@
     hb.innerHTML = hl.length ? '' : '<tr><td colspan="6" class="empty">No holiday requests in this period.</td></tr>';
     hl.forEach(h => hb.insertAdjacentHTML('beforeend', `<tr><td>${esc(dshort(h.from))}${h.to !== h.from ? ' – ' + esc(dshort(h.to)) : ''}</td><td class="num">${esc(h.days)}</td><td>${esc(h.type)}</td><td class="tasks-cell">${esc(h.reason)}</td><td><span class="tag ${statusClass(h.status)}">${esc(h.status)}</span></td><td class="tasks-cell">${esc(h.adminNote) || '—'}</td></tr>`));
     document.querySelectorAll('#ovTabs button').forEach(b => b.classList.toggle('on', b.dataset.p === viewPeriod));
+    fillMonths($('ovMonth'), recordDates(), viewPeriod);
   }
   $('teamRows').addEventListener('click', e => {
     const b = e.target.closest('button[data-view]'); if (!b) return;
@@ -168,6 +184,7 @@
     renderDetail(); $('ovBack').classList.remove('hidden'); $('ovClose').focus();
   });
   document.querySelectorAll('#ovTabs button').forEach(b => b.onclick = () => { viewPeriod = b.dataset.p; renderDetail(); });
+  $('ovMonth').onchange = () => { viewPeriod = pickedMonth($('ovMonth')); renderDetail(); };
   $('ovClose').onclick = () => $('ovBack').classList.add('hidden');
   $('ovPrint').onclick = () => window.print();
 

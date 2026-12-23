@@ -322,10 +322,22 @@
 
   // ---- overview ----
   let ovPeriod = 'week';
+  // month list for the period picker: every month that has records, newest first, plus the current one.
+  // A period is 'week', 'month' (the current month), 'all' or a chosen month such as '2026-11'.
+  const isMonth = p => /^\d{4}-\d{2}$/.test(p);
+  const monthName = m => new Date(m + '-01T00:00').toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  function fillMonths(sel, dates, p) {
+    const cur = ymd(new Date()).slice(0, 7), months = [...new Set([cur, ...dates.map(d => String(d).slice(0, 7)).filter(isMonth)])].sort().reverse();
+    sel.innerHTML = '<option value="" disabled>Select month</option>' + months.map(m => `<option value="${m}">${esc(monthName(m))}</option>`).join('');
+    sel.value = p === 'month' ? cur : isMonth(p) ? p : '';
+    sel.classList.toggle('on', isMonth(p));
+  }
+  const pickedMonth = sel => sel.value === ymd(new Date()).slice(0, 7) ? 'month' : sel.value;
   function ovRange() {
     const now = new Date();
     if (ovPeriod === 'week') return [weekStart, weekEnd(weekStart), 'Week of ' + weekStart.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })];
     if (ovPeriod === 'month') return [new Date(now.getFullYear(), now.getMonth(), 1), new Date(now.getFullYear(), now.getMonth() + 1, 0), now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })];
+    if (isMonth(ovPeriod)) { const [y, m] = ovPeriod.split('-').map(Number); return [new Date(y, m - 1, 1), new Date(y, m, 0), monthName(ovPeriod)]; }
     return [new Date(2000, 0, 1), new Date(2100, 0, 1), 'All records'];
   }
   function renderOverview() {
@@ -347,12 +359,14 @@
     $('ovLate').textContent = late; $('ovShort').textContent = short;
     $('ovTasks').textContent = tasks.filter(t => t.date >= s && t.date <= en && t.status === 'Done').length;
     document.querySelectorAll('.ov-tabs button').forEach(b => b.classList.toggle('on', b.dataset.p === ovPeriod));
+    fillMonths($('ovMonth'), entries.concat(tasks).map(x => x.date), ovPeriod);
   }
   $('btnOverview').onclick = () => { ovPeriod = 'week'; renderOverview(); $('ovBack').classList.remove('hidden'); $('ovClose').focus(); };
   $('ovClose').onclick = () => $('ovBack').classList.add('hidden');
   $('ovBack').addEventListener('click', e => { if (e.target.id === 'ovBack') $('ovBack').classList.add('hidden'); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') $('ovBack').classList.add('hidden'); });
   document.querySelectorAll('.ov-tabs button').forEach(b => b.onclick = () => { ovPeriod = b.dataset.p; renderOverview(); });
+  $('ovMonth').onchange = () => { ovPeriod = pickedMonth($('ovMonth')); renderOverview(); };
   $('ovPrint').onclick = () => window.print();
 
   // ---- render ----
