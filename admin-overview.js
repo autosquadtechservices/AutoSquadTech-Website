@@ -34,9 +34,10 @@
   function dayInfo(emp, d) {
     const list = emp.entries.filter(x => x.date === d).sort((a, b) => a.start.localeCompare(b.start));
     if (list.length) return { kind: 'worked', list, mins: list.reduce((n, x) => n + worked(x), 0) };
+    const today = todayStr(), pub = asqPublicHoliday(d);
+    if (pub && !(d === today && emp.live)) return { kind: 'public', pub };   // never absent, never counted as leave
     const hol = holidayOn(emp, d);
     if (hol) return { kind: 'holiday', hol };
-    const today = todayStr();
     if (d > today) return { kind: 'future' };
     if (isSunday(d)) return { kind: 'off' };
     if (d === today) return { kind: emp.live ? 'working' : 'today' };
@@ -46,6 +47,7 @@
   const DAYTAG = {
     worked: i => `<span class="tag ok">${fmt(i.mins)}</span>`,
     holiday: i => `<span class="tag hol" title="${esc(i.hol.type)}">Holiday</span>`,
+    public: i => `<span class="tag pub" title="Public holiday">${esc(i.pub.name)}</span>`,
     absent: i => `<span class="tag abs"${i.pending ? ' title="Leave request pending"' : ''}>Absent${i.pending ? '*' : ''}</span>`,
     off: () => '<span class="tag off">Off</span>',
     future: () => '<span class="tag fut">—</span>',
@@ -160,9 +162,9 @@
         const tasks = emp.tasks.filter(t => t.date === d).map(t => t.text).join(', ');
         info.list.forEach((x, i) => tb.insertAdjacentHTML('beforeend', `<tr><td>${i ? '' : esc(dl)}</td><td>${i ? '' : '<span class="tag ok">Worked</span>'}</td><td>${t12(x.start)}</td><td>${t12(x.end)}</td><td class="num">${+x.breakMin || 0}m</td><td class="num">${fmt(worked(x))}</td><td>${TAG[statusOf(x, p)]}</td><td class="tasks-cell">${i ? '' : (esc(tasks) || '—')}</td></tr>`));
       } else {
-        const what = { holiday: 'Holiday', absent: 'Absent', off: 'Weekly off', future: 'Upcoming', today: 'Not signed in yet', working: 'Working now' }[info.kind];
-        const cls = { holiday: 'hol', absent: 'abs', off: 'off', future: 'fut', today: 'fut', working: 'ok' }[info.kind];
-        const note = info.kind === 'holiday' ? esc(info.hol.type) + (info.hol.reason ? ' – ' + esc(info.hol.reason) : '') : info.kind === 'absent' && info.pending ? 'Leave request pending' : '';
+        const what = { public: 'Public holiday', holiday: 'Holiday', absent: 'Absent', off: 'Weekly off', future: 'Upcoming', today: 'Not signed in yet', working: 'Working now' }[info.kind];
+        const cls = { public: 'pub', holiday: 'hol', absent: 'abs', off: 'off', future: 'fut', today: 'fut', working: 'ok' }[info.kind];
+        const note = info.kind === 'public' ? esc(info.pub.name) : info.kind === 'holiday' ? esc(info.hol.type) + (info.hol.reason ? ' – ' + esc(info.hol.reason) : '') : info.kind === 'absent' && info.pending ? 'Leave request pending' : '';
         tb.insertAdjacentHTML('beforeend', `<tr><td>${esc(dl)}</td><td><span class="tag ${cls}">${what}</span></td><td>—</td><td>—</td><td class="num">—</td><td class="num">—</td><td></td><td class="tasks-cell">${note}</td></tr>`);
       }
     });
@@ -437,7 +439,7 @@
 
   // ---- start ----
   try { await loadAll(); } catch (e) { console.error(e); $('loading').textContent = 'Could not load team data. Check your internet connection and refresh.'; return; }
-  renderTeam(); renderAttendance(); renderHolidays();
+  renderTeam(); renderAttendance(); renderHolidays(); asqShowPublicHolidays();
   try { await loadDocs(); await renderDocs(); } catch (e) { console.error(e); $('docList').innerHTML = '<p class="muted">Could not load documents. Refresh to try again.</p>'; }
   offerMove();
   $('loading').remove();

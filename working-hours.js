@@ -426,7 +426,7 @@
   // refresh holiday decisions made by the admin
   setInterval(async () => { if (document.querySelector('.note-in:focus')) return; try { holidays = await loadHolidays(); renderHolidays(); } catch (e) {} }, 60000);
 
-  showProfile(); render(); renderHolidays();
+  showProfile(); render(); renderHolidays(); asqShowPublicHolidays();
   $('loading').remove();
   if (!saved) $('btnEdit').click();   // first visit: ask for details
 })();
