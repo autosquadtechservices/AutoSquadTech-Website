@@ -106,7 +106,9 @@
   .x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:18px;padding:2px 6px}
   .x:hover{color:var(--danger)}
   .empty{color:var(--muted);text-align:center;padding:24px}
-  .bottom{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem}
+  .bottom{display:grid;grid-template-columns:minmax(0,2.8fr) minmax(0,1fr);gap:1.5rem}
+  .bottom .form{grid-template-columns:minmax(0,1fr)}
+  .edit{padding:3px 10px;font-size:.82rem}
   .taskform{display:grid;grid-template-columns:160px 1fr 110px 150px auto;gap:12px;align-items:end;margin-bottom:16px}
   .tasklist{list-style:none}
   .tasklist li{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);font-size:.95rem;color:var(--ink)}
@@ -172,7 +174,7 @@
 
   @media (max-width:960px){
     .nav-links{display:none}
-    .top,.bottom{grid-template-columns:1fr}
+    .top,.bottom{grid-template-columns:minmax(0,1fr)}
     .grid{grid-template-columns:1fr 1fr;row-gap:1.75rem}
     .taskform{grid-template-columns:1fr 1fr}.taskform .wide{grid-column:1/-1}
     .footer-cols{grid-template-columns:1fr 1fr}
@@ -388,6 +390,22 @@
   </div>
 </div>
 
+<div class="ov-back hidden" id="edBack" role="dialog" aria-modal="true" aria-labelledby="edTitle">
+  <form class="ov" id="edForm" style="max-width:440px" novalidate>
+    <div style="margin-bottom:1.25rem">
+      <h2 id="edTitle" style="font-size:1.35rem">Edit logged time</h2>
+      <p class="muted" id="edDate"></p>
+    </div>
+    <div class="form">
+      <div><label for="eStart">Login</label><input type="time" id="eStart"></div>
+      <div><label for="eEnd">Logout</label><input type="time" id="eEnd"></div>
+      <div class="full"><label for="eBreak">Break (minutes)</label><input type="number" id="eBreak" min="0" step="5"></div>
+      <p class="full muted" id="eTotal" aria-live="polite"></p>
+      <div class="full btns"><button type="submit" class="primary" id="eSave">Save changes</button><button type="button" class="ghost" id="eCancel">Cancel</button></div>
+    </div>
+  </form>
+</div>
+
 <footer>
   <div class="container">
     <div class="footer-cols">
@@ -406,6 +424,6 @@
 <script src="firebase-config.js?v=20261220c"></script>
 <script src="users.js?v=20261220c"></script>
 <script src="store.js?v=20261220c"></script>
-<script src="working-hours.js?v=20261220c"></script>
+<script src="working-hours.js?v=20261223a"></script>
 </body>
 </html>

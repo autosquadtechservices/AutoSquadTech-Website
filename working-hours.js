@@ -253,9 +253,45 @@
   };
   $('rows').addEventListener('click', async e => {
     const b = e.target.closest('button[data-id]'); if (!b) return;
+    if (b.dataset.act === 'edit') return openEntry(b.dataset.id);
     if (!confirm('Delete this entry?')) return;
     try { await ASQ.remove(user, 'entries', b.dataset.id); entries = entries.filter(x => x.id !== b.dataset.id); render(); } catch (x) { fail(x); }
   });
+
+  // ---- edit a logged entry ----
+  let editId = null;
+  const entryForm = () => ({ start: $('eStart').value, end: $('eEnd').value, breakMin: Math.max(0, Math.round(+$('eBreak').value || 0)) });
+  function entryTotal() {
+    const v = entryForm();
+    $('eTotal').textContent = v.start && v.end ? 'Total: ' + fmt(worked(v)) + (toMin(v.end) < toMin(v.start) ? ' (logout is on the next day)' : '') : '';
+  }
+  function openEntry(id) {
+    const x = entries.find(y => y.id === id); if (!x) return;
+    editId = id;
+    $('edDate').textContent = new Date(x.date + 'T00:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    $('eStart').value = x.start; $('eEnd').value = x.end; $('eBreak').value = +x.breakMin || 0;
+    entryTotal(); $('edBack').classList.remove('hidden'); $('eStart').focus();
+  }
+  function closeEntry() { editId = null; $('edBack').classList.add('hidden'); }
+  $('edForm').addEventListener('input', entryTotal);
+  $('edForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = editId, patch = entryForm();
+    if (!id) return;
+    if (!patch.start || !patch.end) return alert('Please fill in login and logout.');
+    if (patch.start === patch.end) return alert('Login and logout cannot be the same time.');
+    if (worked(patch) <= 0) return alert('The break cannot be as long as the whole working time.');
+    $('eSave').disabled = true;
+    try {
+      await ASQ.update(user, 'entries', id, patch);
+      Object.assign(entries.find(x => x.id === id) || {}, patch);
+      if (editId === id) closeEntry();
+      render();
+    } catch (x) { fail(x); } finally { $('eSave').disabled = false; }
+  });
+  $('eCancel').onclick = closeEntry;
+  $('edBack').addEventListener('mousedown', e => { if (e.target.id === 'edBack') closeEntry(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEntry(); });
 
   // ---- week navigation ----
   $('prev').onclick = () => { weekStart.setDate(weekStart.getDate() - 7); render(); };
@@ -329,7 +365,7 @@
     list.forEach(e => {
       const w = worked(e); wk += w;
       const dl = new Date(e.date + 'T00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
-      tb.insertAdjacentHTML('beforeend', `<tr><td>${esc(dl)}</td><td>${t12(e.start)}</td><td>${t12(e.end)}</td><td class="num">${+e.breakMin || 0}m</td><td class="num">${fmt(w)}</td><td>${statusTag(e)}</td><td class="tasks-cell">${esc(tasksOn(e.date).map(t => t.text).join(', ')) || '—'}</td><td><button class="x" title="Delete" data-id="${esc(e.id)}">×</button></td></tr>`);
+      tb.insertAdjacentHTML('beforeend', `<tr><td>${esc(dl)}</td><td>${t12(e.start)}</td><td>${t12(e.end)}</td><td class="num">${+e.breakMin || 0}m</td><td class="num">${fmt(w)}</td><td>${statusTag(e)}</td><td class="tasks-cell">${esc(tasksOn(e.date).map(t => t.text).join(', ')) || '—'}</td><td><button class="ghost edit" title="Edit login, logout and break" data-act="edit" data-id="${esc(e.id)}">Edit</button> <button class="x" title="Delete" data-act="del" data-id="${esc(e.id)}">×</button></td></tr>`);
     });
     $('wTotal').textContent = fmt(wk);
     renderTasks();
