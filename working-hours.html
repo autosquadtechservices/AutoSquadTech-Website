@@ -30,6 +30,10 @@
   .nav-links a:hover,.nav-links a.active{color:var(--accent)}
   .user{display:flex;align-items:center;gap:14px;font-size:.92rem;color:var(--muted)}
   .user b{color:var(--ink);font-weight:600}
+  /* keep the menu on one line */
+  .nav-links a,.user{white-space:nowrap}
+  .nav-links:has(#navAdmin:not(.hidden)){gap:1.1rem}
+  @media (min-width:961px) and (max-width:1180px){.nav-links{gap:1.1rem}.user span{display:none}}
 
   /* Page head band */
   .page-head{background:var(--soft);border-bottom:1px solid var(--line);padding:44px 0 36px}
@@ -204,6 +208,7 @@
       <li><a href="careers.html">Careers</a></li>
       <li><a href="working-hours.html" class="active">Working hours</a></li>
       <li><a href="change-password.html">Change password</a></li>
+      <li><a href="training.html">Training</a></li>
       <li id="navAdmin" class="hidden"><a href="admin-overview.html">Admin overview</a></li>
     </ul>
     <div class="user">
@@ -446,7 +451,7 @@
 <script src="firebase-config.js?v=20261220c"></script>
 <script src="users.js?v=20261220c"></script>
 <script src="store.js?v=20261220c"></script>
-<script src="holidays.js?v=20261223c"></script>
-<script src="working-hours.js?v=20261223c"></script>
+<script src="holidays.js?v=20261223d"></script>
+<script src="working-hours.js?v=20261228a"></script>
 </body>
 </html>

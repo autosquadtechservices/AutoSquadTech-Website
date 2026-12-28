@@ -20,7 +20,6 @@
   const monday = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const dshort = d => new Date(d + 'T00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-  const daysBetween = (a, b) => Math.round((new Date(b + 'T00:00') - new Date(a + 'T00:00')) / 86400000) + 1;
 
   // ---- load data ----
   let entries = [], tasks = [], holidays = [], saved = null;
@@ -33,6 +32,7 @@
   } catch (e) { console.error(e); $('loading').textContent = 'Could not load your data. Check your internet connection and refresh.'; return; }
   let prof = Object.assign({ name: loginName, phone: '', desig: isAdmin ? 'Admin' : '', dept: '', email: '', shiftS: '09:00', shiftE: '18:00', daily: 9, weekly: 45 }, saved || {});
   let live = loadLocal(LIVE, null);
+  if (ASQ.mode === 'demo') document.querySelector('.nav-links a[href="training.html"]').href = 'training.html?demo=1';
   if (isAdmin) {
     $('navAdmin').classList.remove('hidden');
     $('portalLabel').textContent = 'Admin portal';
@@ -101,9 +101,11 @@
     const from = $('hFrom').value, to = $('hTo').value, type = $('hType').value, reason = $('hReason').value.trim();
     if (!from || !to) return alert('Please choose the From and To dates.');
     if (to < from) return alert('The To date must be on or after the From date.');
+    const days = asqLeaveDays(from, to);
+    if (!days) return alert('These dates are already days off (Sunday or a public holiday), so you do not need to request leave.');
     if (!reason) return alert('Please add a short reason.');
     try {
-      holidays.push(await ASQ.addHoliday({ username: user, name: prof.name || loginName, from, to, days: daysBetween(from, to), type, reason, status: 'Pending', adminNote: '', created: Date.now() }));
+      holidays.push(await ASQ.addHoliday({ username: user, name: prof.name || loginName, from, to, days, type, reason, status: 'Pending', adminNote: '', created: Date.now() }));
       $('hReason').value = ''; renderHolidays();
     } catch (e) { fail(e); }
   }
@@ -166,7 +168,7 @@
         tb.insertAdjacentHTML('beforeend', `<tr class="${on ? 'sel' : ''}">
           <td class="cbx">${p ? `<input type="checkbox" data-pick="${esc(h.id)}" ${on ? 'checked' : ''} aria-label="Select ${esc(h.name)}'s request">` : ''}</td>
           <td><div class="emp-name">${esc(h.name)}</div><div class="emp-sub">${esc(h.username)}</div></td>
-          <td>${esc(dshort(h.from))}${h.to !== h.from ? ' – ' + esc(dshort(h.to)) : ''}</td><td class="num">${esc(h.days)}</td><td>${esc(h.type)}</td>
+          <td>${esc(dshort(h.from))}${h.to !== h.from ? ' – ' + esc(dshort(h.to)) : ''}</td><td class="num">${asqLeaveDays(h.from, h.to)}</td><td>${esc(h.type)}</td>
           <td class="tasks-cell">${esc(h.reason)}</td><td><span class="tag ${statusClass(h.status)}">${esc(h.status)}</span></td>
           <td>${p ? `<input class="note-in" data-note="${esc(h.id)}" placeholder="Optional note">` : `<span class="tasks-cell">${esc(h.adminNote) || '—'}</span>`}</td>
           <td><div class="act">${p
@@ -178,10 +180,10 @@
       updateBulk();
       return;
     }
-    $('hlSummary').textContent = list.length ? `${appr.reduce((s, h) => s + (h.days || 0), 0)} day(s) approved · ${pend} pending` : '';
+    $('hlSummary').textContent = list.length ? `${appr.reduce((s, h) => s + asqLeaveDays(h.from, h.to), 0)} day(s) approved · ${pend} pending` : '';
     tb.innerHTML = list.length ? '' : '<tr><td colspan="7" class="empty">No holiday requests yet.</td></tr>';
     list.forEach(h => tb.insertAdjacentHTML('beforeend',
-      `<tr><td>${esc(dshort(h.from))}${h.to !== h.from ? ' – ' + esc(dshort(h.to)) : ''}</td><td class="num">${esc(h.days)}</td><td>${esc(h.type)}</td>
+      `<tr><td>${esc(dshort(h.from))}${h.to !== h.from ? ' – ' + esc(dshort(h.to)) : ''}</td><td class="num">${asqLeaveDays(h.from, h.to)}</td><td>${esc(h.type)}</td>
        <td class="tasks-cell">${esc(h.reason)}</td><td><span class="tag ${statusClass(h.status)}">${esc(h.status)}</span></td>
        <td class="tasks-cell">${esc(h.adminNote) || '—'}</td>
        <td>${h.status === 'Pending' ? `<button class="x" title="Cancel request" data-id="${esc(h.id)}">×</button>` : ''}</td></tr>`));
