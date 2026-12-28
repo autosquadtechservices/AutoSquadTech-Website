@@ -153,21 +153,22 @@
         async addAdminDoc(doc) { init(); const ref = db.collection('adminDocs').doc(); doc.id = ref.id; await ref.set(clean(doc)); return doc; },
         async removeAdminDoc(id) { init(); await db.collection('adminDocs').doc(id).delete(); },
 
-        // Training list: everyone signed in can read it, only the admin can change it.
+        // Training list: every employee can read it and add to it (see firestore.rules).
         // File contents are kept in a second collection so the list stays quick to load.
         async listTraining() { init(); const q = await db.collection('training').get(); return q.docs.map(d => ({ ...d.data(), id: d.id })); },
         async addTraining(item, data) {
             init();
             const ref = db.collection('training').doc(), batch = db.batch();
             item.id = ref.id; batch.set(ref, clean(item));
-            if (data) batch.set(db.collection('trainingFiles').doc(ref.id), { data });
+            if (data) batch.set(db.collection('trainingFiles').doc(ref.id), { data, by: item.by });
             await batch.commit(); return item;
         },
         async getTrainingFile(id) { init(); const d = await db.collection('trainingFiles').doc(id).get(); return d.exists ? d.data().data : null; },
-        async removeTraining(id) {
+        async removeTraining(id, hasFile) {
             init();
             const batch = db.batch();
-            batch.delete(db.collection('training').doc(id)); batch.delete(db.collection('trainingFiles').doc(id));
+            batch.delete(db.collection('training').doc(id));
+            if (hasFile) batch.delete(db.collection('trainingFiles').doc(id));
             await batch.commit();
         }
     };

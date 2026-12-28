@@ -1,4 +1,5 @@
 // ===== AutoSquad employee list =====
+// Also add every new employee to the isStaff() list in firestore.rules and publish it in Firebase.
 // To add an employee: copy a line, change username + name, and ask your developer for the hash of
 // "username:info1234" (the default password). Role can be "Employee" or "Admin".
 // Passwords are stored as SHA-256 fingerprints, not as plain text.

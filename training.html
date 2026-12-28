@@ -76,7 +76,7 @@
   .tr-link{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:none;white-space:normal;text-align:left}
   .tr-link:hover{text-decoration:underline}
   td select{width:auto;padding:7px 10px;font-size:.88rem}
-  .item{white-space:normal;min-width:180px}
+  .item{white-space:normal;min-width:180px;overflow-wrap:anywhere}
   .muted{color:var(--muted);font-size:.92rem}
   .reject{background:#FEF2F2;color:var(--danger);border-color:#FECACA}.reject:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
   @media (max-width:960px){.tr-form{grid-template-columns:1fr 1fr}}
@@ -132,14 +132,15 @@
 
 <main>
 <div class="container">
-  <!-- ADD TRAINING (admin only) -->
-  <div class="card section hidden" id="addCard">
+  <!-- ADD TRAINING -->
+  <div class="card section" id="addCard">
     <h3>Add training</h3>
     <form class="tr-form" id="addForm">
-      <div><label for="tKind">Type</label><select id="tKind"><option value="link">Course link</option><option value="doc">Document</option></select></div>
+      <div><label for="tKind">Type</label><select id="tKind"><option value="link">Course link</option><option value="doc">Document</option><option value="task">Task</option></select></div>
       <div><label for="tTitle">Title</label><input id="tTitle" maxlength="150" required></div>
       <div id="linkBox"><label for="tUrl">Link</label><input id="tUrl" type="url" placeholder="https://"></div>
-      <div id="fileBox" class="hidden"><label for="tFile">File (max 700 KB)</label><input id="tFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,image/*"></div>
+      <div id="fileBox" class="hidden"><label for="tFile">File (Word, PDF, PowerPoint, Excel or image, max 700 KB)</label><input id="tFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,image/*"></div>
+      <div id="noteBox" class="hidden"><label for="tNote">Details (optional)</label><input id="tNote" maxlength="500"></div>
       <button class="primary" id="btnAdd">Add</button>
     </form>
     <p class="muted hidden" id="fileHint" style="margin-top:10px">For a larger file, upload it to a shared drive and add it as a link.</p>
@@ -147,7 +148,7 @@
 
   <!-- COURSES AND DOCUMENTS -->
   <div class="card section">
-    <div class="tablehead"><h3 style="margin:0">Courses and documents</h3><span class="muted" id="summary"></span></div>
+    <div class="tablehead"><h3 style="margin:0">Courses, documents and tasks</h3><span class="muted" id="summary"></span></div>
     <div class="tablewrap">
       <table>
         <thead id="itemHead"></thead>
@@ -186,7 +187,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js?v=20261220c"></script>
 <script src="users.js?v=20261220c"></script>
-<script src="store.js?v=20261228a"></script>
-<script src="training.js?v=20261228a"></script>
+<script src="store.js?v=20261228b"></script>
+<script src="training.js?v=20261228c"></script>
 </body>
 </html>

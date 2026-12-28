@@ -45,21 +45,26 @@
     records = Object.fromEntries(who.map((u, i) => [u, byItem(lists[i])]));
   }
 
-  const titleCell = i => i.kind === 'link'
+  const isWeb = u => /^https?:\/\//i.test(u);
+  const nameOf = un => (ASQ_USERS.find(u => u.username === un) || {}).name || '—';
+  const canDelete = i => isAdmin || i.by === user;   // the same rule is enforced in firestore.rules
+  const titleCell = i => i.kind === 'task'
+    ? `<b>${esc(i.title)}</b>${i.note ? `<div class="muted">${esc(i.note)}</div>` : ''}`
+    : i.kind === 'link' && isWeb(i.url)
     ? `<a class="tr-link" href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.title)}</a>`
     : `<button class="tr-link" data-act="file" data-id="${esc(i.id)}">${esc(i.title)}</button>`;
-  const kindName = i => i.kind === 'link' ? 'Course link' : 'Document';
+  const kindName = i => ({ link: 'Course link', doc: 'Document', task: 'Task' })[i.kind];
 
   function render() {
     const mine = records[user] || {};
-    $('itemHead').innerHTML = '<tr><th>Title</th><th>Type</th>' + (isAdmin ? '<th></th>' : '<th>My status</th><th>Completed on</th>') + '</tr>';
-    $('itemRows').innerHTML = items.length ? '' : `<tr><td colspan="4" class="empty">No training has been added yet.</td></tr>`;
+    $('itemHead').innerHTML = '<tr><th>Title</th><th>Type</th><th>Added by</th>' + (isAdmin ? '' : '<th>My status</th><th>Completed on</th>') + '<th></th></tr>';
+    $('itemRows').innerHTML = items.length ? '' : `<tr><td colspan="6" class="empty">No training has been added yet.</td></tr>`;
     items.forEach(i => {
       const r = mine[i.id], st = r ? r.status : STATUSES[0];
-      $('itemRows').insertAdjacentHTML('beforeend', `<tr><td class="item">${titleCell(i)}</td><td>${kindName(i)}</td>` + (isAdmin
-        ? `<td class="num"><button class="small reject" data-act="del" data-id="${esc(i.id)}">Delete</button></td>`
+      $('itemRows').insertAdjacentHTML('beforeend', `<tr><td class="item">${titleCell(i)}</td><td>${kindName(i)}</td><td>${esc(nameOf(i.by))}</td>` + (isAdmin ? ''
         : `<td><select data-id="${esc(i.id)}" aria-label="My status for ${esc(i.title)}">${STATUSES.map(s => `<option${s === st ? ' selected' : ''}>${s}</option>`).join('')}</select></td>
-           <td>${st === 'Completed' ? esc(dshort(r.date)) : '—'}</td>`) + '</tr>');
+           <td>${st === 'Completed' ? esc(dshort(r.date)) : '—'}</td>`)
+        + `<td class="num">${canDelete(i) ? `<button class="small reject" data-act="del" data-id="${esc(i.id)}">Delete</button>` : ''}</td></tr>`);
     });
     if (!isAdmin) {
       $('summary').textContent = items.length ? items.filter(i => mine[i.id] && mine[i.id].status === 'Completed').length + ' of ' + items.length + ' completed' : '';
@@ -89,56 +94,61 @@
     render();
   });
 
-  // download a document, or delete an item (admin)
+  // download a document, or delete an item
   $('itemRows').addEventListener('click', async e => {
     const b = e.target.closest('button[data-act]'); if (!b) return;
     const i = items.find(x => x.id === b.dataset.id); if (!i) return;
     if (b.dataset.act === 'del') {
       if (!confirm(`Delete "${i.title}"? It will also disappear from everyone's training record.`)) return;
-      try { await ASQ.removeTraining(i.id); items = items.filter(x => x !== i); render(); } catch (x) { fail(x); }
+      try { await ASQ.removeTraining(i.id, i.kind === 'doc'); items = items.filter(x => x !== i); render(); } catch (x) { fail(x); }
       return;
     }
     b.disabled = true;
     try {
-      const data = await ASQ.getTrainingFile(i.id); if (!data) throw new Error('missing file');
+      const data = await ASQ.getTrainingFile(i.id); if (!/^data:/.test(data || '')) throw new Error('missing file');
       const a = document.createElement('a'); a.href = data; a.download = i.fileName; a.click();
     } catch (x) { console.error(x); alert('Could not open this document. Check your internet connection and try again.'); }
     b.disabled = false;
   });
 
-  // admin: add training
-  if (isAdmin) {
-    $('addCard').classList.remove('hidden');
-    $('tKind').onchange = () => {
-      const doc = $('tKind').value === 'doc';
-      $('linkBox').classList.toggle('hidden', doc);
-      $('fileBox').classList.toggle('hidden', !doc); $('fileHint').classList.toggle('hidden', !doc);
-    };
-    const readFile = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(f); });
-    $('addForm').addEventListener('submit', async e => {
-      e.preventDefault();
-      const kind = $('tKind').value, title = $('tTitle').value.trim(), item = { kind, title, added: Date.now() };
-      let file = null;
-      if (!title) return alert('Please enter a title.');
-      if (kind === 'link') {
-        item.url = $('tUrl').value.trim();
-        if (!/^https?:\/\//i.test(item.url)) return alert('Please enter a link that starts with https://');
-      } else {
-        file = $('tFile').files[0];
-        if (!file) return alert('Please choose a file.');
-        if (file.size > MAX) return alert('This file is larger than 700 KB. Upload it to a shared drive and add it as a link instead.');
-        item.fileName = file.name;
-      }
-      $('btnAdd').disabled = true;
-      try {
-        items.push(await ASQ.addTraining(item, file ? await readFile(file) : null));
-        $('tTitle').value = $('tUrl').value = $('tFile').value = ''; render();
-      } catch (x) { fail(x); }
-      $('btnAdd').disabled = false;
-    });
-  }
+  // add training
+  $('tKind').onchange = () => {
+    const kind = $('tKind').value;
+    $('linkBox').classList.toggle('hidden', kind !== 'link');
+    $('noteBox').classList.toggle('hidden', kind !== 'task');
+    ['fileBox', 'fileHint'].forEach(id => $(id).classList.toggle('hidden', kind !== 'doc'));
+  };
+  const readFile = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(f); });
+  $('addForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const kind = $('tKind').value, title = $('tTitle').value.trim(), item = { kind, title, by: user, added: Date.now() };
+    let file = null;
+    if (!title) return alert('Please enter a title.');
+    if (kind === 'link') {
+      item.url = $('tUrl').value.trim();
+      if (!isWeb(item.url)) return alert('Please enter a link that starts with https://');
+    } else if (kind === 'task') {
+      item.note = $('tNote').value.trim();
+    } else {
+      file = $('tFile').files[0];
+      if (!file) return alert('Please choose a file.');
+      if (file.size > MAX) return alert('This file is larger than 700 KB. Upload it to a shared drive and add it as a link instead.');
+      item.fileName = file.name;
+    }
+    $('btnAdd').disabled = true;
+    try {
+      items.push(await ASQ.addTraining(item, file ? await readFile(file) : null));
+      $('tTitle').value = $('tUrl').value = $('tNote').value = $('tFile').value = ''; render();
+    } catch (x) { fail(x); }
+    $('btnAdd').disabled = false;
+  });
 
   try { await loadAll(); render(); }
-  catch (e) { console.error(e); $('addCard').classList.add('hidden'); $('itemRows').innerHTML = '<tr><td class="empty">Could not load the training list. Check your internet connection and refresh.</td></tr>'; }
+  catch (e) { console.error(e); $('addCard').classList.add('hidden');
+    const why = e.code !== 'permission-denied' ? 'Could not load the training list. Check your internet connection and refresh.'
+      : isAdmin ? 'Training is not switched on in the database yet. Publish the latest firestore.rules in the Firebase console, then refresh.'
+      : 'Training is not available yet. Please contact your admin.';
+    $('itemRows').innerHTML = `<tr><td class="empty">${why}</td></tr>`;
+  }
   $('loading').remove();
 })();

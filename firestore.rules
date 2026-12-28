@@ -7,6 +7,18 @@ service cloud.firestore {
     function signedIn()   { return request.auth != null; }
     function isUser(u)    { return signedIn() && request.auth.token.email == u + '@autosquadtech.com'; }
     function isAdmin()    { return signedIn() && request.auth.token.email == 'suraj.sanga@autosquadtech.com'; }
+    // Everyone with a portal account. When you add an employee to users.js, add them here too and publish again.
+    function isStaff()    { return signedIn() && request.auth.token.email in [
+        'ajay.singarapu@autosquadtech.com',
+        'ajay.eshwaroju@autosquadtech.com',
+        'lekhana.vatsavayi@autosquadtech.com',
+        'chandhanika.kokkula@autosquadtech.com',
+        'varshitha.revelli@autosquadtech.com',
+        'sailakshmi.kuppireddy@autosquadtech.com',
+        'suraj.sanga@autosquadtech.com',
+        'lakshmi.sanga@autosquadtech.com',
+        'sunitha.sanga@autosquadtech.com'
+      ]; }
     function myName()     { return request.auth.token.email.split('@')[0]; }
 
     // Each employee's profile, hours and tasks: the employee and the admin only
@@ -22,14 +34,19 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
-    // Training list and its files: everyone signed in can read, only the admin can change
+    // Training list and its files: every employee can read and add.
+    // Employees can delete only what they added; the admin can delete anything.
     match /training/{id} {
-      allow read:  if signedIn();
-      allow write: if isAdmin();
+      allow read:   if isStaff();
+      allow create: if isStaff() && request.resource.data.by == myName()
+                    && (request.resource.data.kind in ['doc', 'task']
+                        || (request.resource.data.kind == 'link' && request.resource.data.url.matches('(?i)https?://.*')));
+      allow delete: if isAdmin() || (isStaff() && resource.data.by == myName());
     }
     match /trainingFiles/{id} {
-      allow read:  if signedIn();
-      allow write: if isAdmin();
+      allow read:   if isStaff();
+      allow create: if isStaff() && request.resource.data.by == myName();
+      allow delete: if isAdmin() || (isStaff() && resource.data.by == myName());
     }
 
     // Holiday requests
