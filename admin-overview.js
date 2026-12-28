@@ -37,7 +37,7 @@
     const today = todayStr(), pub = asqPublicHoliday(d);
     if (pub && !(d === today && emp.live)) return { kind: 'public', pub };   // never absent, never counted as leave
     const hol = holidayOn(emp, d);
-    if (hol) return { kind: 'holiday', hol };
+    if (hol && !isSunday(d)) return { kind: 'holiday', hol };   // a Sunday inside a leave is still the weekly off
     if (d > today) return { kind: 'future' };
     if (isSunday(d)) return { kind: 'off' };
     if (d === today) return { kind: emp.live ? 'working' : 'today' };
@@ -176,7 +176,7 @@
     // holidays taken (all requests that touch this period)
     const hl = holidaysOf(emp).filter(h => viewPeriod === 'all' || (h.to >= s && h.from <= e)).sort((a, b) => b.from.localeCompare(a.from)), hb = $('ovHolRows');
     hb.innerHTML = hl.length ? '' : '<tr><td colspan="6" class="empty">No holiday requests in this period.</td></tr>';
-    hl.forEach(h => hb.insertAdjacentHTML('beforeend', `<tr><td>${esc(dshort(h.from))}${h.to !== h.from ? ' – ' + esc(dshort(h.to)) : ''}</td><td class="num">${esc(h.days)}</td><td>${esc(h.type)}</td><td class="tasks-cell">${esc(h.reason)}</td><td><span class="tag ${statusClass(h.status)}">${esc(h.status)}</span></td><td class="tasks-cell">${esc(h.adminNote) || '—'}</td></tr>`));
+    hl.forEach(h => hb.insertAdjacentHTML('beforeend', `<tr><td>${esc(dshort(h.from))}${h.to !== h.from ? ' – ' + esc(dshort(h.to)) : ''}</td><td class="num">${asqLeaveDays(h.from, h.to)}</td><td>${esc(h.type)}</td><td class="tasks-cell">${esc(h.reason)}</td><td><span class="tag ${statusClass(h.status)}">${esc(h.status)}</span></td><td class="tasks-cell">${esc(h.adminNote) || '—'}</td></tr>`));
     document.querySelectorAll('#ovTabs button').forEach(b => b.classList.toggle('on', b.dataset.p === viewPeriod));
     fillMonths($('ovMonth'), recordDates(), viewPeriod);
   }
@@ -225,7 +225,7 @@
       tb.insertAdjacentHTML('beforeend', `<tr class="${on ? 'sel' : ''}">
         <td class="cbx">${pending ? `<input type="checkbox" data-pick="${esc(h.id)}" ${on ? 'checked' : ''} aria-label="Select ${esc(h.name)}'s request">` : ''}</td>
         <td><div class="emp-name">${esc(h.name)}</div><div class="emp-sub">${esc(h.username)}</div></td>
-        <td>${esc(dshort(h.from))}${h.to !== h.from ? ' – ' + esc(dshort(h.to)) : ''}</td><td class="num">${esc(h.days)}</td><td>${esc(h.type)}</td>
+        <td>${esc(dshort(h.from))}${h.to !== h.from ? ' – ' + esc(dshort(h.to)) : ''}</td><td class="num">${asqLeaveDays(h.from, h.to)}</td><td>${esc(h.type)}</td>
         <td class="tasks-cell">${esc(h.reason)}</td><td><span class="tag ${statusClass(h.status)}">${esc(h.status)}</span></td>
         <td>${pending ? `<input class="note-in" data-note="${esc(h.id)}" placeholder="Optional note">` : `<span class="tasks-cell">${esc(h.adminNote) || '—'}</span>`}</td>
         <td><div class="act">${pending

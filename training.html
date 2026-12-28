@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Training - AutoSquad</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* Same design tokens as the homepage */
+  :root{
+    --ink:#1F2A30; --slate:#323C40; --text:#44525A; --muted:#6B7A82; --line:#E3E8EB; --soft:#F5F7F8;
+    --accent:#0B72C4; --accent-dark:#085A9C; --ok:#047857; --warn:#B45309; --danger:#B91C1C;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',system-ui,sans-serif;color:var(--text);font-size:1rem;line-height:1.6;background:#fff;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{color:var(--ink);font-weight:700;line-height:1.2;letter-spacing:-0.02em}
+  a{color:inherit}
+  .container{width:100%;max-width:1160px;margin:0 auto;padding:0 24px}
+  .label{display:block;font-size:.8rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:.6rem}
+
+  /* Header (as homepage) */
+  header{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;height:72px}
+  .logo img{height:42px;width:auto;display:block}
+  .nav-links{display:flex;align-items:center;gap:2rem;list-style:none;margin-left:auto}
+  .nav-links a{text-decoration:none;color:var(--ink);font-weight:500;font-size:.95rem}
+  .nav-links a:hover,.nav-links a.active{color:var(--accent)}
+  .user{display:flex;align-items:center;gap:14px;font-size:.92rem;color:var(--muted)}
+  .user b{color:var(--ink);font-weight:600}
+  /* keep the menu on one line */
+  .nav-links a,.user{white-space:nowrap}
+  .nav-links:has(#navAdmin:not(.hidden)){gap:1.1rem}
+  @media (min-width:961px) and (max-width:1180px){.nav-links{gap:1.1rem}.user span{display:none}}
+
+  /* Page head band */
+  .page-head{background:var(--soft);border-bottom:1px solid var(--line);padding:44px 0 36px}
+  .page-head h1{font-size:clamp(1.8rem,3.2vw,2.4rem)}
+  .sub{color:var(--muted);margin-top:.4rem;font-size:1.05rem}
+  main{padding:36px 0 72px}
+
+  /* Cards */
+  .card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1.5rem}
+  h3{font-size:1.05rem;margin-bottom:14px}
+
+  /* Buttons (as homepage) */
+  .btns{display:flex;gap:10px;flex-wrap:wrap}
+  button,.btn{font:inherit;font-size:.95rem;font-weight:600;border:1px solid transparent;border-radius:4px;padding:11px 22px;cursor:pointer;text-decoration:none;display:inline-block;transition:background .2s,border-color .2s,color .2s}
+  .primary{background:var(--accent);border-color:var(--accent);color:#fff}.primary:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
+  .ghost{background:#fff;color:var(--ink);border-color:var(--line)}.ghost:hover{border-color:var(--ink)}
+  .danger{background:#fff;color:var(--danger);border-color:#FECACA}.danger:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+  .nav-cta{background:var(--ink);color:#fff;border-color:var(--ink)}.nav-cta:hover{background:var(--accent);border-color:var(--accent)}
+  .small{padding:7px 14px;font-size:.88rem}
+  button:disabled{opacity:.4;cursor:not-allowed}
+
+  /* Forms (as homepage contact form) */
+  label{display:block;font-weight:600;font-size:.88rem;color:var(--ink);margin-bottom:.35rem}
+  input,select{width:100%;font:inherit;font-size:.95rem;padding:10px 12px;border:1px solid #CED6DA;border-radius:4px;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(11,114,196,.15)}
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .form .full{grid-column:1/-1}
+  .tablehead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .tablewrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:600}
+  td{color:var(--ink)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tfoot td{background:var(--soft);font-weight:700}
+  .tag{display:inline-block;font-size:.78rem;font-weight:600;padding:2px 10px;border-radius:999px}
+  .tag.ok{background:#ECFDF5;color:var(--ok)} .tag.late{background:#FFFBEB;color:var(--warn)} .tag.short{background:#FEF2F2;color:var(--danger)} .tag.prog{background:#EFF6FF;color:var(--accent)}
+  .section{margin-bottom:1.5rem}
+  .tr-form{display:grid;grid-template-columns:170px 1fr 1fr auto;gap:12px;align-items:end}
+  .tr-link{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:none;white-space:normal;text-align:left}
+  .tr-link:hover{text-decoration:underline}
+  td select{width:auto;padding:7px 10px;font-size:.88rem}
+  .item{white-space:normal;min-width:180px}
+  .muted{color:var(--muted);font-size:.92rem}
+  .reject{background:#FEF2F2;color:var(--danger);border-color:#FECACA}.reject:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+  @media (max-width:960px){.tr-form{grid-template-columns:1fr 1fr}}
+  @media (max-width:560px){.tr-form{grid-template-columns:minmax(0,1fr)}}
+  .hidden{display:none!important}
+  .empty{color:var(--muted);text-align:center;padding:24px}
+  .loading{position:fixed;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;z-index:300;color:var(--muted);font-weight:600}
+
+  /* Footer (as homepage) */
+  footer{background:var(--slate);color:#B7C2C7;padding:3rem 0 2rem}
+  .footer-cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:2rem;padding-bottom:2.5rem;margin-bottom:1.5rem;border-bottom:1px solid rgba(255,255,255,.12)}
+  .footer-brand{font-weight:700;color:#fff;font-size:1.25rem;text-decoration:none}
+  .footer-cols h4{color:#fff;font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;margin-bottom:1rem}
+  .footer-cols ul{list-style:none;display:grid;gap:.5rem}
+  .footer-cols a{color:#DCE3E6;text-decoration:none;font-size:.95rem}
+  .footer-cols a:hover{color:#fff}
+  .footer-cols p{font-size:.95rem;margin-top:.75rem;max-width:300px}
+  footer small{font-size:.9rem}
+
+  @media (max-width:960px){
+    .nav-links{display:none}
+    .footer-cols{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:560px){.user span{display:none}}
+</style>
+</head>
+<body>
+<div class="loading" id="loading">Loading training...</div>
+<header>
+  <div class="container nav">
+    <a href="index.html" class="logo" aria-label="AutoSquad Tech home"><img src="Logo-New.png" alt="AutoSquad Technology Services" width="142" height="42"></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="careers.html">Careers</a></li>
+      <li><a href="working-hours.html">Working hours</a></li>
+      <li><a href="change-password.html">Change password</a></li>
+      <li><a href="training.html" class="active">Training</a></li>
+      <li id="navAdmin" class="hidden"><a href="admin-overview.html">Admin overview</a></li>
+    </ul>
+    <div class="user">
+      <span>Signed in as <b id="who">Employee</b></span>
+      <button class="nav-cta small" id="btnLogout">Logout</button>
+    </div>
+  </div>
+</header>
+
+<section class="page-head">
+  <div class="container">
+    <span class="label" id="portalLabel">Employee portal</span>
+    <h1>Training</h1>
+  </div>
+</section>
+
+<main>
+<div class="container">
+  <!-- ADD TRAINING (admin only) -->
+  <div class="card section hidden" id="addCard">
+    <h3>Add training</h3>
+    <form class="tr-form" id="addForm">
+      <div><label for="tKind">Type</label><select id="tKind"><option value="link">Course link</option><option value="doc">Document</option></select></div>
+      <div><label for="tTitle">Title</label><input id="tTitle" maxlength="150" required></div>
+      <div id="linkBox"><label for="tUrl">Link</label><input id="tUrl" type="url" placeholder="https://"></div>
+      <div id="fileBox" class="hidden"><label for="tFile">File (max 700 KB)</label><input id="tFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,image/*"></div>
+      <button class="primary" id="btnAdd">Add</button>
+    </form>
+    <p class="muted hidden" id="fileHint" style="margin-top:10px">For a larger file, upload it to a shared drive and add it as a link.</p>
+  </div>
+
+  <!-- COURSES AND DOCUMENTS -->
+  <div class="card section">
+    <div class="tablehead"><h3 style="margin:0">Courses and documents</h3><span class="muted" id="summary"></span></div>
+    <div class="tablewrap">
+      <table>
+        <thead id="itemHead"></thead>
+        <tbody id="itemRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TRAINING RECORDS (admin only) -->
+  <div class="card section hidden" id="recCard">
+    <h3>Training records</h3>
+    <div class="tablewrap">
+      <table>
+        <thead id="recHead"></thead>
+        <tbody id="recRows"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-cols">
+      <div><a href="index.html" class="footer-brand">AutoSquad Tech</a><p>Embedded hardware, firmware and IoT engineering from Hyderabad.</p></div>
+      <div><h4>Who we are</h4><ul><li><a href="index.html#who">About us</a></li><li><a href="careers.html">Careers</a></li><li><a href="index.html#contact">Locations</a></li></ul></div>
+      <div><h4>What we do</h4><ul><li><a href="index.html#svc-embedded">Embedded Software &amp; System Support</a></li><li><a href="index.html#svc-genai">GenAI for Automotive SPICE</a></li><li><a href="index.html#svc-resources">Direct Resources for Your Projects</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li><a href="mailto:info@autosquadtech.com">info@autosquadtech.com</a></li><li><a href="index.html#contact">Send a message</a></li></ul></div>
+    </div>
+    <small>&copy; 2026 AutoSquad Tech. All Rights Reserved.</small>
+  </div>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js?v=20261220c"></script>
+<script src="users.js?v=20261220c"></script>
+<script src="store.js?v=20261228a"></script>
+<script src="training.js?v=20261228a"></script>
+</body>
+</html>

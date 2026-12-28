@@ -22,6 +22,16 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // Training list and its files: everyone signed in can read, only the admin can change
+    match /training/{id} {
+      allow read:  if signedIn();
+      allow write: if isAdmin();
+    }
+    match /trainingFiles/{id} {
+      allow read:  if signedIn();
+      allow write: if isAdmin();
+    }
+
     // Holiday requests
     match /holidays/{id} {
       allow read:   if isAdmin() || (signedIn() && resource.data.username == myName());

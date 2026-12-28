@@ -61,7 +61,12 @@
         async listHolidays(un) { const all = ls.get('asq_holidays', []); return un ? all.filter(h => h.username === un) : all; },
         async addHoliday(h) { const all = ls.get('asq_holidays', []); h.id = newId(); all.push(h); ls.set('asq_holidays', all); return h; },
         async updateHoliday(id, patch) { ls.set('asq_holidays', ls.get('asq_holidays', []).map(h => h.id === id ? { ...h, ...patch } : h)); },
-        async removeHoliday(id) { ls.set('asq_holidays', ls.get('asq_holidays', []).filter(h => h.id !== id)); }
+        async removeHoliday(id) { ls.set('asq_holidays', ls.get('asq_holidays', []).filter(h => h.id !== id)); },
+
+        async listTraining() { return ls.get('asq_trainingitems', []); },
+        async addTraining(item, data) { item.id = newId(); if (data) ls.set('asq_trainingfile_' + item.id, data); ls.set('asq_trainingitems', [...ls.get('asq_trainingitems', []), item]); return item; },
+        async getTrainingFile(id) { return ls.get('asq_trainingfile_' + id, null); },
+        async removeTraining(id) { ls.set('asq_trainingitems', ls.get('asq_trainingitems', []).filter(x => x.id !== id)); localStorage.removeItem('asq_trainingfile_' + id); }
     };
     // keep the names used before this change, so earlier saved hours/tasks are not lost
     const kindKey = { entries: 'hours', tasks: 'tasks' };
@@ -146,7 +151,25 @@
         // Admin documents: Firestore collection that only the admin account can read or write
         async listAdminDocs() { init(); const q = await db.collection('adminDocs').get(); return q.docs.map(d => ({ ...d.data(), id: d.id })); },
         async addAdminDoc(doc) { init(); const ref = db.collection('adminDocs').doc(); doc.id = ref.id; await ref.set(clean(doc)); return doc; },
-        async removeAdminDoc(id) { init(); await db.collection('adminDocs').doc(id).delete(); }
+        async removeAdminDoc(id) { init(); await db.collection('adminDocs').doc(id).delete(); },
+
+        // Training list: everyone signed in can read it, only the admin can change it.
+        // File contents are kept in a second collection so the list stays quick to load.
+        async listTraining() { init(); const q = await db.collection('training').get(); return q.docs.map(d => ({ ...d.data(), id: d.id })); },
+        async addTraining(item, data) {
+            init();
+            const ref = db.collection('training').doc(), batch = db.batch();
+            item.id = ref.id; batch.set(ref, clean(item));
+            if (data) batch.set(db.collection('trainingFiles').doc(ref.id), { data });
+            await batch.commit(); return item;
+        },
+        async getTrainingFile(id) { init(); const d = await db.collection('trainingFiles').doc(id).get(); return d.exists ? d.data().data : null; },
+        async removeTraining(id) {
+            init();
+            const batch = db.batch();
+            batch.delete(db.collection('training').doc(id)); batch.delete(db.collection('trainingFiles').doc(id));
+            await batch.commit();
+        }
     };
 
     // =====================================================================
@@ -196,7 +219,7 @@
         const GROUP_A = ['ajay.singarapu', 'lekhana.vatsavayi', 'varshitha.revelli', 'lakshmi.sanga'];
         const GROUP_B = ['ajay.eshwaroju', 'chandhanika.kokkula', 'sailakshmi.kuppireddy', 'sunitha.sanga'];
 
-        const data = { profiles: {}, entries: {}, tasks: {}, live: {}, holidays: [], docs: [] };
+        const data = { profiles: {}, entries: {}, tasks: {}, live: {}, holidays: [], docs: [], training: {}, items: [], files: {} };
         let idn = 0; const id = () => 'demo' + (++idn);
         const H = (username, from, to, type, reason, status, note) => {
             const u = ASQ_USERS.find(x => x.username === username);
@@ -283,7 +306,11 @@
             async removeHoliday(hid) { data.holidays = data.holidays.filter(x => x.id !== hid); },
             async listAdminDocs() { return copy(data.docs); },
             async addAdminDoc(doc) { doc.id = id(); data.docs.push(copy(doc)); return doc; },
-            async removeAdminDoc(did) { data.docs = data.docs.filter(x => x.id !== did); }
+            async removeAdminDoc(did) { data.docs = data.docs.filter(x => x.id !== did); },
+            async listTraining() { return copy(data.items); },
+            async addTraining(item, file) { item.id = id(); data.items.push(copy(item)); data.files[item.id] = file; return item; },
+            async getTrainingFile(tid) { return data.files[tid] || null; },
+            async removeTraining(tid) { data.items = data.items.filter(x => x.id !== tid); }
         };
         // keep demo pages linked to each other, and show a banner
         document.addEventListener('DOMContentLoaded', () => {

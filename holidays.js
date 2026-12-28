@@ -35,6 +35,16 @@ const ASQ_PUBLIC_HOLIDAYS = [
 // The public holiday on a date such as '2026-12-25', or undefined
 function asqPublicHoliday(d) { return ASQ_PUBLIC_HOLIDAYS.find(h => h.date === d); }
 
+// Leave days between two dates, both included. Sundays (weekly off) and public holidays are not counted.
+function asqLeaveDays(from, to) {
+    let n = 0;
+    for (const d = new Date(from + 'T12:00'), end = new Date(to + 'T12:00'); d <= end; d.setDate(d.getDate() + 1)) {
+        const day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        if (d.getDay() !== 0 && !asqPublicHoliday(day)) n++;
+    }
+    return n;
+}
+
 // Draws the "Public holidays" card. The page needs #phCard with #phTabs, #phNext and #phList inside.
 function asqShowPublicHolidays() {
     const $ = id => document.getElementById(id), now = new Date();
